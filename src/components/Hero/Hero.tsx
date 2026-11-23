@@ -252,7 +252,7 @@ export function Hero() {
         <div className="absolute" style={{ left: INFO.left, top: INFO.top, width: INFO.width }}>
           <Window title="info.exe" size="lg">
             <div
-              className="relative bg-linear-to-b from-line to-surface-tint"
+              className="relative bg-linear-to-b from-line to-canvas"
               style={{ height: INFO.screenH }}
             >
               <Image

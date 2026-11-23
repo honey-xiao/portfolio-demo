@@ -152,7 +152,7 @@ export function WatchingBunny({ width = ART_W, initialMode = "awake" }: Watching
           <span
             key={i}
             aria-hidden="true"
-            className="absolute bg-art-highlight"
+            className="absolute bg-canvas"
             style={{
               left: eye.x * k,
               top: eye.y * k,

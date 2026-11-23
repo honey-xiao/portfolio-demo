@@ -10,17 +10,18 @@ const description = `
 - \`href\` — якщо задано, кнопка стає посиланням \`<a>\`.
 - \`onClick\` — дія для кнопки без \`href\`.
 - \`disabled\` — \`false\` за замовчуванням.
+- \`disabledReason\` — чому кнопка недоступна, за замовчуванням «This action is not available yet.».
 - \`type\` — \`"button"\` (за замовчуванням) або \`"submit"\` у формі.
 
 **Варіанти і стани.**
-- Розмір \`md\`: текст \`text-body\`, відступи 4 × 2. Кнопки в картках проєктів («View») і у вікнах помилки («Fix it!»).
-- Розмір \`lg\`: текст \`text-lead\`, відступи 6 × 3. Головні кнопки першого екрана («About me», «My projects», «Contacts»).
-- Наведення: заливка стає \`button-light\`.
+- Розмір \`md\`: текст \`text-body\`, відступи \`px-4 py-2\`. Кнопки в картках проєктів («View») і у вікнах помилки («Fix it!»).
+- Розмір \`lg\`: текст \`text-lead\`, відступи \`px-6 py-3\`. Головні кнопки першого екрана («About me», «My projects», «Contacts»).
+- Наведення: заливка стає \`line\`.
 - Натискання: фаска інвертується (\`shadow-bevel-pressed\`).
 - Фокус з клавіатури: пунктирний контур \`accent\`.
-- Недоступна: пласка, заливка \`line\`, текст \`ink-muted\`, без фаски.
+- Недоступна: \`aria-disabled="true"\` (не атрибут \`disabled\`), тому кнопка лишається у фокусі з клавіатури, а екранний читач чує причину з \`disabledReason\` через \`aria-describedby\`. Вигляд: пласка, заливка \`line\`, текст \`ink-muted\`, без фаски; клік нічого не робить.
 
-**Токени.** \`button\`, \`button-light\`, \`button-dark\`, \`button-shadow\` (через \`shadow-bevel\` і \`shadow-bevel-pressed\`), \`ink\`, \`ink-muted\`, \`line\`, \`accent\`, \`font-sans\`, \`text-body\`, \`text-lead\`, \`rounded-control\`, відступи 2, 3, 4, 6.
+**Токени.** \`canvas\` (заливка), \`line\` (світла фаска, hover, недоступна), \`ink\` (текст, темна фаска), \`accent\` (темна фаска, фокус), \`ink-muted\` (текст недоступної), \`shadow-bevel\`, \`shadow-bevel-pressed\`, \`font-sans\`, \`text-body\`, \`text-lead\`, \`rounded-control\`, відступи 2, 3, 4, 6.
 
 **Коли використовувати.** Будь-яка дія чи перехід, який має виглядати кнопкою: навігація першого екрана, кнопки в картках проєктів, «Fix it!», надсилання форми.
 
@@ -32,6 +33,7 @@ import { Button } from "@/components/Button/Button";
 
 <Button size="lg" href="#about">About me</Button>
 <Button onClick={openAllProjects}>My projects</Button>
+<Button disabled disabledReason="Case study is coming soon.">View</Button>
 \`\`\`
 `;
 
@@ -45,12 +47,18 @@ const meta = {
   argTypes: {
     size: { control: "select", options: ["md", "lg"] },
     disabled: { control: "boolean" },
+    disabledReason: { control: "text" },
     href: { control: "text" },
     children: { control: "text" },
     onClick: { control: false },
     type: { control: false },
   },
-  args: { children: "My projects", size: "md", disabled: false },
+  args: {
+    children: "My projects",
+    size: "md",
+    disabled: false,
+    disabledReason: "This action is not available yet.",
+  },
   decorators: [
     (Story) => (
       <div className="bg-canvas p-8">

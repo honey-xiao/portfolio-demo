@@ -8,20 +8,27 @@ import { Meta, ColorPalette, ColorItem, Typeset } from "@storybook/addon-docs/bl
 
 ## Кольори
 
+Вісім ролей — і всі елементи сайту, від кнопок до терміналу й хмаринки, зібрані лише з них.
+
 <ColorPalette>
   <ColorItem
     title="Фони"
-    subtitle="canvas — фон сторінки · surface — вікна й картки · surface-tint — низ градієнта екрана · line — рамки, розділювачі, світлий екран"
+    subtitle="canvas — фон сторінки, заливка кнопки · surface — вікна й картки"
     colors={{
       canvas: "var(--color-canvas)",
       surface: "var(--color-surface)",
-      "surface-tint": "var(--color-surface-tint)",
+    }}
+  />
+  <ColorItem
+    title="Лінія"
+    subtitle="line — декоративна: рамки вікон, розділювачі, світлий екран info.exe, світла фаска кнопки, текст терміналу"
+    colors={{
       line: "var(--color-line)",
     }}
   />
   <ColorItem
     title="Акцент"
-    subtitle="accent — заголовки вікон, контур фокусу · on-accent — текст на accent"
+    subtitle="accent — смуги заголовків вікон, контур фокусу, контур хмаринки, темна фаска · on-accent — текст на accent"
     colors={{
       accent: "var(--color-accent)",
       "on-accent": "var(--color-on-accent)",
@@ -29,38 +36,11 @@ import { Meta, ColorPalette, ColorItem, Typeset } from "@storybook/addon-docs/bl
   />
   <ColorItem
     title="Текст"
-    subtitle="ink — основний · ink-muted — другорядний · danger — текст і межа поля з помилкою"
+    subtitle="ink — основний текст, фон терміналу, темна фаска · ink-muted — другорядний текст, недоступна кнопка · danger — текст і межа поля з помилкою"
     colors={{
       ink: "var(--color-ink)",
       "ink-muted": "var(--color-ink-muted)",
       danger: "var(--color-danger)",
-    }}
-  />
-  <ColorItem
-    title="Термінал"
-    subtitle="Темне вікно cmd.exe: фон, текст, посилання"
-    colors={{
-      "surface-inverse": "var(--color-surface-inverse)",
-      "on-inverse": "var(--color-on-inverse)",
-      "accent-on-inverse": "var(--color-accent-on-inverse)",
-    }}
-  />
-  <ColorItem
-    title="Кнопка Win98"
-    subtitle="button — заливка · button-light — світла фаска і hover · button-dark, button-shadow — темні фаски"
-    colors={{
-      button: "var(--color-button)",
-      "button-light": "var(--color-button-light)",
-      "button-dark": "var(--color-button-dark)",
-      "button-shadow": "var(--color-button-shadow)",
-    }}
-  />
-  <ColorItem
-    title="Піксель-арт"
-    subtitle="art-line — контур хмаринки (як у зайця й курсора) · art-highlight — зіниці зайця"
-    colors={{
-      "art-line": "var(--color-art-line)",
-      "art-highlight": "var(--color-art-highlight)",
     }}
   />
 </ColorPalette>
@@ -117,11 +97,11 @@ import { Meta, ColorPalette, ColorItem, Typeset } from "@storybook/addon-docs/bl
 
 ## Радіуси
 
-Обидва радіуси дорівнюють нулю: у ретро-ОС кути прямі.
+Обидва радіуси нульові: у ретро-ОС кути прямі.
 
 <div className="sb-unstyled flex gap-6 bg-canvas p-6 text-ink">
   <div className="flex flex-col gap-2">
-    <div className="rounded-control border border-ink-muted bg-button px-4 py-2 font-sans text-body">Button</div>
+    <div className="rounded-control bg-canvas px-4 py-2 shadow-bevel font-sans text-body">Button</div>
     <p className="font-mono text-caption">rounded-control — кнопки, поля</p>
   </div>
   <div className="flex flex-col gap-2">
@@ -132,19 +112,18 @@ import { Meta, ColorPalette, ColorItem, Typeset } from "@storybook/addon-docs/bl
 
 ## Відступи
 
-База 4px. Дозволені кроки — числа 1, 2, 3, 4, 6, 8 у класах (`p-3`, `gap-6`). Крок 1 — лише між кнопками керування вікна. Між великими секціями — `section`.
+У компонентах — лише пʼять кроків: числа 2, 3, 4, 6, 8 у класах (`p-3`, `gap-6`). Між великими секціями сторінки — токен розкладки `section` (тільки на рівні сторінки, не в компонентах).
 
 <div className="sb-unstyled flex flex-col gap-3 bg-canvas p-6 text-ink">
-  <div className="flex items-center gap-4"><div className="h-4 w-1 bg-accent" /><p className="font-mono text-caption">1 — p-1, gap-1 (лише кнопки вікна)</p></div>
   <div className="flex items-center gap-4"><div className="h-4 w-2 bg-accent" /><p className="font-mono text-caption">2 — p-2, gap-2</p></div>
   <div className="flex items-center gap-4"><div className="h-4 w-3 bg-accent" /><p className="font-mono text-caption">3 — p-3, gap-3</p></div>
   <div className="flex items-center gap-4"><div className="h-4 w-4 bg-accent" /><p className="font-mono text-caption">4 — p-4, gap-4</p></div>
   <div className="flex items-center gap-4"><div className="h-4 w-6 bg-accent" /><p className="font-mono text-caption">6 — p-6, gap-6</p></div>
   <div className="flex items-center gap-4"><div className="h-4 w-8 bg-accent" /><p className="font-mono text-caption">8 — p-8, gap-8</p></div>
-  <div className="flex items-center gap-4"><div className="h-4 w-section bg-accent" /><p className="font-mono text-caption">section — py-section, gap-section (між секціями)</p></div>
+  <div className="flex items-center gap-4"><div className="h-4 w-section bg-accent" /><p className="font-mono text-caption">section — py-section, gap-section (між секціями сторінки)</p></div>
 </div>
 
-Ширина контенту сторінки — `max-w-content`.
+Ширина контенту сторінки — `max-w-content` (теж токен розкладки).
 
 ## Пропорції картинок
 
@@ -161,15 +140,15 @@ import { Meta, ColorPalette, ColorItem, Typeset } from "@storybook/addon-docs/bl
 
 ## Фаска кнопки
 
-Дві лінії по 1px: світла `button-light` зверху-зліва, темні `button-shadow` і `button-dark` знизу-справа. При натисканні — навпаки.
+Світла лінія `line` зверху-зліва, темні `ink` і `accent` знизу-справа. При натисканні — навпаки.
 
 <div className="sb-unstyled flex gap-6 bg-canvas p-6 text-ink">
   <div className="flex flex-col gap-2">
-    <div className="bg-button px-6 py-3 shadow-bevel font-sans text-body">Button</div>
+    <div className="bg-canvas px-6 py-3 shadow-bevel font-sans text-body">Button</div>
     <p className="font-mono text-caption">shadow-bevel</p>
   </div>
   <div className="flex flex-col gap-2">
-    <div className="bg-button px-6 py-3 shadow-bevel-pressed font-sans text-body">Button</div>
+    <div className="bg-canvas px-6 py-3 shadow-bevel-pressed font-sans text-body">Button</div>
     <p className="font-mono text-caption">shadow-bevel-pressed</p>
   </div>
 </div>

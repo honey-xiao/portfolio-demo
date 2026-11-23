@@ -52,7 +52,7 @@ function WindowControls({
     <Image src={src} alt="" className={controlSize[size]} unoptimized />
   );
   return (
-    <div className="flex shrink-0 items-center gap-1">
+    <div className="flex shrink-0 items-center gap-2">
       <span aria-hidden="true">{icon(ctrlMin)}</span>
       <span aria-hidden="true">{icon(ctrlMax)}</span>
       {onClose ? (

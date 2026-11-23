@@ -18,12 +18,15 @@ Storybook показує токени й компоненти дизайн-си�
 
 Цей розділ описує токени саме цього проєкту. Якщо назви тут не збігаються з `@theme`, правдою вважай `@theme` і скажи студенту, що розділ треба оновити.
 
-- Кольори: `canvas` (фон сторінки), `surface` (картки й поля), `line` (декоративні лінії й рамки карток), `accent`, `ink`, `ink-muted`, `danger` (помилка). Класи: `bg-canvas`, `bg-surface`, `border-line`, `bg-accent`, `text-ink`, `text-ink-muted`, `text-danger`, `border-danger`.
+- Кольори (8): `canvas` (фон сторінки, заливка кнопки), `surface` (вікна й картки), `line` (декоративні лінії й рамки вікон, світла фаска), `accent` (заголовки вікон, фокус, контур хмаринки), `on-accent` (текст на accent), `ink` (основний текст, фон терміналу), `ink-muted` (другорядний текст, недоступна кнопка), `danger` (помилка). Класи: `bg-canvas`, `bg-surface`, `border-line`, `bg-accent`, `text-on-accent`, `text-ink`, `bg-ink`, `text-ink-muted`, `text-danger`, `border-danger`.
 - Межа поля форми й кнопки без заливки: `ink-muted` (контраст не менше 3:1), не `line`.
-- Радіуси: `rounded-control` (кнопки, поля), `rounded-card` (картки).
+- Радіуси: `rounded-control` (кнопки, поля), `rounded-card` (картки, вікна) — обидва 0.
+- Шрифти: `font-pixel`, `font-sans`, `font-mono`, `font-terminal` (змінні з `src/app/fonts.ts`). JetBrains Mono — декоративний, не токен.
 - Розміри тексту: `text-caption`, `text-body`, `text-lead`, `text-heading`, `text-display`. Висота рядка, трекінг і жирність задані парами в `@theme` (`--text-*--line-height`, `--text-*--letter-spacing`, `--text-*--font-weight`).
-- Пропорції картинок: `aspect-cover` (обкладинка картки) та інші `--aspect-*` з `@theme`.
-- Відступи: тільки 8, 12, 16, 24, 32 px, тобто числа 2, 3, 4, 6, 8 у класах (`p-2`, `gap-4`).
+- Пропорції картинок: `aspect-cover` (обкладинка картки), `aspect-portrait` (портрет).
+- Тіні: `drop-shadow-window`, `shadow-bevel`, `shadow-bevel-pressed`.
+- Анімації: `animate-caret`, `animate-bob`, `animate-breathe`, `animate-z-float`, `animate-laugh-peek`, `animate-laugh-bounce`, `animate-window-open`, `animate-window-close` (з `motion-reduce:animate-none`).
+- Відступи: тільки 8, 12, 16, 24, 32 px, тобто числа 2, 3, 4, 6, 8 у класах (`p-2`, `gap-4`). Токени розкладки `section` і `max-w-content` — лише на рівні сторінки.
 
 Усе, що є в історіях, документації й компонентах, будується тільки з цього. Заборонено: hex і rgb, стандартні класи Tailwind поза системою (`bg-blue-600`, `text-sm`), значення в квадратних дужках (`p-[13px]`, `h-[150px]`), відступи поза набором. Після скидання стандартної палітри класи `text-white`, `bg-black`, `bg-white` і подібні мовчки перестають працювати: Tailwind не повідомляє про невідомий клас. Тому після кожної зміни перевіряй, що в коді немає класів, яких немає в `@theme`. Якщо історії чи документації потрібен елемент, якого немає в системі, не вигадуй його: перелічи, чого бракує, і запитай студента.
 

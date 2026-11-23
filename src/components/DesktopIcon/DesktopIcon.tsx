@@ -39,7 +39,7 @@ export function DesktopIcon({
         unoptimized
         width={iconWidth}
         height={(iconWidth * icon.height) / icon.width}
-        className="group-hover:-translate-y-1"
+        className="group-hover:-translate-y-2"
       />
       <span>{label}</span>
     </button>

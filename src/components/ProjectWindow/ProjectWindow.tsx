@@ -24,7 +24,15 @@ export type ProjectWindowProps = {
 
 const icons = { web: computer, mobile: computerMobile };
 
-/** Картка кейса у вигляді вікна ретро-ОС: назва, шлях, іконка, опис і дві кнопки. */
+/** Hover: solid `accent` frame. Focus inside the card (Tab to a button): dashed `accent` frame. */
+const cardStates =
+  "rounded-card hover:outline-2 hover:outline-offset-2 hover:outline-solid hover:outline-accent " +
+  "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-dashed focus-within:outline-accent";
+
+/**
+ * Картка кейса у вигляді вікна ретро-ОС: назва, шлях, іконка, опис і дві кнопки.
+ * Наведення — суцільна рамка `accent`, фокус усередині картки — пунктирна рамка `accent`.
+ */
 export function ProjectWindow({
   title,
   path,
@@ -34,16 +42,18 @@ export function ProjectWindow({
   onClose,
 }: ProjectWindowProps) {
   return (
-    <Window title={title} titleAs="h2" onClose={onClose}>
-      <p className="px-3 font-mono text-caption text-ink">{path}</p>
-      <div className="flex items-start gap-3 px-3">
-        <Image src={icons[kind]} alt="" unoptimized className="shrink-0" />
-        <p className="font-sans text-lead text-ink">{description}</p>
-      </div>
-      <div className="flex justify-end gap-3 px-3">
-        <Button href={href}>View</Button>
-        <Button href={href}>Wanna see</Button>
-      </div>
-    </Window>
+    <div className={cardStates}>
+      <Window title={title} titleAs="h2" onClose={onClose}>
+        <p className="px-3 font-mono text-caption text-ink">{path}</p>
+        <div className="flex items-start gap-3 px-3">
+          <Image src={icons[kind]} alt="" unoptimized className="shrink-0" />
+          <p className="font-sans text-lead text-ink">{description}</p>
+        </div>
+        <div className="flex justify-end gap-3 px-3">
+          <Button href={href}>View</Button>
+          <Button href={href}>Wanna see</Button>
+        </div>
+      </Window>
+    </div>
   );
 }

@@ -20,9 +20,9 @@ export type TerminalProps = {
  */
 export function Terminal({ email, lookingFor = "full-time", status = "available" }: TerminalProps) {
   return (
-    <div className="flex flex-col items-end gap-4 border border-line bg-surface-inverse p-1 pb-3 text-on-inverse drop-shadow-window">
+    <div className="flex flex-col items-end gap-4 border border-line bg-ink p-2 pb-3 text-line drop-shadow-window">
       <div className="flex w-full flex-col gap-4">
-        <div className="flex w-full items-center gap-1" aria-hidden="true">
+        <div className="flex w-full items-center gap-2" aria-hidden="true">
           <p className="flex-1 border border-line px-2 text-center font-terminal text-heading">cmd.exe</p>
           <Image src={ctrlMin} alt="" unoptimized className="size-8" />
           <Image src={ctrlMax} alt="" unoptimized className="size-8" />
@@ -33,7 +33,7 @@ export function Terminal({ email, lookingFor = "full-time", status = "available"
         <div className={`flex flex-col gap-2 pl-6 text-caption ${jetbrainsMono.className}`}>
           <p>{"C:\\Alisa> hire_me"}</p>
           <p>{`> looking for: ${lookingFor}`}</p>
-          <p className="flex items-center gap-1">
+          <p className="flex items-center gap-2">
             {`> status: ${status}`}
             <Image src={statusDot} alt="" unoptimized />
           </p>
@@ -51,7 +51,7 @@ export function Terminal({ email, lookingFor = "full-time", status = "available"
       </div>
       <a
         href={`mailto:${email}`}
-        className={`pr-6 text-body whitespace-nowrap text-accent-on-inverse hover:text-on-inverse ${jetbrainsMono.className}`}
+        className={`pr-6 text-body whitespace-nowrap text-canvas hover:text-line ${jetbrainsMono.className}`}
       >
         [ Send message ]
       </a>

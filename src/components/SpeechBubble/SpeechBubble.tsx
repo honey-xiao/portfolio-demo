@@ -16,7 +16,7 @@ export type SpeechBubbleProps = {
 type Px = [x: number, y: number, width: number, fill: "line" | "art"];
 
 /**
- * Піксельна хмаринка з репліками: ступінчасті кути, контур `art-line`, заливка `line`,
+ * Піксельна хмаринка з репліками: ступінчасті кути, контур `accent`, заливка `line`,
  * хвостик униз-праворуч (до зайця). Текст усередині — справжній, не картинка.
  */
 export function SpeechBubble({
@@ -73,7 +73,7 @@ export function SpeechBubble({
             y={y}
             width={w}
             height={1}
-            className={fill === "art" ? "fill-art-line" : "fill-line"}
+            className={fill === "art" ? "fill-accent" : "fill-line"}
           />
         ))}
       </svg>

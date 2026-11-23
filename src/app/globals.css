@@ -11,29 +11,16 @@
   /* ---------- Colors ---------- */
   --color-*: initial;
 
-  --color-canvas: #fdd1ec; /* page background ("desktop") */
+  /* Eight roles. Contrast: ink 7.36, ink-muted 5.24 on canvas; on-accent 4.79 on accent;
+     danger 6.92 on canvas, 4.53 on surface. */
+  --color-canvas: #fdd1ec; /* page background ("desktop"), button face */
   --color-surface: #ee9cc0; /* window body, cards */
-  --color-surface-tint: #fbacdd; /* bottom of the inner-screen gradient (top is `line`) */
-  --color-line: #fef6f7; /* window borders, dividers, light inner screen */
-  --color-accent: #b05284; /* window titlebars, focus outline */
-  --color-on-accent: #ffffff; /* text on accent (4.79:1) */
-  --color-ink: #6e2a4f; /* main text */
-  --color-ink-muted: #8a3e66; /* secondary text */
-  --color-danger: #9a3412; /* error text and error field border */
-
-  --color-surface-inverse: #4d2339; /* dark terminal window (cmd.exe) */
-  --color-on-inverse: #fef6f7; /* text on surface-inverse */
-  --color-accent-on-inverse: #c784a7; /* links on surface-inverse */
-
-  /* Win98 bevel button */
-  --color-button: #ffcae1; /* face */
-  --color-button-light: #ffd7e9; /* light bevel edge, hover face */
-  --color-button-dark: #7f0037; /* inner dark bevel edge */
-  --color-button-shadow: #61002a; /* outer dark bevel edge */
-
-  /* Pixel-art colors used by UI pieces drawn in code */
-  --color-art-line: #e46c7e; /* speech-bubble outline (same as the bunny art and cursor) */
-  --color-art-highlight: #fac2ca; /* bunny eye highlight */
+  --color-line: #fef6f7; /* decorative: window borders, dividers, light inner screen, light bevel */
+  --color-accent: #b05284; /* window titlebars, focus outline, speech-bubble outline */
+  --color-on-accent: #ffffff; /* text on accent */
+  --color-ink: #6e2a4f; /* main text, terminal window, dark bevel */
+  --color-ink-muted: #8a3e66; /* secondary text, disabled text */
+  --color-danger: #7c2d12; /* error text and error field border */
 
   /* ---------- Fonts (variables come from src/app/fonts.ts) ---------- */
   --font-*: initial;
@@ -72,9 +59,9 @@
   --radius-card: 0;
 
   /* ---------- Spacing ----------
-   * Base unit 4px. Allowed steps: 4, 8, 12, 16, 24, 32 px
-   * → classes with 1, 2, 3, 4, 6, 8 (p-3 = 12px, gap-6 = 24px).
-   * 4px (…-1) is only for the gap between window control buttons. */
+   * Base unit 4px. Allowed steps in components: 8, 12, 16, 24, 32 px
+   * → classes with 2, 3, 4, 6, 8 (p-3 = 12px, gap-6 = 24px).
+   * `section` is a page-level layout token only, never inside components. */
   --spacing: 4px;
   --spacing-section: 96px; /* between large page sections */
 
@@ -92,16 +79,16 @@
   /* ---------- Win98 bevel (two 1px edges: light top-left, dark bottom-right) ---------- */
   --shadow-*: initial;
   --shadow-bevel:
-    inset 1px 1px 0 0 var(--color-button-light),
-    inset -1px -1px 0 0 var(--color-button-shadow),
-    inset 2px 2px 0 0 var(--color-button-light),
-    inset -2px -2px 0 0 var(--color-button-dark);
+    inset 1px 1px 0 0 var(--color-line),
+    inset -1px -1px 0 0 var(--color-ink),
+    inset 2px 2px 0 0 var(--color-line),
+    inset -2px -2px 0 0 var(--color-accent);
   /* pressed: the same edges swapped */
   --shadow-bevel-pressed:
-    inset 1px 1px 0 0 var(--color-button-shadow),
-    inset -1px -1px 0 0 var(--color-button-light),
-    inset 2px 2px 0 0 var(--color-button-dark),
-    inset -2px -2px 0 0 var(--color-button-light);
+    inset 1px 1px 0 0 var(--color-ink),
+    inset -1px -1px 0 0 var(--color-line),
+    inset 2px 2px 0 0 var(--color-accent),
+    inset -2px -2px 0 0 var(--color-line);
 
   /* ---------- Motion: hard pixel steps, no easing ----------
    * Bunny moves are in % of its own size, so they work at any scale
