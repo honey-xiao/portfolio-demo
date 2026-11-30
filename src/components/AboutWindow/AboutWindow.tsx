@@ -13,9 +13,33 @@ export type AboutFact = {
 export type AboutTool = {
   /** Назва інструмента під іконкою. */
   label: string;
-  /** Піксельна іконка 32×32 (імпорт з `src/assets`). Без неї — пунктирна заглушка. */
+  /**
+   * Піксельна іконка-силует (SVG з `src/assets`): важлива лише форма, колір — токен `accent`
+   * (через CSS-маску). Вписується в квадрат 32×32 зі збереженням пропорцій. Без неї — пунктирна заглушка.
+   */
   icon?: StaticImageData;
+  /**
+   * Дрібні деталі поверх іконки (напр. очі), той самий розмір кадру, що й `icon`;
+   * колір — токен `ink`. Щоб деталі не губилися в однокольоровому силуеті.
+   */
+  detail?: StaticImageData;
 };
+
+/** Paints an SVG shape (used as a CSS mask) in a token colour, fitted into the 32×32 box. */
+function MaskedIcon({ src, className }: { src: StaticImageData; className: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`absolute inset-0 ${className}`}
+      style={{
+        maskImage: `url(${src.src})`,
+        maskSize: "contain",
+        maskRepeat: "no-repeat",
+        maskPosition: "center",
+      }}
+    />
+  );
+}
 
 export type AboutWindowProps = {
   /** Назва у смузі заголовка. На вузькому екрані — коротка, щоб влізти в рядок. @default "Alisa.exe — Properties" */
@@ -63,7 +87,12 @@ export function AboutWindow({
                 <li key={tool.label} className="flex flex-col items-center gap-2 text-center text-ink">
                   <span className="bg-canvas p-2 shadow-bevel">
                     {tool.icon ? (
-                      <Image src={tool.icon} alt="" unoptimized className="size-8" />
+                      /* One-colour icon: the SVG is only a shape (a mask), the colour is the accent
+                         token; optional details (eyes) on top in ink. */
+                      <span className="relative block size-8">
+                        <MaskedIcon src={tool.icon} className="bg-accent" />
+                        {tool.detail && <MaskedIcon src={tool.detail} className="bg-ink" />}
+                      </span>
                     ) : (
                       <span aria-hidden="true" className="block size-8 border border-dashed border-ink-muted" />
                     )}
@@ -87,7 +116,8 @@ export function AboutWindow({
                     className="pointer-events-none absolute inset-0 size-full object-cover"
                   />
                   {avatar ? (
-                    <Image src={avatar} alt={avatarAlt} unoptimized className="relative size-full object-contain" />
+                    /* Padding keeps the head off the frame. */
+                    <Image src={avatar} alt={avatarAlt} unoptimized className="relative size-full object-contain p-4" />
                   ) : (
                     <span className="relative font-mono text-caption text-ink">avatar.png</span>
                   )}

@@ -2,6 +2,12 @@
 
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode, type SyntheticEvent } from "react";
+import avatar from "@/assets/about/avatar.svg";
+import toolAi from "@/assets/about/tool-ai.svg";
+import toolAiEyes from "@/assets/about/tool-ai-eyes.svg";
+import toolFigjam from "@/assets/about/tool-figjam.svg";
+import toolFigma from "@/assets/about/tool-figma.svg";
+import toolPixel from "@/assets/about/tool-pixel.svg";
 import bunnyLaugh from "@/assets/hero/bunny-laugh.svg";
 import folderAbout from "@/assets/hero/folder-about.svg";
 import folderContacts from "@/assets/hero/folder-contacts.svg";
@@ -119,14 +125,19 @@ const projectOf = (id: WinId) => PROJECTS.find((p) => projectWin(p.id) === id);
 const titleOf = (id: WinId) =>
   id === "projects" ? "My projects" : id === "about" ? "Alisa.exe — Properties" : (projectOf(id)?.title ?? "");
 
-/* ---------- About me: tools, short facts and the text (avatar and tool icons come later) ---------- */
+/* ---------- About me: tools (Alisa’s pixel icons), short facts and the text (the avatar comes later) ---------- */
 const ABOUT_FACTS = [
   { label: "Type", value: "UI/UX designer" },
   { label: "Focus", value: "Mobile apps, B2B web" },
   { label: "Since", value: "March 2026" },
   { label: "Status", value: "Open to full-time" },
 ];
-const ABOUT_TOOLS = [{ label: "Figma" }, { label: "FigJam" }, { label: "AI-assisted design" }, { label: "Pixel illustration" }];
+const ABOUT_TOOLS = [
+  { label: "Figma", icon: toolFigma },
+  { label: "FigJam", icon: toolFigjam },
+  { label: "AI-assisted design", icon: toolAi, detail: toolAiEyes },
+  { label: "Pixel illustration", icon: toolPixel },
+];
 const ABOUT_TEXT = (
   <p>
     I’m Alisa, or Xiao. I came to design in March 2026 through the GoIT UX/UI course and soon moved
@@ -332,7 +343,7 @@ export function Hero() {
             onPointerDown={() => wm.front("about")}
             onFocus={() => wm.front("about")}
           >
-            <AboutWindow facts={ABOUT_FACTS} tools={ABOUT_TOOLS} onClose={() => wm.close("about")}>
+            <AboutWindow avatar={avatar} facts={ABOUT_FACTS} tools={ABOUT_TOOLS} onClose={() => wm.close("about")}>
               {ABOUT_TEXT}
             </AboutWindow>
           </ManagedWindow>
@@ -508,6 +519,7 @@ function HeroStacked({
                   <div className="max-h-svh overflow-y-auto py-4">
                     <AboutWindow
                       title="Alisa.exe"
+                      avatar={avatar}
                       facts={ABOUT_FACTS}
                       tools={ABOUT_TOOLS}
                       onClose={() => wm.close(id)}
