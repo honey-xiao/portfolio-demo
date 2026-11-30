@@ -115,7 +115,7 @@ const prefersReducedMotion = () =>
 
 /** Scales the fixed 1440×1024 desktop to the section width. */
 function useStageScale() {
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
   useEffect(() => {
     const el = ref.current;
@@ -237,12 +237,16 @@ export function Hero() {
   };
 
   return (
-    <section
-      ref={ref}
-      className="relative w-full overflow-hidden bg-canvas"
-      style={{ height: STAGE_H * scale }}
-      aria-label="Alisa Hordon (Xiao) — UI/UX designer portfolio"
-    >
+    <section className="w-full bg-canvas" aria-label="Alisa Hordon (Xiao) — UI/UX designer portfolio">
+      {/* Below 1280px the desktop is too small to read: windows stack in a column instead. */}
+      <HeroStacked errorsLeft={errorsLeft} laughing={laughing} onCloseError={closeError} />
+
+      {/* ---------- desktop (xl and up): the scaled 1440×1024 stage ---------- */}
+      <div
+        ref={ref}
+        className="relative hidden w-full overflow-hidden xl:block"
+        style={{ height: STAGE_H * scale }}
+      >
       <div
         ref={stageRef}
         className="absolute top-0 left-0 origin-top-left"
@@ -400,6 +404,142 @@ export function Hero() {
           );
         })}
       </div>
+      </div>
     </section>
+  );
+}
+
+/** Mobile/tablet error stack: up to 3 windows, each one step further right and down. */
+const STACK_MAX = 3;
+const STACK_STEP = 12;
+
+/**
+ * Narrow screens (below 1280px): the same pieces as the desktop, stacked in reading order —
+ * title, info.exe (positioning, bunny, folders, buttons), project cards, contact, Error windows.
+ */
+function HeroStacked({
+  errorsLeft,
+  laughing,
+  onCloseError,
+}: {
+  errorsLeft: number;
+  laughing: boolean;
+  onCloseError: () => void;
+}) {
+  const scrollToProject = (id: ProjectId) => {
+    const card = document.getElementById(`project-${id}`);
+    card?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    card?.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true });
+  };
+  const shown = Math.min(errorsLeft, STACK_MAX);
+
+  return (
+    <div className="flex flex-col gap-8 p-4 md:p-8 xl:hidden">
+      {/* ---------- title ---------- */}
+      <header className="flex flex-col gap-2">
+        <div className="flex items-end gap-4" aria-hidden="true">
+          <Image src={sparkleTop} alt="" unoptimized width={40} height={52} />
+          <Image src={sparkleBig} alt="" unoptimized width={56} height={69} />
+          <Image src={sparkleBottom} alt="" unoptimized width={40} height={40} />
+        </div>
+        <h1 className="font-pixel text-display text-ink">Portfolio</h1>
+        <p className="font-mono text-lead text-ink">by Alisa Hordon (Xiao)</p>
+        <p className="font-mono text-lead text-ink">UI/UX Designer</p>
+      </header>
+
+      {/* ---------- info.exe ---------- */}
+      <Window title="info.exe" size="lg">
+        <div className="relative flex flex-col gap-4 overflow-hidden bg-linear-to-b from-line to-canvas p-4">
+          <Image
+            src={infoDecor}
+            alt=""
+            unoptimized
+            className="pointer-events-none absolute inset-0 size-full object-cover"
+          />
+          <div className="relative flex flex-col items-center">
+            <SpeechBubble cols={36} rows={20} tail={30} pixel={8}>
+              Hello! I am Alisa or Xiao. I’m a UI/UX designer for product teams — I design mobile
+              apps and B2B web products, with a focus on clear logic and clean developer handoff.
+            </SpeechBubble>
+            <WatchingBunny width={186} />
+          </div>
+          <nav className="relative flex flex-wrap justify-around gap-4" aria-label="Projects">
+            {FOLDERS.map((f) => (
+              <DesktopIcon key={f.id} label={f.label} icon={f.icon} onClick={() => scrollToProject(f.id)} />
+            ))}
+          </nav>
+        </div>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button size="lg" href="#about">
+            About me
+          </Button>
+          <Button size="lg" onClick={() => scrollToProject("lorry")}>
+            My projects
+          </Button>
+          <Button size="lg" href="#contacts">
+            Contacts
+          </Button>
+        </div>
+      </Window>
+
+      {/* ---------- project cards ---------- */}
+      <div className="grid gap-6 md:grid-cols-2">
+        {PROJECTS.map((p) => (
+          <article key={p.id} id={`project-${p.id}`} className="scroll-mt-4" aria-label={p.title}>
+            <ProjectWindow title={p.title} path={p.path} kind={p.kind} description={p.description} />
+          </article>
+        ))}
+      </div>
+
+      {/* ---------- contact ---------- */}
+      <Terminal email={EMAIL} />
+
+      {/* ---------- Error windows: same joke, a shorter stack ---------- */}
+      <div
+        className="relative self-start"
+        style={{ paddingLeft: (shown - 1) * STACK_STEP, paddingTop: (shown - 1) * STACK_STEP }}
+      >
+        {laughing && (
+          <div
+            aria-hidden="true"
+            className="absolute overflow-hidden"
+            style={{
+              left: 20,
+              top: -LAUGH.peek - LAUGH.headroom,
+              width: LAUGH.w,
+              height: LAUGH.headroom + LAUGH.peek + LAUGH.belowEdge,
+            }}
+          >
+            <div
+              className="absolute left-0 animate-laugh-peek motion-reduce:animate-none"
+              style={{ top: LAUGH.headroom }}
+            >
+              <Image
+                src={bunnyLaugh}
+                alt=""
+                unoptimized
+                width={LAUGH.w}
+                height={LAUGH.h}
+                className="animate-laugh-bounce motion-reduce:animate-none"
+              />
+            </div>
+          </div>
+        )}
+        {Array.from({ length: shown }, (_, i) => {
+          const front = i === shown - 1;
+          return (
+            <div
+              key={i}
+              className={front ? "relative" : "absolute"}
+              style={front ? { width: ERROR_W } : { left: i * STACK_STEP, top: i * STACK_STEP, width: ERROR_W }}
+              aria-hidden={front ? undefined : true}
+              inert={!front}
+            >
+              <ErrorWindow href={`mailto:${EMAIL}`} onClose={onCloseError} />
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }

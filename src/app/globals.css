@@ -48,7 +48,8 @@
   --text-heading--letter-spacing: 0;
   --text-heading--font-weight: 400;
 
-  --text-display: 200px;
+  /* fluid: full 200px on the desktop stage (from ~1110px wide), fits one line on a phone */
+  --text-display: clamp(64px, 18vw, 200px);
   --text-display--line-height: normal;
   --text-display--letter-spacing: 0;
   --text-display--font-weight: 400;
