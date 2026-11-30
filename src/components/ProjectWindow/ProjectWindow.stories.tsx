@@ -51,7 +51,7 @@ const meta = {
   args: {
     title: "Folio.app",
     path: "mobile > book discussion app",
-    description: "An app for discussing books with other readers. Solo project — research to final UI.",
+    description: "An app for discussing books with other readers. GoIT course project, done solo — research to final UI.",
     kind: "mobile",
     href: "#projects",
     onClose: fn(),

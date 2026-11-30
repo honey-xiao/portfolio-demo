@@ -95,7 +95,7 @@ const PROJECTS: Project[] = [
       <>
         An app for discussing books with other readers.
         <br />
-        Solo project — research to final UI.
+        GoIT course project, done solo — research to final UI.
       </>
     ),
   },
