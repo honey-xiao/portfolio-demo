@@ -1,36 +1,91 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Портфоліо Аліси (Xiao) — UI/UX Designer
 
-## Getting Started
+Сайт-портфоліо UI/UX-дизайнерки для продуктових команд: мобільні застосунки й веб-продукти для бізнесу, з фокусом на зрозумілу логіку й акуратну передачу в розробку.
 
-First, run the development server:
+Стиль — **creepy cute** у вигляді ретро-ОС: «робочий стіл» Windows 98, піксельні вікна й маскот — рожевий заєць із третім оком, що стежить за курсором, кліпає й засинає.
+
+- **Сайт:** https://portfolio-demo-gilt-three.vercel.app
+- **Storybook (дизайн-система):** https://portfolio-demo-gilt-three.vercel.app/storybook/
+
+## Що на сайті зараз
+
+Перший екран — «робочий стіл» ретро-ОС:
+
+- **info.exe** — позиціонування в піксельній хмаринці, маскот і папки трьох кейсів (LorryDesk, Folio, VSL); кнопки About me / My projects / Contacts;
+- **вікна проєктів** — відкриваються з папок або всі разом з «My projects», з анімацією Windows 98;
+- **cmd.exe** — контакт для рекрутера: формат роботи, статус, пошта;
+- **стос вікон Error** — «Fatal error: designer not hired yet.»: закриваються по одному, а на останньому заєць сміється.
+
+Повний план сайту (сторінки, блоки, стиль) — у [PLAN.md](PLAN.md).
+
+## Стек
+
+- [Next.js](https://nextjs.org) (App Router) + TypeScript
+- [Tailwind CSS v4](https://tailwindcss.com) — усі значення з токенів у `@theme`
+- [Storybook 10](https://storybook.js.org) (`@storybook/nextjs-vite`, аддони Docs і Accessibility)
+- [Vercel](https://vercel.com) — кожен пуш у `main` публікує сайт разом зі Storybook
+
+## Дизайн-система
+
+Єдине джерело значень — блок `@theme` у [`src/app/globals.css`](src/app/globals.css). Стандартну палітру, шкалу тексту, шрифти й радіуси Tailwind скинуто, тож на сайті працюють лише токени системи. Наочно всі токени — на сторінці **Foundations / Tokens** у Storybook.
+
+| Група | Токени |
+| --- | --- |
+| Кольори (8) | `canvas` (фон), `surface` (вікна, картки), `line` (декоративні рамки), `accent` (заголовки вікон, фокус), `on-accent` (текст на акценті), `ink` (основний текст), `ink-muted` (другорядний текст), `danger` (помилка) |
+| Шрифти | `font-pixel` — Pixelify Sans, `font-sans` — Space Grotesk, `font-mono` — IBM Plex Mono, `font-terminal` — VT323 |
+| Розміри тексту | `text-caption`, `text-body`, `text-lead`, `text-heading`, `text-display` (кожен разом із висотою рядка, трекінгом і жирністю) |
+| Відступи | пʼять кроків у компонентах: класи з числами 2, 3, 4, 6, 8; на рівні сторінки — `section`, `max-w-content` |
+| Радіуси | `rounded-control`, `rounded-card` (обидва нульові — у ретро-ОС кути прямі) |
+| Пропорції | `aspect-cover` (обкладинка кейса), `aspect-portrait` (портрет) |
+| Тіні | `drop-shadow-window`, `shadow-bevel`, `shadow-bevel-pressed` (фаска кнопки Win98) |
+| Анімації | `animate-caret`, `animate-bob`, `animate-breathe`, `animate-z-float`, `animate-laugh-peek`, `animate-laugh-bounce`, `animate-window-open`, `animate-window-close` — піксельні кроки, вимикаються при «зменшеному русі» |
+
+Контраст основних пар перевірено за WCAG: основний і другорядний текст на фоні, текст на акценті й колір помилки проходять 4,5:1.
+
+### Компоненти
+
+Кожен компонент лежить у `src/components/<Назва>/` разом з історією для Storybook: одна історія з панеллю Controls і сторінка Docs (опис, параметри, стани, токени, коли використовувати, як брати в код).
+
+| Компонент | Що це |
+| --- | --- |
+| Button | піксельна кнопка Win98: hover, натискання, фокус, недоступна (`aria-disabled` з поясненням) |
+| Window | рамка вікна ретро-ОС з заголовком і кнопками керування |
+| ProjectWindow | картка кейса у вікні; hover і фокус — рамка `accent` |
+| ErrorWindow | жартівливе вікно «Error» з кнопкою до контакту |
+| Terminal | вікно cmd.exe з контактом |
+| SpeechBubble | піксельна хмаринка з реплікою |
+| WatchingBunny | маскот: стежить за курсором, кліпає, засинає |
+| DesktopIcon | іконка-папка, навігація по кейсах |
+| Hero | перший екран, збирає всі компоненти |
+
+## Запуск локально
+
+Потрібен Node.js 20 або новіший.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # сайт: http://localhost:3000
+npm run storybook    # Storybook: http://localhost:6006
+npm run build        # збірка Storybook у public/storybook + збірка сайту
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Структура
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/
+  app/            globals.css (токени), fonts.ts (шрифти), layout.tsx, page.tsx
+  components/     компоненти + *.stories.tsx
+  assets/         картинки компонентів (піксель-арт), імпортуються в код
+  Tokens.mdx      сторінка «Токени» у Storybook
+.storybook/       налаштування Storybook (Tailwind, шрифти, токени)
+.claude/          скіли storybook і vercel, правила дозволів для Claude Code
+CLAUDE.md         правила проєкту: токени, компоненти, робота з Git
+PLAN.md           план сайту
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Як вести проєкт
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Уся робота — в гілці `main`; пуш у `main` одразу публікує сайт на Vercel, тож перед пушем зміни перевіряються локально.
+- Нові елементи збираються лише з токенів і наявних компонентів; новий компонент отримує історію й Docs у Storybook.
+- Правила для людей і для Claude Code — у [CLAUDE.md](CLAUDE.md).
