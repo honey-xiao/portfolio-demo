@@ -1,17 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type MouseEvent,
-  type ReactNode,
-  type SyntheticEvent,
-} from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode, type SyntheticEvent } from "react";
 import bunnyLaugh from "@/assets/hero/bunny-laugh.svg";
 import folderAbout from "@/assets/hero/folder-about.svg";
 import folderContacts from "@/assets/hero/folder-contacts.svg";
@@ -28,6 +18,7 @@ import { SpeechBubble } from "@/components/SpeechBubble/SpeechBubble";
 import { Terminal } from "@/components/Terminal/Terminal";
 import { WatchingBunny } from "@/components/WatchingBunny/WatchingBunny";
 import { Window } from "@/components/Window/Window";
+import { ManagedWindow, useWindowManager } from "./windowManager";
 
 /*
  * Layout geometry (not design tokens): the hero is a fixed 1440×1024 "desktop" from the
@@ -36,6 +27,9 @@ import { Window } from "@/components/Window/Window";
  */
 const STAGE_W = 1440;
 const STAGE_H = 1024;
+/** The desktop stage is shown from Tailwind's `xl` breakpoint; below it, the stacked layout. */
+const DESKTOP_MEDIA = "(min-width: 1280px)";
+const STACKED_MEDIA = "(max-width: 1279.98px)";
 
 const EMAIL = "alisa.hordon@gmail.com";
 
@@ -55,19 +49,19 @@ const LAUGH = { w: 186, h: 182, peek: 106, headroom: 8, belowEdge: 12 };
 const CASCADE_DELAY = 140;
 
 type ProjectId = "lorry" | "folio" | "vsl";
-type Rect = { x: number; y: number; w: number; h: number };
-type Phase = "closed" | "opening" | "open" | "closing";
+
+/** Window ids are also their addresses: `/#project-folio` opens Folio. */
+type WinId = `project-${ProjectId}` | "projects";
+const projectWin = (id: ProjectId): WinId => `project-${id}`;
 
 type Project = {
   id: ProjectId;
   title: string;
   path: string;
   kind: ProjectKind;
-  /** Where the window lands: a cascade under cmd.exe. */
+  /** Where the window lands on the desktop: a cascade under cmd.exe. */
   left: number;
   top: number;
-  /** Approximate height, for the opening outline only. */
-  height: number;
   description: ReactNode;
 };
 
@@ -80,7 +74,6 @@ const PROJECTS: Project[] = [
     kind: "web",
     left: 880,
     top: 290,
-    height: 225,
     description: "Web product for a logistics business. Client project, in progress.",
   },
   {
@@ -90,7 +83,6 @@ const PROJECTS: Project[] = [
     kind: "mobile",
     left: 940,
     top: 360,
-    height: 250,
     description: (
       <>
         An app for discussing books with other readers.
@@ -106,7 +98,6 @@ const PROJECTS: Project[] = [
     kind: "mobile",
     left: 1000,
     top: 430,
-    height: 275,
     description:
       "Audiobook app for Old Lion Publishing House, built around their loyalty program. Partnership project.",
   },
@@ -118,10 +109,11 @@ const FOLDERS = [
   { id: "vsl", label: "VSL.app", icon: folderContacts },
 ] as const;
 
-const ALL_CLOSED: Record<ProjectId, Phase> = { lorry: "closed", folio: "closed", vsl: "closed" };
+const DESKTOP_WINDOWS: WinId[] = PROJECTS.map((p) => projectWin(p.id));
+const STACKED_WINDOWS: WinId[] = [...DESKTOP_WINDOWS, "projects"];
 
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const projectOf = (id: WinId) => PROJECTS.find((p) => projectWin(p.id) === id);
+const titleOf = (id: WinId) => (id === "projects" ? "My projects" : (projectOf(id)?.title ?? ""));
 
 /** Scales the fixed 1440×1024 desktop to the section width. */
 function useStageScale() {
@@ -139,114 +131,26 @@ function useStageScale() {
   return { ref, scale };
 }
 
-/** Win98 "exploding rectangle": an outline that jumps from the folder icon to the window. */
-function ZoomRect({
-  from,
-  to,
-  reverse,
-  fixed = false,
-  onDone,
-}: {
-  /** Without from/to the --from-* / --to-* variables are inherited from a parent. */
-  from?: Rect;
-  to?: Rect;
-  reverse: boolean;
-  /** Position against the viewport (mobile dialog) instead of the stage. */
-  fixed?: boolean;
-  onDone: () => void;
-}) {
-  const style = {
-    zIndex: 1000,
-    ...(from && to
-      ? {
-          "--from-x": `${from.x}px`,
-          "--from-y": `${from.y}px`,
-          "--from-w": `${from.w}px`,
-          "--from-h": `${from.h}px`,
-          "--to-x": `${to.x}px`,
-          "--to-y": `${to.y}px`,
-          "--to-w": `${to.w}px`,
-          "--to-h": `${to.h}px`,
-        }
-      : {}),
-  } as CSSProperties;
-  return (
-    <div
-      aria-hidden="true"
-      onAnimationEnd={onDone}
-      style={style}
-      className={`pointer-events-none ${fixed ? "fixed" : "absolute"} border-3 border-t-12 border-accent ${
-        reverse ? "animate-window-close" : "animate-window-open"
-      }`}
-    />
-  );
-}
-
 /**
  * Перший екран: «робочий стіл» ретро-ОС з вікном info.exe (позиціонування, маскот, папки
  * проєктів), терміналом cmd.exe з контактом, стосом вікон Error і великим «Portfolio».
  */
 export function Hero() {
   const { ref, scale } = useStageScale();
-  const stageRef = useRef<HTMLDivElement>(null);
-
-  const [phase, setPhase] = useState<Record<ProjectId, Phase>>(ALL_CLOSED);
-  const [zIndex, setZIndex] = useState<Record<ProjectId, number>>({ lorry: 10, folio: 11, vsl: 12 });
-  const zTop = useRef(12);
+  const wm = useWindowManager({ ids: DESKTOP_WINDOWS, scale, media: DESKTOP_MEDIA });
   const folderIcons = useRef<Partial<Record<ProjectId, HTMLImageElement | null>>>({});
-  const [folderRects, setFolderRects] = useState<Record<ProjectId, Rect>>({
-    lorry: { x: 0, y: 0, w: 0, h: 0 },
-    folio: { x: 0, y: 0, w: 0, h: 0 },
-    vsl: { x: 0, y: 0, w: 0, h: 0 },
-  });
+  useLayoutEffect(() => wm.flushFocus());
+
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
-
-  const setProjectPhase = useCallback((id: ProjectId, next: Phase) => {
-    setPhase((prev) => ({ ...prev, [id]: next }));
-  }, []);
-
-  const bringToFront = useCallback((id: ProjectId) => {
-    zTop.current += 1;
-    const z = zTop.current;
-    setZIndex((prev) => ({ ...prev, [id]: z }));
-  }, []);
-
-  /** A folder icon's box in stage coordinates: where its window flies out of. */
-  const measureFolder = (id: ProjectId) => {
-    const icon = folderIcons.current[id];
-    const stage = stageRef.current;
-    if (!icon || !stage) return;
-    const r = icon.getBoundingClientRect();
-    const st = stage.getBoundingClientRect();
-    const rect = {
-      x: (r.left - st.left) / scale,
-      y: (r.top - st.top) / scale,
-      w: r.width / scale,
-      h: r.height / scale,
-    };
-    setFolderRects((prev) => ({ ...prev, [id]: rect }));
-  };
-
-  const openProject = (id: ProjectId) => {
-    measureFolder(id);
-    setPhase((prev) =>
-      prev[id] === "closed" ? { ...prev, [id]: prefersReducedMotion() ? "open" : "opening" } : prev,
-    );
-    bringToFront(id);
-  };
-
+  /** "My projects" on the desktop: all three windows fly out one after another. */
   const openAllProjects = () => {
     timers.current.forEach(clearTimeout);
-    const instant = prefersReducedMotion();
     PROJECTS.forEach((p, i) => {
-      timers.current.push(window.setTimeout(() => openProject(p.id), instant ? 0 : i * CASCADE_DELAY));
+      timers.current.push(
+        window.setTimeout(() => wm.open(projectWin(p.id), folderIcons.current[p.id]), i * CASCADE_DELAY),
+      );
     });
-  };
-
-  const closeProject = (id: ProjectId) => {
-    measureFolder(id);
-    setProjectPhase(id, prefersReducedMotion() ? "closed" : "closing");
   };
 
   // Error windows: the front one closes; the last one can't, and the bunny laughs instead.
@@ -275,163 +179,148 @@ export function Hero() {
         className="relative hidden w-full overflow-hidden xl:block"
         style={{ height: STAGE_H * scale }}
       >
-      <div
-        ref={stageRef}
-        className="absolute top-0 left-0 origin-top-left"
-        style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}
-      >
-        {/* ---------- info.exe ---------- */}
-        <div className="absolute" style={{ left: INFO.left, top: INFO.top, width: INFO.width }}>
-          <Window title="info.exe" size="lg">
-            <div
-              className="relative bg-linear-to-b from-line to-canvas"
-              style={{ height: INFO.screenH }}
-            >
-              <Image
-                src={infoDecor}
-                alt=""
-                unoptimized
-                className="absolute"
-                style={{ left: 179, top: 16, width: 663, height: 375 }}
-              />
-              <nav className="absolute flex flex-col gap-3" style={{ left: 44, top: 34 }} aria-label="Projects">
-                {FOLDERS.map((f) => (
-                  <DesktopIcon
-                    key={f.id}
-                    label={f.label}
-                    icon={f.icon}
-                    iconWidth={96}
-                    onClick={() => openProject(f.id)}
-                    expanded={phase[f.id] !== "closed"}
-                    iconRef={(el) => {
-                      folderIcons.current[f.id] = el;
-                    }}
-                  />
-                ))}
-              </nav>
-              {/* The bunny introduces Alisa: this is also the positioning statement. */}
-              <div className="absolute" style={{ left: 188, top: 22 }}>
-                <SpeechBubble cols={39} rows={12} tail={34} pixel={11}>
-                  Hello! I am Alisa or Xiao. I’m a UI/UX designer for product teams — I design mobile
-                  apps and B2B web products, with a focus on clear logic and clean developer handoff.
-                </SpeechBubble>
+        <div
+          className="absolute top-0 left-0 origin-top-left"
+          style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}
+        >
+          {/* ---------- info.exe ---------- */}
+          <div className="absolute" style={{ left: INFO.left, top: INFO.top, width: INFO.width }}>
+            <Window title="info.exe" size="lg">
+              <div className="relative bg-linear-to-b from-line to-canvas" style={{ height: INFO.screenH }}>
+                <Image
+                  src={infoDecor}
+                  alt=""
+                  unoptimized
+                  className="absolute"
+                  style={{ left: 179, top: 16, width: 663, height: 375 }}
+                />
+                <nav className="absolute flex flex-col gap-3" style={{ left: 44, top: 34 }} aria-label="Projects">
+                  {FOLDERS.map((f) => (
+                    <DesktopIcon
+                      key={f.id}
+                      label={f.label}
+                      icon={f.icon}
+                      iconWidth={96}
+                      onClick={() => wm.open(projectWin(f.id), folderIcons.current[f.id])}
+                      expanded={wm.isOpen(projectWin(f.id))}
+                      iconRef={(el) => {
+                        folderIcons.current[f.id] = el;
+                      }}
+                    />
+                  ))}
+                </nav>
+                {/* The bunny introduces Alisa: this is also the positioning statement. */}
+                <div className="absolute" style={{ left: 188, top: 22 }}>
+                  <SpeechBubble cols={39} rows={12} tail={34} pixel={11}>
+                    Hello! I am Alisa or Xiao. I’m a UI/UX designer for product teams — I design mobile
+                    apps and B2B web products, with a focus on clear logic and clean developer handoff.
+                  </SpeechBubble>
+                </div>
+                <div className="absolute" style={{ left: 588, top: 110 }}>
+                  <WatchingBunny width={251} />
+                </div>
               </div>
-              <div className="absolute" style={{ left: 588, top: 110 }}>
-                <WatchingBunny width={251} />
+              <div className="flex justify-center gap-6">
+                <Button size="lg" href="#about">
+                  About me
+                </Button>
+                <Button size="lg" onClick={openAllProjects}>
+                  My projects
+                </Button>
+                <Button size="lg" href="#contacts">
+                  Contacts
+                </Button>
+              </div>
+            </Window>
+          </div>
+
+          {/* ---------- cmd.exe ---------- */}
+          <div className="absolute" style={{ left: TERMINAL.left, top: TERMINAL.top, width: TERMINAL.width }}>
+            <Terminal email={EMAIL} />
+          </div>
+
+          {/* ---------- big title + sparkles ---------- */}
+          <Image src={sparkleBig} alt="" unoptimized className="absolute" style={{ left: 418, top: 654 }} />
+          <Image src={sparkleTop} alt="" unoptimized className="absolute" style={{ left: 325, top: 629 }} />
+          <Image src={sparkleBottom} alt="" unoptimized className="absolute" style={{ left: 320, top: 807 }} />
+          <h1 className="absolute font-pixel text-display whitespace-nowrap text-ink" style={{ left: 529, top: 751 }}>
+            Portfolio
+          </h1>
+          <p className="absolute font-mono text-lead whitespace-nowrap text-ink" style={{ left: 540, top: 958 }}>
+            by Alisa Hordon (Xiao)
+          </p>
+          <p className="absolute font-mono text-lead whitespace-nowrap text-ink" style={{ left: 1245, top: 953 }}>
+            UI/UX Designer
+          </p>
+
+          {/* ---------- laughing bunny: peeks out from behind the last Error window ---------- */}
+          {laughing && (
+            /* Clip box: the bunny is only ever visible above the window's top edge
+               (it ends 1 art row below it, under the titlebar), never below the window. */
+            <div
+              aria-hidden="true"
+              className="absolute overflow-hidden"
+              style={{
+                left: ERROR_STACK[0].left + 20,
+                top: ERROR_STACK[0].top - LAUGH.peek - LAUGH.headroom,
+                width: LAUGH.w,
+                height: LAUGH.headroom + LAUGH.peek + LAUGH.belowEdge,
+              }}
+            >
+              <div
+                className="absolute left-0 animate-laugh-peek motion-reduce:animate-none"
+                style={{ top: LAUGH.headroom }}
+              >
+                <Image
+                  src={bunnyLaugh}
+                  alt=""
+                  unoptimized
+                  width={LAUGH.w}
+                  height={LAUGH.h}
+                  className="animate-laugh-bounce motion-reduce:animate-none"
+                />
               </div>
             </div>
-            <div className="flex justify-center gap-6">
-              <Button size="lg" href="#about">
-                About me
-              </Button>
-              <Button size="lg" onClick={openAllProjects}>
-                My projects
-              </Button>
-              <Button size="lg" href="#contacts">
-                Contacts
-              </Button>
-            </div>
-          </Window>
-        </div>
+          )}
 
-        {/* ---------- cmd.exe ---------- */}
-        <div className="absolute" style={{ left: TERMINAL.left, top: TERMINAL.top, width: TERMINAL.width }}>
-          <Terminal email={EMAIL} />
-        </div>
-
-        {/* ---------- big title + sparkles ---------- */}
-        <Image src={sparkleBig} alt="" unoptimized className="absolute" style={{ left: 418, top: 654 }} />
-        <Image src={sparkleTop} alt="" unoptimized className="absolute" style={{ left: 325, top: 629 }} />
-        <Image src={sparkleBottom} alt="" unoptimized className="absolute" style={{ left: 320, top: 807 }} />
-        <h1 className="absolute font-pixel text-display whitespace-nowrap text-ink" style={{ left: 529, top: 751 }}>
-          Portfolio
-        </h1>
-        <p className="absolute font-mono text-lead whitespace-nowrap text-ink" style={{ left: 540, top: 958 }}>
-          by Alisa Hordon (Xiao)
-        </p>
-        <p className="absolute font-mono text-lead whitespace-nowrap text-ink" style={{ left: 1245, top: 953 }}>
-          UI/UX Designer
-        </p>
-
-        {/* ---------- laughing bunny: peeks out from behind the last Error window ---------- */}
-        {laughing && (
-          /* Clip box: the bunny is only ever visible above the window's top edge
-             (it ends 1 art row below it, under the titlebar), never below the window. */
-          <div
-            aria-hidden="true"
-            className="absolute overflow-hidden"
-            style={{
-              left: ERROR_STACK[0].left + 20,
-              top: ERROR_STACK[0].top - LAUGH.peek - LAUGH.headroom,
-              width: LAUGH.w,
-              height: LAUGH.headroom + LAUGH.peek + LAUGH.belowEdge,
-            }}
-          >
+          {/* ---------- stacked Error windows: close them one by one, except the last ---------- */}
+          {ERROR_STACK.slice(0, errorsLeft).map((pos, i) => (
             <div
-              className="absolute left-0 animate-laugh-peek motion-reduce:animate-none"
-              style={{ top: LAUGH.headroom }}
-            >
-              <Image
-                src={bunnyLaugh}
-                alt=""
-                unoptimized
-                width={LAUGH.w}
-                height={LAUGH.h}
-                className="animate-laugh-bounce motion-reduce:animate-none"
-              />
-            </div>
-          </div>
-        )}
-
-        {/* ---------- stacked Error windows: close them one by one, except the last ---------- */}
-        {ERROR_STACK.slice(0, errorsLeft).map((pos, i) => (
-          <div
-            key={i}
-            className="absolute"
-            style={{ left: pos.left, top: pos.top, width: ERROR_W }}
-            aria-hidden={i < errorsLeft - 1 ? true : undefined}
-            inert={i < errorsLeft - 1}
-          >
-            <ErrorWindow href={`mailto:${EMAIL}`} onClose={closeError} />
-          </div>
-        ))}
-
-        {/* ---------- project windows (open from the folders or "My projects") ---------- */}
-        {PROJECTS.map((p) => {
-          const target: Rect = { x: p.left, y: p.top, w: PROJECT_W, h: p.height };
-          const ph = phase[p.id];
-          if (ph === "opening" || ph === "closing") {
-            return (
-              <ZoomRect
-                key={`${p.id}-${ph}`}
-                from={folderRects[p.id]}
-                to={target}
-                reverse={ph === "closing"}
-                onDone={() => setProjectPhase(p.id, ph === "opening" ? "open" : "closed")}
-              />
-            );
-          }
-          if (ph !== "open") return null;
-          return (
-            <article
-              key={p.id}
+              key={i}
               className="absolute"
-              style={{ left: p.left, top: p.top, width: PROJECT_W, zIndex: zIndex[p.id] }}
-              onMouseDown={() => bringToFront(p.id)}
-              onFocus={() => bringToFront(p.id)}
-              aria-label={p.title}
+              style={{ left: pos.left, top: pos.top, width: ERROR_W }}
+              aria-hidden={i < errorsLeft - 1 ? true : undefined}
+              inert={i < errorsLeft - 1}
             >
-              <ProjectWindow
-                title={p.title}
-                path={p.path}
-                kind={p.kind}
-                description={p.description}
-                onClose={() => closeProject(p.id)}
-              />
-            </article>
-          );
-        })}
-      </div>
+              <ErrorWindow href={`mailto:${EMAIL}`} onClose={closeError} />
+            </div>
+          ))}
+
+          {/* ---------- project windows (open from the folders or "My projects") ---------- */}
+          {PROJECTS.map((p) => {
+            const id = projectWin(p.id);
+            return (
+              <ManagedWindow
+                key={id}
+                wm={wm}
+                id={id}
+                label={p.title}
+                className="absolute"
+                style={{ left: p.left, top: p.top, width: PROJECT_W, zIndex: wm.zIndex(id) }}
+                onPointerDown={() => wm.front(id)}
+                onFocus={() => wm.front(id)}
+              >
+                <ProjectWindow
+                  title={p.title}
+                  path={p.path}
+                  kind={p.kind}
+                  description={p.description}
+                  onClose={() => wm.close(id)}
+                />
+              </ManagedWindow>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
@@ -443,7 +332,8 @@ const STACK_STEP = 12;
 /**
  * Narrow screens (below 1280px): the same pieces as the desktop, stacked in reading order —
  * title, info.exe (positioning, bunny, folders, buttons), contact, Error windows.
- * Project windows aren't on the page: a folder opens one as a modal over a dimmed screen.
+ * Windows aren't on the page: they open over a dimmed screen (a modal `<dialog>`), the newest
+ * one cascading over the previous one.
  */
 function HeroStacked({
   errorsLeft,
@@ -454,122 +344,34 @@ function HeroStacked({
   laughing: boolean;
   onCloseError: () => void;
 }) {
-  // Project windows open as a modal over a dimmed screen: one at a time from a folder, or the
-  // "My projects" explorer (a Win98 folder window) with the project window on top of it.
-  const [explorer, setExplorer] = useState<Phase>("closed");
-  const [modal, setModal] = useState<{ id: ProjectId; phase: Phase } | null>(null);
+  const wm = useWindowManager({ ids: STACKED_WINDOWS, media: STACKED_MEDIA });
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const explorerRef = useRef<HTMLDivElement>(null);
-  const windowRef = useRef<HTMLDivElement>(null);
   const myProjectsRef = useRef<HTMLSpanElement>(null);
   const icons = useRef<Partial<Record<ProjectId, HTMLImageElement | null>>>({});
   const fileIcons = useRef<Partial<Record<ProjectId, HTMLImageElement | null>>>({});
-  /** Where the project window flies out of: a folder in info.exe or a file in the explorer. */
-  const projectOrigin = useRef<HTMLElement | null>(null);
-  /** What gets focus once a window has closed (taps don't focus buttons on phones). */
-  const focusAfter = useRef<HTMLElement | null>(null);
 
-  const startPhase = (): Phase => (prefersReducedMotion() ? "open" : "opening");
-
-  const openModal = (id: ProjectId, origin: HTMLElement | null | undefined) => {
-    if (modal) return;
-    projectOrigin.current = origin ?? null;
-    setModal({ id, phase: startPhase() });
-  };
-
-  const openExplorer = () => {
-    if (modal || explorer !== "closed") return;
-    setExplorer(startPhase());
-  };
-
-  const finishCloseProject = () => {
-    focusAfter.current = projectOrigin.current?.closest("button") ?? null;
-    setModal(null);
-  };
-
-  const finishCloseExplorer = () => {
-    focusAfter.current = myProjectsRef.current?.querySelector<HTMLElement>("button, a") ?? null;
-    setExplorer("closed");
-  };
-
-  /** Closes the window on top: the project window if there is one, otherwise the explorer. */
-  const closeTop = () => {
-    const instant = prefersReducedMotion();
-    if (modal) {
-      if (modal.phase === "closing") return;
-      if (instant) finishCloseProject();
-      else setModal({ ...modal, phase: "closing" });
-      return;
-    }
-    if (explorer === "closed" || explorer === "closing") return;
-    if (instant) finishCloseExplorer();
-    else setExplorer("closing");
-  };
-
+  // The dialog is open while any window is; the page under it doesn't scroll.
+  const anyOpen = wm.openIds.length > 0;
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    const root = document.documentElement;
-    const anyOpen = modal !== null || explorer !== "closed";
     if (anyOpen && !dialog.open) dialog.showModal();
     if (!anyOpen && dialog.open) dialog.close();
-    root.style.setProperty("overflow", anyOpen ? "hidden" : "");
-    // After a close: focus the folder, file or button the window came from.
-    if (!modal && focusAfter.current) {
-      focusAfter.current.focus({ preventScroll: true });
-      focusAfter.current = null;
-    }
-
-    // The Win98 outline flies from the icon or button to the window (viewport coordinates).
-    const projectMoving = modal !== null && modal.phase !== "open";
-    const explorerMoving = explorer === "opening" || explorer === "closing";
-    if (!projectMoving && !explorerMoving) return;
-    const from = projectMoving ? projectOrigin.current : myProjectsRef.current;
-    const to = projectMoving ? windowRef.current : explorerRef.current;
-    if (!from || !to) return;
-    const set = (prefix: string, r: DOMRect) => {
-      dialog.style.setProperty(`--${prefix}-x`, `${r.left}px`);
-      dialog.style.setProperty(`--${prefix}-y`, `${r.top}px`);
-      dialog.style.setProperty(`--${prefix}-w`, `${r.width}px`);
-      dialog.style.setProperty(`--${prefix}-h`, `${r.height}px`);
-    };
-    set("from", from.getBoundingClientRect());
-    set("to", to.getBoundingClientRect());
-  }, [modal, explorer]);
-  useEffect(() => () => void (document.documentElement.style.overflow = ""), []);
+    document.documentElement.style.setProperty("overflow", anyOpen ? "hidden" : "");
+    wm.flushFocus();
+  });
+  useEffect(() => () => document.documentElement.style.setProperty("overflow", ""), []);
 
   /** Esc: close the top window with the same animation instead of the browser's instant close. */
   const onCancel = (e: SyntheticEvent) => {
     e.preventDefault();
-    closeTop();
+    wm.closeTop();
   };
   /** A click on the dimmed screen (outside the windows) closes the top one. */
   const onDialogClick = (e: MouseEvent<HTMLDialogElement>) => {
-    if (e.target === e.currentTarget) closeTop();
+    if (e.target === e.currentTarget) wm.closeTop();
   };
 
-  const project = modal ? PROJECTS.find((p) => p.id === modal.id) : undefined;
-  const zoom =
-    modal && modal.phase !== "open"
-      ? {
-          key: `project-${modal.phase}`,
-          reverse: modal.phase === "closing",
-        }
-      : explorer === "opening" || explorer === "closing"
-        ? {
-            key: `explorer-${explorer}`,
-            reverse: explorer === "closing",
-          }
-        : null;
-  /** The outline has landed: the window appears, or it's gone for good. */
-  const onZoomDone = () => {
-    if (modal && modal.phase !== "open") {
-      if (modal.phase === "opening") setModal({ ...modal, phase: "open" });
-      else finishCloseProject();
-    } else if (explorer === "opening") setExplorer("open");
-    else if (explorer === "closing") finishCloseExplorer();
-  };
-  // All six windows, as on the desktop: every close visibly removes one.
   const shown = errorsLeft;
 
   return (
@@ -608,8 +410,8 @@ function HeroStacked({
                 key={f.id}
                 label={f.label}
                 icon={f.icon}
-                onClick={() => openModal(f.id, icons.current[f.id])}
-                expanded={modal?.id === f.id}
+                onClick={() => wm.open(projectWin(f.id), icons.current[f.id])}
+                expanded={wm.isOpen(projectWin(f.id))}
                 iconRef={(el) => {
                   icons.current[f.id] = el;
                 }}
@@ -623,7 +425,7 @@ function HeroStacked({
           </Button>
           {/* Wrapper: the explorer window flies out of this button. */}
           <span ref={myProjectsRef} className="flex">
-            <Button size="lg" onClick={openExplorer}>
+            <Button size="lg" onClick={() => wm.open("projects", myProjectsRef.current)}>
               My projects
             </Button>
           </span>
@@ -633,67 +435,62 @@ function HeroStacked({
         </div>
       </Window>
 
-      {/* ---------- project windows: a modal over the dimmed screen ---------- */}
+      {/* ---------- windows: a modal over the dimmed screen ---------- */}
       <dialog
         ref={dialogRef}
-        aria-label={project?.title ?? "My projects"}
+        aria-label={wm.top ? titleOf(wm.top) : undefined}
         onCancel={onCancel}
-        onClose={() => {
-          setModal(null);
-          setExplorer("closed");
-        }}
         onClick={onDialogClick}
         className="m-auto overflow-visible border-0 bg-transparent p-0 backdrop:bg-ink/70"
         style={{ width: `min(${PROJECT_W}px, 100vw - 32px)` }}
       >
-        {zoom && <ZoomRect key={zoom.key} fixed reverse={zoom.reverse} onDone={() => onZoomDone()} />}
         <div className="grid items-start">
-          {/* "My projects" explorer: a Win98 folder window with the three project files. */}
-          {explorer !== "closed" && (
-            <div
-              ref={explorerRef}
-              className={`col-start-1 row-start-1 ${explorer === "open" ? "" : "invisible"}`}
-              inert={modal !== null}
-            >
-              <Window title="My projects" titleAs="h2" onClose={closeTop}>
-                <p className="mx-3 border border-ink-muted bg-line px-2 font-mono text-caption text-ink">
-                  C:\Alisa\projects
-                </p>
-                <ul className="mx-3 flex flex-wrap justify-around gap-4 bg-line p-4" aria-label="Project files">
-                  {FOLDERS.map((p) => (
-                    <li key={p.id}>
-                      <DesktopIcon
-                        label={p.label}
-                        icon={p.icon}
-                        onClick={() => openModal(p.id, fileIcons.current[p.id])}
-                        expanded={modal?.id === p.id}
-                        iconRef={(el) => {
-                          fileIcons.current[p.id] = el;
-                        }}
-                      />
-                    </li>
-                  ))}
-                </ul>
-              </Window>
-            </div>
-          )}
-          {/* Over the explorer the project window cascades down-right, Win98 style. */}
-          {project && modal && (
-            <div
-              ref={windowRef}
-              className={`col-start-1 row-start-1 ${explorer === "closed" ? "" : "mt-8 translate-x-3"} ${
-                modal.phase === "open" ? "" : "invisible"
-              }`}
-            >
-              <ProjectWindow
-                title={project.title}
-                path={project.path}
-                kind={project.kind}
-                description={project.description}
-                onClose={closeTop}
-              />
-            </div>
-          )}
+          {wm.openIds.map((id, i) => {
+            const project = projectOf(id);
+            return (
+              <ManagedWindow
+                key={id}
+                wm={wm}
+                id={id}
+                label={titleOf(id)}
+                inert={id !== wm.top}
+                /* Each newer window cascades down-right over the previous one, Win98 style. */
+                className={`relative col-start-1 row-start-1 ${i > 0 ? "mt-8 ml-3 -mr-3" : ""}`}
+              >
+                {project ? (
+                  <ProjectWindow
+                    title={project.title}
+                    path={project.path}
+                    kind={project.kind}
+                    description={project.description}
+                    onClose={() => wm.close(id)}
+                  />
+                ) : (
+                  /* "My projects" explorer: a Win98 folder window with the three project folders. */
+                  <Window title="My projects" titleAs="h2" onClose={() => wm.close(id)}>
+                    <p className="mx-3 border border-ink-muted bg-line px-2 font-mono text-caption text-ink">
+                      C:\Alisa\projects
+                    </p>
+                    <ul className="mx-3 flex flex-wrap justify-around gap-4 bg-line p-4" aria-label="Project files">
+                      {FOLDERS.map((f) => (
+                        <li key={f.id}>
+                          <DesktopIcon
+                            label={f.label}
+                            icon={f.icon}
+                            onClick={() => wm.open(projectWin(f.id), fileIcons.current[f.id])}
+                            expanded={wm.isOpen(projectWin(f.id))}
+                            iconRef={(el) => {
+                              fileIcons.current[f.id] = el;
+                            }}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </Window>
+                )}
+              </ManagedWindow>
+            );
+          })}
         </div>
       </dialog>
 
