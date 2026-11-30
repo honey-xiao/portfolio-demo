@@ -1,7 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+  type SyntheticEvent,
+} from "react";
 import bunnyLaugh from "@/assets/hero/bunny-laugh.svg";
 import folderAbout from "@/assets/hero/folder-about.svg";
 import folderContacts from "@/assets/hero/folder-contacts.svg";
@@ -130,24 +140,42 @@ function useStageScale() {
 }
 
 /** Win98 "exploding rectangle": an outline that jumps from the folder icon to the window. */
-function ZoomRect({ from, to, reverse, onDone }: { from: Rect; to: Rect; reverse: boolean; onDone: () => void }) {
+function ZoomRect({
+  from,
+  to,
+  reverse,
+  fixed = false,
+  onDone,
+}: {
+  /** Without from/to the --from-* / --to-* variables are inherited from a parent. */
+  from?: Rect;
+  to?: Rect;
+  reverse: boolean;
+  /** Position against the viewport (mobile dialog) instead of the stage. */
+  fixed?: boolean;
+  onDone: () => void;
+}) {
   const style = {
     zIndex: 1000,
-    "--from-x": `${from.x}px`,
-    "--from-y": `${from.y}px`,
-    "--from-w": `${from.w}px`,
-    "--from-h": `${from.h}px`,
-    "--to-x": `${to.x}px`,
-    "--to-y": `${to.y}px`,
-    "--to-w": `${to.w}px`,
-    "--to-h": `${to.h}px`,
+    ...(from && to
+      ? {
+          "--from-x": `${from.x}px`,
+          "--from-y": `${from.y}px`,
+          "--from-w": `${from.w}px`,
+          "--from-h": `${from.h}px`,
+          "--to-x": `${to.x}px`,
+          "--to-y": `${to.y}px`,
+          "--to-w": `${to.w}px`,
+          "--to-h": `${to.h}px`,
+        }
+      : {}),
   } as CSSProperties;
   return (
     <div
       aria-hidden="true"
       onAnimationEnd={onDone}
       style={style}
-      className={`pointer-events-none absolute border-3 border-t-12 border-accent ${
+      className={`pointer-events-none ${fixed ? "fixed" : "absolute"} border-3 border-t-12 border-accent ${
         reverse ? "animate-window-close" : "animate-window-open"
       }`}
     />
@@ -409,13 +437,13 @@ export function Hero() {
   );
 }
 
-/** Mobile/tablet error stack: up to 3 windows, each one step further right and down. */
-const STACK_MAX = 3;
+/** Mobile/tablet error stack: the same six windows, each one step further right and down. */
 const STACK_STEP = 12;
 
 /**
  * Narrow screens (below 1280px): the same pieces as the desktop, stacked in reading order —
- * title, info.exe (positioning, bunny, folders, buttons), project cards, contact, Error windows.
+ * title, info.exe (positioning, bunny, folders, buttons), contact, Error windows.
+ * Project windows aren't on the page: a folder opens one as a modal over a dimmed screen.
  */
 function HeroStacked({
   errorsLeft,
@@ -426,12 +454,123 @@ function HeroStacked({
   laughing: boolean;
   onCloseError: () => void;
 }) {
-  const scrollToProject = (id: ProjectId) => {
-    const card = document.getElementById(`project-${id}`);
-    card?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
-    card?.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true });
+  // Project windows open as a modal over a dimmed screen: one at a time from a folder, or the
+  // "My projects" explorer (a Win98 folder window) with the project window on top of it.
+  const [explorer, setExplorer] = useState<Phase>("closed");
+  const [modal, setModal] = useState<{ id: ProjectId; phase: Phase } | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const explorerRef = useRef<HTMLDivElement>(null);
+  const windowRef = useRef<HTMLDivElement>(null);
+  const myProjectsRef = useRef<HTMLSpanElement>(null);
+  const icons = useRef<Partial<Record<ProjectId, HTMLImageElement | null>>>({});
+  const fileIcons = useRef<Partial<Record<ProjectId, HTMLImageElement | null>>>({});
+  /** Where the project window flies out of: a folder in info.exe or a file in the explorer. */
+  const projectOrigin = useRef<HTMLElement | null>(null);
+  /** What gets focus once a window has closed (taps don't focus buttons on phones). */
+  const focusAfter = useRef<HTMLElement | null>(null);
+
+  const startPhase = (): Phase => (prefersReducedMotion() ? "open" : "opening");
+
+  const openModal = (id: ProjectId, origin: HTMLElement | null | undefined) => {
+    if (modal) return;
+    projectOrigin.current = origin ?? null;
+    setModal({ id, phase: startPhase() });
   };
-  const shown = Math.min(errorsLeft, STACK_MAX);
+
+  const openExplorer = () => {
+    if (modal || explorer !== "closed") return;
+    setExplorer(startPhase());
+  };
+
+  const finishCloseProject = () => {
+    focusAfter.current = projectOrigin.current?.closest("button") ?? null;
+    setModal(null);
+  };
+
+  const finishCloseExplorer = () => {
+    focusAfter.current = myProjectsRef.current?.querySelector<HTMLElement>("button, a") ?? null;
+    setExplorer("closed");
+  };
+
+  /** Closes the window on top: the project window if there is one, otherwise the explorer. */
+  const closeTop = () => {
+    const instant = prefersReducedMotion();
+    if (modal) {
+      if (modal.phase === "closing") return;
+      if (instant) finishCloseProject();
+      else setModal({ ...modal, phase: "closing" });
+      return;
+    }
+    if (explorer === "closed" || explorer === "closing") return;
+    if (instant) finishCloseExplorer();
+    else setExplorer("closing");
+  };
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const root = document.documentElement;
+    const anyOpen = modal !== null || explorer !== "closed";
+    if (anyOpen && !dialog.open) dialog.showModal();
+    if (!anyOpen && dialog.open) dialog.close();
+    root.style.setProperty("overflow", anyOpen ? "hidden" : "");
+    // After a close: focus the folder, file or button the window came from.
+    if (!modal && focusAfter.current) {
+      focusAfter.current.focus({ preventScroll: true });
+      focusAfter.current = null;
+    }
+
+    // The Win98 outline flies from the icon or button to the window (viewport coordinates).
+    const projectMoving = modal !== null && modal.phase !== "open";
+    const explorerMoving = explorer === "opening" || explorer === "closing";
+    if (!projectMoving && !explorerMoving) return;
+    const from = projectMoving ? projectOrigin.current : myProjectsRef.current;
+    const to = projectMoving ? windowRef.current : explorerRef.current;
+    if (!from || !to) return;
+    const set = (prefix: string, r: DOMRect) => {
+      dialog.style.setProperty(`--${prefix}-x`, `${r.left}px`);
+      dialog.style.setProperty(`--${prefix}-y`, `${r.top}px`);
+      dialog.style.setProperty(`--${prefix}-w`, `${r.width}px`);
+      dialog.style.setProperty(`--${prefix}-h`, `${r.height}px`);
+    };
+    set("from", from.getBoundingClientRect());
+    set("to", to.getBoundingClientRect());
+  }, [modal, explorer]);
+  useEffect(() => () => void (document.documentElement.style.overflow = ""), []);
+
+  /** Esc: close the top window with the same animation instead of the browser's instant close. */
+  const onCancel = (e: SyntheticEvent) => {
+    e.preventDefault();
+    closeTop();
+  };
+  /** A click on the dimmed screen (outside the windows) closes the top one. */
+  const onDialogClick = (e: MouseEvent<HTMLDialogElement>) => {
+    if (e.target === e.currentTarget) closeTop();
+  };
+
+  const project = modal ? PROJECTS.find((p) => p.id === modal.id) : undefined;
+  const zoom =
+    modal && modal.phase !== "open"
+      ? {
+          key: `project-${modal.phase}`,
+          reverse: modal.phase === "closing",
+        }
+      : explorer === "opening" || explorer === "closing"
+        ? {
+            key: `explorer-${explorer}`,
+            reverse: explorer === "closing",
+          }
+        : null;
+  /** The outline has landed: the window appears, or it's gone for good. */
+  const onZoomDone = () => {
+    if (modal && modal.phase !== "open") {
+      if (modal.phase === "opening") setModal({ ...modal, phase: "open" });
+      else finishCloseProject();
+    } else if (explorer === "opening") setExplorer("open");
+    else if (explorer === "closing") finishCloseExplorer();
+  };
+  // All six windows, as on the desktop: every close visibly removes one.
+  const shown = errorsLeft;
 
   return (
     <div className="flex flex-col gap-8 p-4 md:p-8 xl:hidden">
@@ -465,7 +604,16 @@ function HeroStacked({
           </div>
           <nav className="relative flex flex-wrap justify-around gap-4" aria-label="Projects">
             {FOLDERS.map((f) => (
-              <DesktopIcon key={f.id} label={f.label} icon={f.icon} onClick={() => scrollToProject(f.id)} />
+              <DesktopIcon
+                key={f.id}
+                label={f.label}
+                icon={f.icon}
+                onClick={() => openModal(f.id, icons.current[f.id])}
+                expanded={modal?.id === f.id}
+                iconRef={(el) => {
+                  icons.current[f.id] = el;
+                }}
+              />
             ))}
           </nav>
         </div>
@@ -473,28 +621,86 @@ function HeroStacked({
           <Button size="lg" href="#about">
             About me
           </Button>
-          <Button size="lg" onClick={() => scrollToProject("lorry")}>
-            My projects
-          </Button>
+          {/* Wrapper: the explorer window flies out of this button. */}
+          <span ref={myProjectsRef} className="flex">
+            <Button size="lg" onClick={openExplorer}>
+              My projects
+            </Button>
+          </span>
           <Button size="lg" href="#contacts">
             Contacts
           </Button>
         </div>
       </Window>
 
-      {/* ---------- project cards ---------- */}
-      <div className="grid gap-6 md:grid-cols-2">
-        {PROJECTS.map((p) => (
-          <article key={p.id} id={`project-${p.id}`} className="scroll-mt-4" aria-label={p.title}>
-            <ProjectWindow title={p.title} path={p.path} kind={p.kind} description={p.description} />
-          </article>
-        ))}
-      </div>
+      {/* ---------- project windows: a modal over the dimmed screen ---------- */}
+      <dialog
+        ref={dialogRef}
+        aria-label={project?.title ?? "My projects"}
+        onCancel={onCancel}
+        onClose={() => {
+          setModal(null);
+          setExplorer("closed");
+        }}
+        onClick={onDialogClick}
+        className="m-auto overflow-visible border-0 bg-transparent p-0 backdrop:bg-ink/70"
+        style={{ width: `min(${PROJECT_W}px, 100vw - 32px)` }}
+      >
+        {zoom && <ZoomRect key={zoom.key} fixed reverse={zoom.reverse} onDone={() => onZoomDone()} />}
+        <div className="grid items-start">
+          {/* "My projects" explorer: a Win98 folder window with the three project files. */}
+          {explorer !== "closed" && (
+            <div
+              ref={explorerRef}
+              className={`col-start-1 row-start-1 ${explorer === "open" ? "" : "invisible"}`}
+              inert={modal !== null}
+            >
+              <Window title="My projects" titleAs="h2" onClose={closeTop}>
+                <p className="mx-3 border border-ink-muted bg-line px-2 font-mono text-caption text-ink">
+                  C:\Alisa\projects
+                </p>
+                <ul className="mx-3 flex flex-wrap justify-around gap-4 bg-line p-4" aria-label="Project files">
+                  {FOLDERS.map((p) => (
+                    <li key={p.id}>
+                      <DesktopIcon
+                        label={p.label}
+                        icon={p.icon}
+                        onClick={() => openModal(p.id, fileIcons.current[p.id])}
+                        expanded={modal?.id === p.id}
+                        iconRef={(el) => {
+                          fileIcons.current[p.id] = el;
+                        }}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </Window>
+            </div>
+          )}
+          {/* Over the explorer the project window cascades down-right, Win98 style. */}
+          {project && modal && (
+            <div
+              ref={windowRef}
+              className={`col-start-1 row-start-1 ${explorer === "closed" ? "" : "mt-8 translate-x-3"} ${
+                modal.phase === "open" ? "" : "invisible"
+              }`}
+            >
+              <ProjectWindow
+                title={project.title}
+                path={project.path}
+                kind={project.kind}
+                description={project.description}
+                onClose={closeTop}
+              />
+            </div>
+          )}
+        </div>
+      </dialog>
 
       {/* ---------- contact ---------- */}
       <Terminal email={EMAIL} />
 
-      {/* ---------- Error windows: same joke, a shorter stack ---------- */}
+      {/* ---------- Error windows: the same stack of six ---------- */}
       <div
         className="relative self-start"
         style={{ paddingLeft: (shown - 1) * STACK_STEP, paddingTop: (shown - 1) * STACK_STEP }}
