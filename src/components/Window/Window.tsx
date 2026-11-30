@@ -1,8 +1,4 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
-import ctrlMin from "@/assets/hero/ctrl-pos-min.svg";
-import ctrlMax from "@/assets/hero/ctrl-pos-max.svg";
-import ctrlClose from "@/assets/hero/ctrl-pos-close.svg";
 
 export type WindowSize = "md" | "lg";
 
@@ -38,7 +34,34 @@ const controlSize: Record<WindowSize, string> = {
   lg: "size-8",
 };
 
-/** Кнопки керування вікном: згорнути, розгорнути, закрити (піксельні іконки). */
+/** Pixel glyphs on a 22×22 grid: minimize, maximize, close. */
+const glyphs = {
+  min: "M4 18H18",
+  max: "M4.5 5H17.5M4.5 6H17.5M4 18H18V4H4V18Z",
+  close: "M4 4L18 18M18 4L4 18",
+} as const;
+
+/** Win98 control face: the same bevel as Button, drawn with tokens. */
+const face = "flex rounded-control bg-canvas shadow-bevel";
+
+function Glyph({ kind, pressable = false }: { kind: keyof typeof glyphs; pressable?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 22 22"
+      fill="none"
+      aria-hidden="true"
+      className={`size-full stroke-accent ${pressable ? "group-active:translate-x-px group-active:translate-y-px" : ""}`}
+    >
+      <path d={glyphs[kind]} strokeWidth={2} strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * Кнопки керування вікном: згорнути, розгорнути (декоративні) і закрити.
+ * Хрестик — справжня кнопка: наведення світлішає (`line`), натискання інвертує фаску
+ * і зсуває хрестик на піксель, фокус — пунктир `on-accent`.
+ */
 function WindowControls({
   onClose,
   closeLabel,
@@ -48,24 +71,28 @@ function WindowControls({
   closeLabel: string;
   size: WindowSize;
 }) {
-  const icon = (src: typeof ctrlMin) => (
-    <Image src={src} alt="" className={controlSize[size]} unoptimized />
-  );
+  const box = `${face} ${controlSize[size]}`;
   return (
     <div className="flex shrink-0 items-center gap-2">
-      <span aria-hidden="true">{icon(ctrlMin)}</span>
-      <span aria-hidden="true">{icon(ctrlMax)}</span>
+      <span aria-hidden="true" className={box}>
+        <Glyph kind="min" />
+      </span>
+      <span aria-hidden="true" className={box}>
+        <Glyph kind="max" />
+      </span>
       {onClose ? (
         <button
           type="button"
           onClick={onClose}
           aria-label={closeLabel}
-          className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-on-accent"
+          className={`group ${box} hover:bg-line active:shadow-bevel-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-on-accent`}
         >
-          {icon(ctrlClose)}
+          <Glyph kind="close" pressable />
         </button>
       ) : (
-        <span aria-hidden="true">{icon(ctrlClose)}</span>
+        <span aria-hidden="true" className={box}>
+          <Glyph kind="close" />
+        </span>
       )}
     </div>
   );

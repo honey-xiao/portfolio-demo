@@ -46,13 +46,14 @@
 Кожен компонент лежить у `src/components/<Назва>/` разом з історією `<Назва>.stories.tsx`: одна історія Playground з Controls і вкладка Docs (опис, параметри, варіанти й стани, токени, коли використовувати, як брати в код).
 
 - **Button** — піксельна кнопка Windows 98. Пропси: `children`, `size` (`md` | `lg`), `href` (стає `<a>`), `onClick`, `disabled`, `disabledReason`, `type`. Стани: hover, натискання (інвертована фаска), фокус (пунктир `accent`), недоступна через `aria-disabled` з поясненням через `aria-describedby`.
-- **Window** — рамка вікна ретро-ОС (заголовок `accent`, кнопки керування). Пропси: `title`, `children`, `size` (`md` | `lg`), `onClose`, `closeLabel`, `titleAs`.
+- **Window** — рамка вікна ретро-ОС (заголовок `accent`, кнопки керування). Пропси: `title`, `children`, `size` (`md` | `lg`), `onClose`, `closeLabel`, `titleAs`. Кнопки керування намальовані токенами (фаска як у Button); хрестик з `onClose`: hover — фон `line`, натискання — інвертована фаска, фокус — пунктир `on-accent`.
 - **ProjectWindow** — картка кейса у вікні: `title`, `path`, `description`, `kind` (`web` | `mobile`), `href`, `onClose`. Стани: hover (суцільна рамка `accent`), фокус усередині (пунктирна рамка `accent`).
 - **ErrorWindow** — жартівливе вікно «Error» з кнопкою до контакту: `message`, `actionLabel`, `href`, `onClose`.
 - **Terminal** — вікно cmd.exe з контактом: `email`, `lookingFor`, `status`.
 - **SpeechBubble** — піксельна хмаринка з текстом: `children`, `cols`, `rows`, `tail`, `pixel`.
 - **WatchingBunny** — маскот, очі стежать за курсором, кліпає, засинає: `width`, `initialMode`.
 - **DesktopIcon** — іконка-папка в info.exe (навігація по проєктах): `label`, `icon`, `iconWidth`, `onClick`, `expanded`, `iconRef`. Стани: hover, фокус.
+- **AboutWindow** — вікно «Про мене» як вікно властивостей Win98 (`Alisa.exe — Properties`): `facts`, `tools`, `children` (текст), `avatar`, `avatarAlt`, `title`, `onClose`. Розкладка за шириною самого вікна (container queries); зони з різним «рельєфом»: опуклі плитки інструментів, втиснута рамка аватара, темна анкета в стилі cmd.exe, текст на тілі вікна; без `avatar` та іконок інструментів — заглушки.
 - **Hero** (секція, `Sections/Hero` у Storybook) — перший екран, збирає всі компоненти вище. Від `xl` — масштабований «стіл» старого макета; нижче `xl` — ті самі компоненти колонкою (`HeroStacked` у тому ж файлі); вікна проєктів там не стоять на сторінці, а відкриваються по одному з папки модальним `<dialog>` поверх затемнення `ink/70`; «My projects» відкриває там само вікно-провідник з трьома папками, а проєкт — поверх нього каскадом. Усі вікна відкриваються й закриваються через менеджер вікон `src/components/Hero/windowManager.tsx` (`useWindowManager` + `ManagedWindow`): анімація, підйом нагору, повернення фокусу, адреса `/#<id>`. Нове вікно сайту додавай через нього, свою логіку відкриття не пиши.
 
 ## Правила

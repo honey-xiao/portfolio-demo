@@ -158,9 +158,19 @@ export function useWindowManager<Id extends string>({
     };
     const frame = requestAnimationFrame(fromHash);
     window.addEventListener("hashchange", fromHash);
+    // Crossing the breakpoint (rotating a tablet, resizing the browser): the layout that
+    // hides drops its windows, so a modal can't stay open out of sight; the one that shows
+    // picks the open window up from the address.
+    const mq = media ? window.matchMedia(media) : null;
+    const onLayoutChange = (e: MediaQueryListEvent) => {
+      if (e.matches) fromHash();
+      else setWins({});
+    };
+    mq?.addEventListener("change", onLayoutChange);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("hashchange", fromHash);
+      mq?.removeEventListener("change", onLayoutChange);
     };
     // ids and media are fixed per layout
     // eslint-disable-next-line react-hooks/exhaustive-deps

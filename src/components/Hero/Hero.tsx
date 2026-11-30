@@ -11,6 +11,7 @@ import sparkleBig from "@/assets/hero/sparkle-big.svg";
 import sparkleBottom from "@/assets/hero/sparkle-bottom.svg";
 import sparkleTop from "@/assets/hero/sparkle-top.svg";
 import { Button } from "@/components/Button/Button";
+import { AboutWindow } from "@/components/AboutWindow/AboutWindow";
 import { DesktopIcon } from "@/components/DesktopIcon/DesktopIcon";
 import { ErrorWindow } from "@/components/ErrorWindow/ErrorWindow";
 import { ProjectWindow, type ProjectKind } from "@/components/ProjectWindow/ProjectWindow";
@@ -37,6 +38,8 @@ const INFO = { left: 28, top: 28, width: 878, screenH: 392 };
 const TERMINAL = { left: 1062, top: 28, width: 350 };
 const PROJECT_W = 350;
 const ERROR_W = 208;
+/** About me window on the desktop: over info.exe, left of the project cascade. */
+const ABOUT = { left: 380, top: 96, width: 676 };
 /** Error windows, back to front: each one 15px right and 27px lower. The first can't be closed. */
 const ERROR_STACK = Array.from({ length: 6 }, (_, i) => ({ left: 28 + i * 15, top: 650 + i * 27 }));
 /** How long the laughing bunny stays (matches animate-laugh-peek). */
@@ -51,7 +54,7 @@ const CASCADE_DELAY = 140;
 type ProjectId = "lorry" | "folio" | "vsl";
 
 /** Window ids are also their addresses: `/#project-folio` opens Folio. */
-type WinId = `project-${ProjectId}` | "projects";
+type WinId = `project-${ProjectId}` | "projects" | "about";
 const projectWin = (id: ProjectId): WinId => `project-${id}`;
 
 type Project = {
@@ -109,11 +112,30 @@ const FOLDERS = [
   { id: "vsl", label: "VSL.app", icon: folderContacts },
 ] as const;
 
-const DESKTOP_WINDOWS: WinId[] = PROJECTS.map((p) => projectWin(p.id));
+const DESKTOP_WINDOWS: WinId[] = [...PROJECTS.map((p) => projectWin(p.id)), "about"];
 const STACKED_WINDOWS: WinId[] = [...DESKTOP_WINDOWS, "projects"];
 
 const projectOf = (id: WinId) => PROJECTS.find((p) => projectWin(p.id) === id);
-const titleOf = (id: WinId) => (id === "projects" ? "My projects" : (projectOf(id)?.title ?? ""));
+const titleOf = (id: WinId) =>
+  id === "projects" ? "My projects" : id === "about" ? "Alisa.exe — Properties" : (projectOf(id)?.title ?? "");
+
+/* ---------- About me: tools, short facts and the text (avatar and tool icons come later) ---------- */
+const ABOUT_FACTS = [
+  { label: "Type", value: "UI/UX designer" },
+  { label: "Focus", value: "Mobile apps, B2B web" },
+  { label: "Since", value: "March 2026" },
+  { label: "Status", value: "Open to full-time" },
+];
+const ABOUT_TOOLS = [{ label: "Figma" }, { label: "FigJam" }, { label: "AI-assisted design" }, { label: "Pixel illustration" }];
+const ABOUT_TEXT = (
+  <p>
+    I’m Alisa, or Xiao. I came to design in March 2026 through the GoIT UX/UI course and soon moved
+    on to real work: an audiobook app for Old Lion Publishing House and LorryDesk, a web product for
+    a logistics business. What I like most is turning a tangled flow into something clear — for the
+    user and for the developer who builds it. Creepy cute is simply me: pink, pixels and a bunny with
+    a third eye.
+  </p>
+);
 
 /** Scales the fixed 1440×1024 desktop to the section width. */
 function useStageScale() {
@@ -139,6 +161,7 @@ export function Hero() {
   const { ref, scale } = useStageScale();
   const wm = useWindowManager({ ids: DESKTOP_WINDOWS, scale, media: DESKTOP_MEDIA });
   const folderIcons = useRef<Partial<Record<ProjectId, HTMLImageElement | null>>>({});
+  const aboutRef = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => wm.flushFocus());
 
   const timers = useRef<number[]>([]);
@@ -221,9 +244,12 @@ export function Hero() {
                 </div>
               </div>
               <div className="flex justify-center gap-6">
-                <Button size="lg" href="#about">
-                  About me
-                </Button>
+                {/* Wrapper: the About me window flies out of this button. */}
+                <span ref={aboutRef} className="flex">
+                  <Button size="lg" onClick={() => wm.open("about", aboutRef.current)}>
+                    About me
+                  </Button>
+                </span>
                 <Button size="lg" onClick={openAllProjects}>
                   My projects
                 </Button>
@@ -296,6 +322,21 @@ export function Hero() {
             </div>
           ))}
 
+          {/* ---------- About me ---------- */}
+          <ManagedWindow
+            wm={wm}
+            id="about"
+            label={titleOf("about")}
+            className="absolute"
+            style={{ left: ABOUT.left, top: ABOUT.top, width: ABOUT.width, zIndex: wm.zIndex("about") }}
+            onPointerDown={() => wm.front("about")}
+            onFocus={() => wm.front("about")}
+          >
+            <AboutWindow facts={ABOUT_FACTS} tools={ABOUT_TOOLS} onClose={() => wm.close("about")}>
+              {ABOUT_TEXT}
+            </AboutWindow>
+          </ManagedWindow>
+
           {/* ---------- project windows (open from the folders or "My projects") ---------- */}
           {PROJECTS.map((p) => {
             const id = projectWin(p.id);
@@ -347,6 +388,7 @@ function HeroStacked({
   const wm = useWindowManager({ ids: STACKED_WINDOWS, media: STACKED_MEDIA });
   const dialogRef = useRef<HTMLDialogElement>(null);
   const myProjectsRef = useRef<HTMLSpanElement>(null);
+  const aboutRef = useRef<HTMLSpanElement>(null);
   const icons = useRef<Partial<Record<ProjectId, HTMLImageElement | null>>>({});
   const fileIcons = useRef<Partial<Record<ProjectId, HTMLImageElement | null>>>({});
 
@@ -420,9 +462,12 @@ function HeroStacked({
           </nav>
         </div>
         <div className="flex flex-wrap justify-center gap-3">
-          <Button size="lg" href="#about">
-            About me
-          </Button>
+          {/* Wrapper: the About me window flies out of this button. */}
+          <span ref={aboutRef} className="flex">
+            <Button size="lg" onClick={() => wm.open("about", aboutRef.current)}>
+              About me
+            </Button>
+          </span>
           {/* Wrapper: the explorer window flies out of this button. */}
           <span ref={myProjectsRef} className="flex">
             <Button size="lg" onClick={() => wm.open("projects", myProjectsRef.current)}>
@@ -441,8 +486,9 @@ function HeroStacked({
         aria-label={wm.top ? titleOf(wm.top) : undefined}
         onCancel={onCancel}
         onClick={onDialogClick}
-        className="m-auto overflow-visible border-0 bg-transparent p-0 backdrop:bg-ink/70"
-        style={{ width: `min(${PROJECT_W}px, 100vw - 32px)` }}
+        className="m-auto max-h-none overflow-visible border-0 bg-transparent p-0 backdrop:bg-ink/70"
+        /* About me is wider than the project windows. */
+        style={{ width: `min(${wm.top === "about" ? ABOUT.width : PROJECT_W}px, 100vw - 32px)` }}
       >
         <div className="grid items-start">
           {wm.openIds.map((id, i) => {
@@ -457,7 +503,19 @@ function HeroStacked({
                 /* Each newer window cascades down-right over the previous one, Win98 style. */
                 className={`relative col-start-1 row-start-1 ${i > 0 ? "mt-8 ml-3 -mr-3" : ""}`}
               >
-                {project ? (
+                {id === "about" ? (
+                  /* Taller than a phone screen: the window scrolls inside, the outline still flies. */
+                  <div className="max-h-svh overflow-y-auto py-4">
+                    <AboutWindow
+                      title="Alisa.exe"
+                      facts={ABOUT_FACTS}
+                      tools={ABOUT_TOOLS}
+                      onClose={() => wm.close(id)}
+                    >
+                      {ABOUT_TEXT}
+                    </AboutWindow>
+                  </div>
+                ) : project ? (
                   <ProjectWindow
                     title={project.title}
                     path={project.path}
