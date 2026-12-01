@@ -39,7 +39,7 @@
 | Радіуси | `rounded-control`, `rounded-card` (обидва нульові — у ретро-ОС кути прямі) |
 | Пропорції | `aspect-cover` (обкладинка кейса), `aspect-portrait` (портрет) |
 | Тіні | `drop-shadow-window`, `shadow-bevel`, `shadow-bevel-pressed` (фаска кнопки Win98) |
-| Анімації | `animate-caret`, `animate-bob`, `animate-breathe`, `animate-z-float`, `animate-laugh-peek`, `animate-laugh-bounce`, `animate-window-open`, `animate-window-close` — піксельні кроки, вимикаються при «зменшеному русі» |
+| Анімації | `animate-caret`, `animate-bob`, `animate-breathe`, `animate-z-float`, `animate-blink`, `animate-laugh-peek`, `animate-laugh-bounce`, `animate-window-open`, `animate-window-close` — піксельні кроки, вимикаються при «зменшеному русі» |
 
 Контраст основних пар перевірено за WCAG: основний і другорядний текст на фоні, текст на акценті й колір помилки проходять 4,5:1.
 

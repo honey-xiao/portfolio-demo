@@ -1,5 +1,5 @@
 import Image, { type StaticImageData } from "next/image";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import screenDecor from "@/assets/hero/info-bg-decor.svg";
 import { Window } from "@/components/Window/Window";
 
@@ -19,10 +19,27 @@ export type AboutTool = {
    */
   icon?: StaticImageData;
   /**
-   * Дрібні деталі поверх іконки (напр. очі), той самий розмір кадру, що й `icon`;
-   * колір — токен `ink`. Щоб деталі не губилися в однокольоровому силуеті.
+   * Шари поверх іконки (або замість неї), кожен — силует того самого розміру кадру й свій
+   * рожевий токен: очі в AI-assisted design (`ink`), пʼять фігур логотипа Figma різними
+   * відтінками, як кольори оригіналу.
    */
-  detail?: StaticImageData;
+  layers?: AboutIconLayer[];
+};
+
+/** Рожеві токени для шарів іконки, від темного до світлого (світліші за `accent` на плитці `canvas` майже не видно). */
+export type AboutIconTone = "ink" | "ink-muted" | "accent";
+
+export type AboutIconLayer = {
+  /** Силует шару (SVG з `src/assets`), той самий кадр, що й інші шари іконки. */
+  src: StaticImageData;
+  /** Колір шару — токен. */
+  tone: AboutIconTone;
+};
+
+const toneClass: Record<AboutIconTone, string> = {
+  ink: "bg-ink",
+  "ink-muted": "bg-ink-muted",
+  accent: "bg-accent",
 };
 
 /** Paints an SVG shape (used as a CSS mask) in a token colour, fitted into the 32×32 box. */
@@ -46,6 +63,11 @@ export type AboutWindowProps = {
   title?: string;
   /** Піксельний аватар (квадрат, імпорт з `src/assets`). Без нього — заглушка «avatar.png». */
   avatar?: StaticImageData;
+  /**
+   * Кадр «очі закриті» того самого розміру, що й `avatar` (лише клітинки очей): з ним аватар
+   * кліпає. Без нього аватар лише «дихає».
+   */
+  avatarBlink?: StaticImageData;
   /** Підпис аватара для екранних читачів. @default "Alisa’s pixel avatar" */
   avatarAlt?: string;
   /** Коротка анкета праворуч від аватара: 3–5 пар «поле — значення». */
@@ -67,6 +89,7 @@ export type AboutWindowProps = {
 export function AboutWindow({
   title = "Alisa.exe — Properties",
   avatar,
+  avatarBlink,
   avatarAlt = "Alisa’s pixel avatar",
   facts,
   tools,
@@ -82,33 +105,46 @@ export function AboutWindow({
             aria-label="Tools"
             className="border-b border-line pb-4 @md:shrink-0 @md:border-r @md:border-b-0 @md:pr-4 @md:pb-0"
           >
-            <ul className="flex flex-wrap justify-around gap-4 @md:flex-col @md:flex-nowrap @md:justify-start">
+            {/* 2×2 grid on narrow screens, a column beside the content on wide ones. */}
+            <ul className="grid grid-cols-2 gap-4 @md:flex @md:flex-col">
               {tools.map((tool) => (
                 <li key={tool.label} className="flex flex-col items-center gap-2 text-center text-ink">
                   <span className="bg-canvas p-2 shadow-bevel">
-                    {tool.icon ? (
-                      /* One-colour icon: the SVG is only a shape (a mask), the colour is the accent
-                         token; optional details (eyes) on top in ink. */
+                    {tool.icon || tool.layers?.length ? (
+                      /* The SVGs are only shapes (masks); the colours are tokens: the icon in
+                         accent, layers on top in their own pinks. */
                       <span className="relative block size-8">
-                        <MaskedIcon src={tool.icon} className="bg-accent" />
-                        {tool.detail && <MaskedIcon src={tool.detail} className="bg-ink" />}
+                        {tool.icon && <MaskedIcon src={tool.icon} className="bg-accent" />}
+                        {tool.layers?.map((layer) => (
+                          <MaskedIcon key={layer.src.src} src={layer.src} className={toneClass[layer.tone]} />
+                        ))}
                       </span>
                     ) : (
                       <span aria-hidden="true" className="block size-8 border border-dashed border-ink-muted" />
                     )}
                   </span>
-                  <span className="font-mono text-caption">{tool.label}</span>
+                  {/* Like a Windows desktop icon: the label wraps word by word under the icon
+                      ("AI-assisted / design"), never inside a word. */}
+                  <span className="w-min font-mono text-caption">
+                    {tool.label.split(" ").map((word, i) => (
+                      <Fragment key={i}>
+                        {i > 0 && " "}
+                        <span className="whitespace-nowrap">{word}</span>
+                      </Fragment>
+                    ))}
+                  </span>
                 </li>
               ))}
             </ul>
           </section>
 
           <div className="flex min-w-0 flex-1 flex-col gap-4">
-            <div className="flex flex-col gap-4 @lg:flex-row @lg:items-start">
+            {/* Side by side the avatar and the facts are one height: both edges line up at the bottom. */}
+            <div className="flex flex-col gap-4 @lg:flex-row">
               {/* ---------- avatar: a sunken frame around a little info.exe screen ---------- */}
               {/* Half the width on narrow screens too, so the text isn't pushed far down. */}
-              <div className="w-1/2 self-center bg-canvas p-2 shadow-bevel-pressed @lg:self-start">
-                <div className="relative flex aspect-portrait items-center justify-center overflow-hidden bg-linear-to-b from-line to-canvas">
+              <div className="flex w-1/2 flex-col self-center bg-canvas p-2 shadow-bevel-pressed @lg:self-stretch">
+                <div className="relative flex aspect-portrait flex-1 items-center justify-center overflow-hidden bg-linear-to-b from-line to-canvas">
                   <Image
                     src={screenDecor}
                     alt=""
@@ -116,8 +152,21 @@ export function AboutWindow({
                     className="pointer-events-none absolute inset-0 size-full object-cover"
                   />
                   {avatar ? (
-                    /* Padding keeps the head off the frame. */
-                    <Image src={avatar} alt={avatarAlt} unoptimized className="relative size-full object-contain p-4" />
+                    /* Padding keeps the head off the frame. Alive: breathes, and blinks with the
+                       closed-eyes frame laid exactly over the avatar. */
+                    <span className="absolute inset-0 animate-breathe p-4 motion-reduce:animate-none">
+                      <Image src={avatar} alt={avatarAlt} unoptimized className="size-full object-contain" />
+                      {avatarBlink && (
+                        <span className="absolute inset-0 p-4">
+                          <Image
+                            src={avatarBlink}
+                            alt=""
+                            unoptimized
+                            className="size-full animate-blink object-contain opacity-0 motion-reduce:animate-none"
+                          />
+                        </span>
+                      )}
+                    </span>
                   ) : (
                     <span className="relative font-mono text-caption text-ink">avatar.png</span>
                   )}

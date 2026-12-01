@@ -37,7 +37,7 @@
 - **Радіуси:** `rounded-control` (кнопки, поля), `rounded-card` (картки, вікна) — обидва 0, кути прямі.
 - **Пропорції картинок:** `aspect-cover` (обкладинка кейса), `aspect-portrait` (портрет, аватар).
 - **Тіні:** `drop-shadow-window` (вікна), `shadow-bevel` і `shadow-bevel-pressed` (фаска кнопки з `line`, `ink`, `accent`).
-- **Анімації (піксельні кроки):** `animate-caret`, `animate-bob`, `animate-breathe`, `animate-z-float`, `animate-laugh-peek`, `animate-laugh-bounce`, `animate-window-open`, `animate-window-close`. Завжди в парі з `motion-reduce:animate-none`.
+- **Анімації (піксельні кроки):** `animate-caret`, `animate-bob`, `animate-breathe`, `animate-z-float`, `animate-blink`, `animate-laugh-peek`, `animate-laugh-bounce`, `animate-window-open`, `animate-window-close`. Завжди в парі з `motion-reduce:animate-none`.
 
 Контраст: `ink` 7,36 і `ink-muted` 5,24 на `canvas`; `on-accent` 4,79 на `accent`; `danger` 6,92 на `canvas` і 4,53 на `surface`. На `surface` основний текст — лише `ink` (`ink-muted` там нижче 4,5). Білий текст на `surface` не використовуємо.
 
@@ -53,7 +53,7 @@
 - **SpeechBubble** — піксельна хмаринка з текстом: `children`, `cols`, `rows`, `tail`, `pixel`.
 - **WatchingBunny** — маскот, очі стежать за курсором, кліпає, засинає: `width`, `initialMode`.
 - **DesktopIcon** — іконка-папка в info.exe (навігація по проєктах): `label`, `icon`, `iconWidth`, `onClick`, `expanded`, `iconRef`. Стани: hover, фокус.
-- **AboutWindow** — вікно «Про мене» як вікно властивостей Win98 (`Alisa.exe — Properties`): `facts`, `tools`, `children` (текст), `avatar`, `avatarAlt`, `title`, `onClose`. Розкладка за шириною самого вікна (container queries); зони з різним «рельєфом»: опуклі плитки інструментів з однокольоровими іконками `accent` (SVG-силует як CSS-маска), втиснута рамка аватара, темна анкета в стилі cmd.exe, текст на тілі вікна; без `avatar` та іконок інструментів — заглушки.
+- **AboutWindow** — вікно «Про мене» як вікно властивостей Win98 (`Alisa.exe — Properties`): `facts`, `tools`, `children` (текст), `avatar`, `avatarBlink`, `avatarAlt`, `title`, `onClose`. Розкладка за шириною самого вікна (container queries); аватар «дихає» (`animate-breathe`) і кліпає (`avatarBlink`, `animate-blink`), низ аватара й анкети на одній лінії; зони з різним «рельєфом»: опуклі плитки інструментів з іконками-силуетами (CSS-маска): іконка `accent`, шари `layers` своїми рожевими токенами (очі AI — `ink`, фігури Figma — різними відтінками); підписи переносяться по словах, на вузькому вікні плитки сіткою 2×2, втиснута рамка аватара, темна анкета в стилі cmd.exe, текст на тілі вікна; без `avatar` та іконок інструментів — заглушки.
 - **Hero** (секція, `Sections/Hero` у Storybook) — перший екран, збирає всі компоненти вище. Від `xl` — масштабований «стіл» старого макета; нижче `xl` — ті самі компоненти колонкою (`HeroStacked` у тому ж файлі); вікна проєктів там не стоять на сторінці, а відкриваються по одному з папки модальним `<dialog>` поверх затемнення `ink/70`; «My projects» відкриває там само вікно-провідник з трьома папками, а проєкт — поверх нього каскадом. Усі вікна відкриваються й закриваються через менеджер вікон `src/components/Hero/windowManager.tsx` (`useWindowManager` + `ManagedWindow`): анімація, підйом нагору, повернення фокусу, адреса `/#<id>`. Нове вікно сайту додавай через нього, свою логіку відкриття не пиши.
 
 ## Правила

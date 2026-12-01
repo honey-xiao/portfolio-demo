@@ -75,7 +75,8 @@
 
   /* ---------- Window shadow ---------- */
   --drop-shadow-*: initial;
-  --drop-shadow-window: 6px 10px 3.4px rgb(253 251 251 / 0.3);
+  /* Straight down, centred under the window (no sideways shift). */
+  --drop-shadow-window: 0 10px 3.4px rgb(253 251 251 / 0.3);
 
   /* ---------- Win98 bevel (two 1px edges: light top-left, dark bottom-right) ---------- */
   --shadow-*: initial;
@@ -99,6 +100,7 @@
   --animate-bob: bob 0.9s step-end infinite;
   --animate-breathe: breathe 2.4s step-end infinite;
   --animate-z-float: z-float 2.4s step-end infinite;
+  --animate-blink: blink 4.8s step-end infinite;
   --animate-laugh-peek: laugh-peek 2.2s step-end both;
   --animate-laugh-bounce: laugh-bounce 0.24s step-end infinite;
   --animate-window-open: window-zoom 320ms steps(6, jump-none) forwards;
@@ -115,6 +117,14 @@
     0%, 100% { transform: translateY(0); }
     10% { transform: translateY(1.29%); }
     60% { transform: translateY(0); }
+  }
+  /* Closed-eyes frame: shown for a moment, twice in a row now and then (a double blink). */
+  @keyframes blink {
+    0% { opacity: 0; }
+    88% { opacity: 1; }
+    91% { opacity: 0; }
+    94% { opacity: 1; }
+    97% { opacity: 0; }
   }
   @keyframes z-float {
     0% { transform: translate(0, 0); opacity: 1; }

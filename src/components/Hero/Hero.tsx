@@ -3,10 +3,15 @@
 import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode, type SyntheticEvent } from "react";
 import avatar from "@/assets/about/avatar.svg";
+import avatarBlink from "@/assets/about/avatar-blink.svg";
 import toolAi from "@/assets/about/tool-ai.svg";
 import toolAiEyes from "@/assets/about/tool-ai-eyes.svg";
 import toolFigjam from "@/assets/about/tool-figjam.svg";
-import toolFigma from "@/assets/about/tool-figma.svg";
+import figmaBottomLeft from "@/assets/about/tool-figma-bottom-left.svg";
+import figmaCircle from "@/assets/about/tool-figma-circle.svg";
+import figmaMiddleLeft from "@/assets/about/tool-figma-middle-left.svg";
+import figmaTopLeft from "@/assets/about/tool-figma-top-left.svg";
+import figmaTopRight from "@/assets/about/tool-figma-top-right.svg";
 import toolPixel from "@/assets/about/tool-pixel.svg";
 import bunnyLaugh from "@/assets/hero/bunny-laugh.svg";
 import folderAbout from "@/assets/hero/folder-about.svg";
@@ -17,7 +22,7 @@ import sparkleBig from "@/assets/hero/sparkle-big.svg";
 import sparkleBottom from "@/assets/hero/sparkle-bottom.svg";
 import sparkleTop from "@/assets/hero/sparkle-top.svg";
 import { Button } from "@/components/Button/Button";
-import { AboutWindow } from "@/components/AboutWindow/AboutWindow";
+import { AboutWindow, type AboutTool } from "@/components/AboutWindow/AboutWindow";
 import { DesktopIcon } from "@/components/DesktopIcon/DesktopIcon";
 import { ErrorWindow } from "@/components/ErrorWindow/ErrorWindow";
 import { ProjectWindow, type ProjectKind } from "@/components/ProjectWindow/ProjectWindow";
@@ -125,17 +130,27 @@ const projectOf = (id: WinId) => PROJECTS.find((p) => projectWin(p.id) === id);
 const titleOf = (id: WinId) =>
   id === "projects" ? "My projects" : id === "about" ? "Alisa.exe — Properties" : (projectOf(id)?.title ?? "");
 
-/* ---------- About me: tools (Alisa’s pixel icons), short facts and the text (the avatar comes later) ---------- */
+/* ---------- About me: tools (Alisa’s pixel icons), short facts and the text (the avatar blinks and breathes) ---------- */
 const ABOUT_FACTS = [
   { label: "Type", value: "UI/UX designer" },
   { label: "Focus", value: "Mobile apps, B2B web" },
   { label: "Since", value: "March 2026" },
   { label: "Status", value: "Open to full-time" },
 ];
-const ABOUT_TOOLS = [
-  { label: "Figma", icon: toolFigma },
+const ABOUT_TOOLS: AboutTool[] = [
+  {
+    // the five shapes in different pinks, like the colours of the original logo; neighbours always differ
+    label: "Figma",
+    layers: [
+      { src: figmaTopLeft, tone: "ink" },
+      { src: figmaTopRight, tone: "accent" },
+      { src: figmaMiddleLeft, tone: "accent" },
+      { src: figmaCircle, tone: "ink" },
+      { src: figmaBottomLeft, tone: "ink-muted" },
+    ],
+  },
   { label: "FigJam", icon: toolFigjam },
-  { label: "AI-assisted design", icon: toolAi, detail: toolAiEyes },
+  { label: "AI-assisted design", icon: toolAi, layers: [{ src: toolAiEyes, tone: "ink" }] },
   { label: "Pixel illustration", icon: toolPixel },
 ];
 const ABOUT_TEXT = (
@@ -343,7 +358,7 @@ export function Hero() {
             onPointerDown={() => wm.front("about")}
             onFocus={() => wm.front("about")}
           >
-            <AboutWindow avatar={avatar} facts={ABOUT_FACTS} tools={ABOUT_TOOLS} onClose={() => wm.close("about")}>
+            <AboutWindow avatar={avatar} avatarBlink={avatarBlink} facts={ABOUT_FACTS} tools={ABOUT_TOOLS} onClose={() => wm.close("about")}>
               {ABOUT_TEXT}
             </AboutWindow>
           </ManagedWindow>
@@ -519,7 +534,7 @@ function HeroStacked({
                   <div className="max-h-svh overflow-y-auto py-4">
                     <AboutWindow
                       title="Alisa.exe"
-                      avatar={avatar}
+                      avatar={avatar} avatarBlink={avatarBlink}
                       facts={ABOUT_FACTS}
                       tools={ABOUT_TOOLS}
                       onClose={() => wm.close(id)}
