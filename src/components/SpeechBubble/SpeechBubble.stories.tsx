@@ -24,7 +24,7 @@ const description = `
 import { SpeechBubble } from "@/components/SpeechBubble/SpeechBubble";
 
 <SpeechBubble cols={39} rows={12} tail={34} pixel={11}>
-  Hello! I am Alisa or Xiao…
+  Hi! I’m Alisa, or Xiao…
 </SpeechBubble>
 \`\`\`
 `;
@@ -43,7 +43,7 @@ const meta = {
   },
   args: {
     children:
-      "Hello! I am Alisa or Xiao. I’m a UI/UX designer for product teams — I design mobile apps and B2B web products, with a focus on clear logic and clean developer handoff.",
+      "Hi! I’m Alisa, or Xiao — a UI/UX designer. I make websites and mobile apps that are pretty, easy to use and just a little bit spooky. Don’t worry, I only bite bad UX.",
     cols: 39,
     rows: 12,
     tail: 34,

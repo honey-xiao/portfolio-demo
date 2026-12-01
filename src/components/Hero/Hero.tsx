@@ -88,7 +88,7 @@ const PROJECTS: Project[] = [
     kind: "web",
     left: 880,
     top: 290,
-    description: "Web product for a logistics business. Client project, in progress.",
+    description: "My first big project: a web platform for a logistics business. So many screens. Client project, in progress.",
   },
   {
     id: "folio",
@@ -99,7 +99,7 @@ const PROJECTS: Project[] = [
     top: 360,
     description: (
       <>
-        An app for discussing books with other readers.
+        A book club app with a careful anti-spoiler system and a guilt-free loyalty program.
         <br />
         GoIT course project, done solo — research to final UI.
       </>
@@ -113,7 +113,7 @@ const PROJECTS: Project[] = [
     left: 1000,
     top: 430,
     description:
-      "Audiobook app for Old Lion Publishing House, built around their loyalty program. Partnership project.",
+      "Audiobook app for Old Lion Publishing House: five simple steps from “ooh, this one” to listening or reading. Partnership project.",
   },
 ];
 
@@ -133,8 +133,9 @@ const titleOf = (id: WinId) =>
 /* ---------- About me: tools (Alisa’s pixel icons), short facts and the text (the avatar blinks and breathes) ---------- */
 const ABOUT_FACTS = [
   { label: "Type", value: "UI/UX designer" },
-  { label: "Focus", value: "Mobile apps, B2B web" },
-  { label: "Since", value: "March 2026" },
+  { label: "Makes", value: "Websites, mobile apps" },
+  { label: "Lives in", value: "Bratislava" },
+  { label: "Speaks", value: "Ukrainian, English, Slovak" },
   { label: "Status", value: "Open to full-time" },
 ];
 const ABOUT_TOOLS: AboutTool[] = [
@@ -155,11 +156,11 @@ const ABOUT_TOOLS: AboutTool[] = [
 ];
 const ABOUT_TEXT = (
   <p>
-    I’m Alisa, or Xiao. I came to design in March 2026 through the GoIT UX/UI course and soon moved
-    on to real work: an audiobook app for Old Lion Publishing House and LorryDesk, a web product for
-    a logistics business. What I like most is turning a tangled flow into something clear — for the
-    user and for the developer who builds it. Creepy cute is simply me: pink, pixels and a bunny with
-    a third eye.
+    I’m Alisa, or Xiao. I came to design from food service, with a detour through architecture
+    school: I love mixing creativity with rules — there were just a few too many rules. Five years of
+    writing novels taught me to dig into a problem until I understand the person inside it. So I
+    make things pretty and easy, and send people little pieces of the design to see if they match
+    their vibe. Creepy cute is just one piece of mine — I’m a lot of things at once.
   </p>
 );
 
@@ -261,8 +262,8 @@ export function Hero() {
                 {/* The bunny introduces Alisa: this is also the positioning statement. */}
                 <div className="absolute" style={{ left: 188, top: 22 }}>
                   <SpeechBubble cols={39} rows={12} tail={34} pixel={11}>
-                    Hello! I am Alisa or Xiao. I’m a UI/UX designer for product teams — I design mobile
-                    apps and B2B web products, with a focus on clear logic and clean developer handoff.
+                    Hi! I’m Alisa, or Xiao — a UI/UX designer. I make websites and mobile apps
+                    that are pretty, easy to use and just a little bit spooky. Don’t worry, I only bite bad UX.
                   </SpeechBubble>
                 </div>
                 <div className="absolute" style={{ left: 588, top: 110 }}>
@@ -467,8 +468,8 @@ function HeroStacked({
           />
           <div className="relative flex flex-col items-center">
             <SpeechBubble cols={36} rows={20} tail={30} pixel={8}>
-              Hello! I am Alisa or Xiao. I’m a UI/UX designer for product teams — I design mobile
-              apps and B2B web products, with a focus on clear logic and clean developer handoff.
+              Hi! I’m Alisa, or Xiao — a UI/UX designer. I make websites and mobile apps
+              that are pretty, easy to use and just a little bit spooky. Don’t worry, I only bite bad UX.
             </SpeechBubble>
             <WatchingBunny width={186} />
           </div>

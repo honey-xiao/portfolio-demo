@@ -8,7 +8,7 @@ const description = `
 **Що це.** Вікно «Про мене» у стилі вікна властивостей Windows 98 (\`Alisa.exe — Properties\`). На першому екрані відкривається кнопкою «About me» через менеджер вікон (адреса \`/#about\`).
 
 **Параметри.**
-- \`facts\` — коротка анкета: пари «поле — значення» (Type, Focus, Since, Status), обовʼязкова.
+- \`facts\` — коротка анкета: пари «поле — значення» (Type, Makes, Lives in, Speaks, Status), обовʼязкова.
 - \`tools\` — інструменти: назва, піксельна іконка 32×32 (\`icon\`) і кольорові шари поверх (\`layers\`); без іконки — пунктирна заглушка. Обовʼязкові.
 - \`children\` — абзац про себе, 3–4 речення.
 - \`avatar\` — піксельний аватар (квадрат); без нього — заглушка «avatar.png».
@@ -27,7 +27,7 @@ const description = `
 - аватар — у втиснутій рамці (\`shadow-bevel-pressed\`) на маленькому «екрані», як в info.exe, з відступом 4 від країв;
 - анкета — темний втиснутий блок у стилі cmd.exe: рядок \`C:\\Alisa> properties\` і поля \`> type:\`;
 - текст — просто на тілі вікна під розділювачем.
-Без \`avatar\` і без іконок інструментів — заглушки (поки Аліса малює піксель-арт). Плитки інструментів не натискаються. Хрестик фокусується з клавіатури, коли є \`onClose\`.
+Без \`avatar\` і без іконок інструментів — заглушки (поки Аліса малює піксель-арт). Наведення на вікно — суцільна рамка \`accent\`, фокус усередині (Tab на хрестик) — пунктирна рамка \`accent\`, як у ProjectWindow. Плитки інструментів не натискаються. Хрестик фокусується з клавіатури, коли є \`onClose\`.
 
 **Токени.** Усі токени Window розміру \`lg\`; \`canvas\` + \`shadow-bevel\` (плитки інструментів), \`accent\`, \`ink\`, \`ink-muted\` (іконки інструментів і їхні шари), \`canvas\` + \`shadow-bevel-pressed\` (рамка аватара), \`line\` → \`canvas\` (градієнт «екрана»), \`ink\` + \`line\` + \`shadow-bevel-pressed\` (анкета), \`line\` (розділювачі), \`ink\` (текст і підписи на \`surface\`), \`ink-muted\` (заглушка іконки), \`font-mono\` + \`text-body\` / \`text-caption\` (анкета, підписи), \`font-sans\` + \`text-body\` (текст), \`aspect-portrait\` (аватар), \`animate-breathe\` і \`animate-blink\` з \`motion-reduce:animate-none\` (аватар), відступи 2, 3, 4.
 
@@ -70,13 +70,14 @@ const meta = {
     avatarBlink,
     facts: [
       { label: "Type", value: "UI/UX designer" },
-      { label: "Focus", value: "Mobile apps, B2B web" },
-      { label: "Since", value: "March 2026" },
+      { label: "Makes", value: "Websites, mobile apps" },
+      { label: "Lives in", value: "Bratislava" },
+      { label: "Speaks", value: "Ukrainian, English, Slovak" },
       { label: "Status", value: "Open to full-time" },
     ],
     tools: [{ label: "Figma" }, { label: "FigJam" }, { label: "AI-assisted design" }, { label: "Pixel illustration" }],
     children:
-      "I'm Alisa, or Xiao. I came to design in March 2026 through the GoIT UX/UI course and soon moved on to real work.",
+      "I'm Alisa, or Xiao. I came to design from food service, with a detour through architecture school. Five years of writing novels taught me to dig into a problem until I understand the person inside it.",
     onClose: fn(),
   },
   decorators: [
