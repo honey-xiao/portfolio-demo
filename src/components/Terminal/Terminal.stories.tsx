@@ -8,6 +8,7 @@ const description = `
 - \`email\` — пошта для рядка \`email:\` і посилання «Send message» (обовʼязкова).
 - \`lookingFor\` — формат роботи, за замовчуванням \`full-time\`.
 - \`status\` — статус пошуку, за замовчуванням \`available\`.
+- \`messageHref\` — куди веде «[ Send message ]», за замовчуванням \`mailto:\` на \`email\`; на сайті — \`#contact\`, відкриває вікно чату chat.exe.
 
 **Варіанти і стани.** Один вигляд. Пошта підкреслюється при наведенні; «Send message» при наведенні світлішає (\`canvas\` → \`line\`). Курсор блимає (\`animate-caret\`), а при «зменшеному русі» в системі стоїть нерухомо.
 
@@ -31,6 +32,7 @@ const meta = {
   tags: ["autodocs"],
   parameters: { docs: { description: { component: description } } },
   argTypes: {
+    messageHref: { control: "text" },
     email: { control: "text" },
     lookingFor: { control: "text" },
     status: { control: "text" },

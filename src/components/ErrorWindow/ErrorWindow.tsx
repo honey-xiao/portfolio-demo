@@ -6,7 +6,7 @@ export type ErrorWindowProps = {
   message?: string;
   /** Текст кнопки. @default "Fix it!" */
   actionLabel?: string;
-  /** Куди веде кнопка (зазвичай mailto:). */
+  /** Куди веде кнопка: на сайті `#contact` (вікно чату chat.exe), можна й `mailto:`. */
   href?: string;
   /** Закрити вікно (хрестик). Без нього хрестик декоративний. */
   onClose?: () => void;

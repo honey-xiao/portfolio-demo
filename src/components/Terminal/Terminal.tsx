@@ -12,13 +12,23 @@ export type TerminalProps = {
   lookingFor?: string;
   /** Статус пошуку. @default "available" */
   status?: string;
+  /**
+   * Куди веде «[ Send message ]»: на сайті — `#contact` (відкриває вікно чату chat.exe).
+   * @default `mailto:${email}`
+   */
+  messageHref?: string;
 };
 
 /**
  * Темне вікно cmd.exe з контактом: формат роботи, статус, пошта і кнопка «Send message».
  * Рядки команд набрані декоративним JetBrains Mono (не токен).
  */
-export function Terminal({ email, lookingFor = "full-time", status = "available" }: TerminalProps) {
+export function Terminal({
+  email,
+  lookingFor = "full-time",
+  status = "available",
+  messageHref = `mailto:${email}`,
+}: TerminalProps) {
   return (
     <div className="flex flex-col items-end gap-4 border border-line bg-ink p-2 pb-3 text-line drop-shadow-window">
       <div className="flex w-full flex-col gap-4">
@@ -50,7 +60,7 @@ export function Terminal({ email, lookingFor = "full-time", status = "available"
         </div>
       </div>
       <a
-        href={`mailto:${email}`}
+        href={messageHref}
         className={`pr-6 text-body whitespace-nowrap text-canvas hover:text-line ${jetbrainsMono.className}`}
       >
         [ Send message ]

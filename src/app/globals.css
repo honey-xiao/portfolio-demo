@@ -100,6 +100,8 @@
   --animate-bob: bob 0.9s step-end infinite;
   --animate-breathe: breathe 2.4s step-end infinite;
   --animate-z-float: z-float 2.4s step-end infinite;
+  /* The same Z, drifting slowly: the chat critter dozes off beside the form, so it must not pull the eye. */
+  --animate-z-doze: z-float 6s step-end infinite;
   --animate-blink: blink 4.8s step-end infinite;
   --animate-laugh-peek: laugh-peek 2.2s step-end both;
   --animate-laugh-bounce: laugh-bounce 0.24s step-end infinite;

@@ -1,7 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode, type SyntheticEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+  type SyntheticEvent,
+} from "react";
 import avatar from "@/assets/about/avatar.svg";
 import avatarBlink from "@/assets/about/avatar-blink.svg";
 import toolAi from "@/assets/about/tool-ai.svg";
@@ -22,12 +30,20 @@ import sparkleBig from "@/assets/hero/sparkle-big.svg";
 import sparkleBottom from "@/assets/hero/sparkle-bottom.svg";
 import sparkleTop from "@/assets/hero/sparkle-top.svg";
 import { Button } from "@/components/Button/Button";
-import { AboutWindow, type AboutTool } from "@/components/AboutWindow/AboutWindow";
+import {
+  AboutWindow,
+  type AboutTool,
+} from "@/components/AboutWindow/AboutWindow";
+import { ChatWindow } from "@/components/ChatWindow/ChatWindow";
 import { DesktopIcon } from "@/components/DesktopIcon/DesktopIcon";
 import { ErrorWindow } from "@/components/ErrorWindow/ErrorWindow";
-import { ProjectWindow, type ProjectKind } from "@/components/ProjectWindow/ProjectWindow";
+import {
+  ProjectWindow,
+  type ProjectKind,
+} from "@/components/ProjectWindow/ProjectWindow";
 import { SpeechBubble } from "@/components/SpeechBubble/SpeechBubble";
 import { Terminal } from "@/components/Terminal/Terminal";
+import type { ContactData } from "@/lib/contact";
 import { WatchingBunny } from "@/components/WatchingBunny/WatchingBunny";
 import { Window } from "@/components/Window/Window";
 import { ManagedWindow, useWindowManager } from "./windowManager";
@@ -51,8 +67,15 @@ const PROJECT_W = 350;
 const ERROR_W = 208;
 /** About me window on the desktop: over info.exe, left of the project cascade. */
 const ABOUT = { left: 380, top: 96, width: 676 };
+/** chat.exe (contact form) on the desktop: on the right, over cmd.exe. */
+/* screenH: the chat screen scrolls inside the window past this height, so the window
+   never runs off the bottom of the stage (which clips everything below it). */
+const CHAT = { left: 960, top: 60, width: 440, screenH: 860 };
 /** Error windows, back to front: each one 15px right and 27px lower. The first can't be closed. */
-const ERROR_STACK = Array.from({ length: 6 }, (_, i) => ({ left: 28 + i * 15, top: 650 + i * 27 }));
+const ERROR_STACK = Array.from({ length: 6 }, (_, i) => ({
+  left: 28 + i * 15,
+  top: 650 + i * 27,
+}));
 /** How long the laughing bunny stays (matches animate-laugh-peek). */
 const LAUGH_MS = 2200;
 /**
@@ -65,7 +88,7 @@ const CASCADE_DELAY = 140;
 type ProjectId = "lorry" | "folio" | "vsl";
 
 /** Window ids are also their addresses: `/#project-folio` opens Folio. */
-type WinId = `project-${ProjectId}` | "projects" | "about";
+type WinId = `project-${ProjectId}` | "projects" | "about" | "contact";
 const projectWin = (id: ProjectId): WinId => `project-${id}`;
 
 type Project = {
@@ -88,7 +111,8 @@ const PROJECTS: Project[] = [
     kind: "web",
     left: 880,
     top: 290,
-    description: "My first big project: a web platform for a logistics business. So many screens. Client project, in progress.",
+    description:
+      "My first big project: a web platform for a logistics business. So many screens. Client project, in progress.",
   },
   {
     id: "folio",
@@ -99,7 +123,8 @@ const PROJECTS: Project[] = [
     top: 360,
     description: (
       <>
-        A book club app with a careful anti-spoiler system and a guilt-free loyalty program.
+        A book club app with a careful anti-spoiler system and a guilt-free
+        loyalty program.
         <br />
         GoIT course project, done solo — research to final UI.
       </>
@@ -123,12 +148,34 @@ const FOLDERS = [
   { id: "vsl", label: "VSL.app", icon: folderContacts },
 ] as const;
 
-const DESKTOP_WINDOWS: WinId[] = [...PROJECTS.map((p) => projectWin(p.id)), "about"];
+const DESKTOP_WINDOWS: WinId[] = [
+  ...PROJECTS.map((p) => projectWin(p.id)),
+  "about",
+  "contact",
+];
 const STACKED_WINDOWS: WinId[] = [...DESKTOP_WINDOWS, "projects"];
 
 const projectOf = (id: WinId) => PROJECTS.find((p) => projectWin(p.id) === id);
 const titleOf = (id: WinId) =>
-  id === "projects" ? "My projects" : id === "about" ? "Alisa.exe — Properties" : (projectOf(id)?.title ?? "");
+  id === "projects"
+    ? "My projects"
+    : id === "about"
+      ? "Alisa.exe — Properties"
+      : id === "contact"
+        ? "chat.exe"
+        : (projectOf(id)?.title ?? "");
+
+/*
+ * Contact request. Until the server part (lesson 8) the request goes through the visitor's
+ * mail app: it opens with the message already written, addressed to Alisa. The mascot says so.
+ */
+const sendRequest = ({ name, email, message }: ContactData) => {
+  const subject = `Hello from ${name}`;
+  const body = `${message}\n\n— ${name}, ${email}`;
+  window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+};
+const sentText = (name: string) =>
+  `Thanks, ${name}! Your mail app opened with the request — press send there, and Alisa will reply within 1 working day.`;
 
 /* ---------- About me: tools (Alisa’s pixel icons), short facts and the text (the avatar blinks and breathes) ---------- */
 const ABOUT_FACTS = [
@@ -151,16 +198,22 @@ const ABOUT_TOOLS: AboutTool[] = [
     ],
   },
   { label: "FigJam", icon: toolFigjam },
-  { label: "AI-assisted design", icon: toolAi, layers: [{ src: toolAiEyes, tone: "ink" }] },
+  {
+    label: "AI-assisted design",
+    icon: toolAi,
+    layers: [{ src: toolAiEyes, tone: "ink" }],
+  },
   { label: "Pixel illustration", icon: toolPixel },
 ];
 const ABOUT_TEXT = (
   <p>
-    I’m Alisa, or Xiao. I came to design from food service, with a detour through architecture
-    school: I love mixing creativity with rules — there were just a few too many rules. Five years of
-    writing novels taught me to dig into a problem until I understand the person inside it. So I
-    make things pretty and easy, and send people little pieces of the design to see if they match
-    their vibe. Creepy cute is just one piece of mine — I’m a lot of things at once.
+    I’m Alisa, or Xiao. I came to design from food service, with a detour
+    through architecture school: I love mixing creativity with rules — there
+    were just a few too many rules. Five years of writing novels taught me to
+    dig into a problem until I understand the person inside it. So I make things
+    pretty and easy, and send people little pieces of the design to see if they
+    match their vibe. Creepy cute is just one piece of mine — I’m a lot of
+    things at once.
   </p>
 );
 
@@ -186,9 +239,16 @@ function useStageScale() {
  */
 export function Hero() {
   const { ref, scale } = useStageScale();
-  const wm = useWindowManager({ ids: DESKTOP_WINDOWS, scale, media: DESKTOP_MEDIA });
-  const folderIcons = useRef<Partial<Record<ProjectId, HTMLImageElement | null>>>({});
+  const wm = useWindowManager({
+    ids: DESKTOP_WINDOWS,
+    scale,
+    media: DESKTOP_MEDIA,
+  });
+  const folderIcons = useRef<
+    Partial<Record<ProjectId, HTMLImageElement | null>>
+  >({});
   const aboutRef = useRef<HTMLSpanElement>(null);
+  const contactRef = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => wm.flushFocus());
 
   const timers = useRef<number[]>([]);
@@ -198,7 +258,10 @@ export function Hero() {
     timers.current.forEach(clearTimeout);
     PROJECTS.forEach((p, i) => {
       timers.current.push(
-        window.setTimeout(() => wm.open(projectWin(p.id), folderIcons.current[p.id]), i * CASCADE_DELAY),
+        window.setTimeout(
+          () => wm.open(projectWin(p.id), folderIcons.current[p.id]),
+          i * CASCADE_DELAY,
+        ),
       );
     });
   };
@@ -219,9 +282,16 @@ export function Hero() {
   };
 
   return (
-    <section className="w-full bg-canvas" aria-label="Alisa Hordon (Xiao) — UI/UX designer portfolio">
+    <section
+      className="w-full bg-canvas"
+      aria-label="Alisa Hordon (Xiao) — UI/UX designer portfolio"
+    >
       {/* Below 1280px the desktop is too small to read: windows stack in a column instead. */}
-      <HeroStacked errorsLeft={errorsLeft} laughing={laughing} onCloseError={closeError} />
+      <HeroStacked
+        errorsLeft={errorsLeft}
+        laughing={laughing}
+        onCloseError={closeError}
+      />
 
       {/* ---------- desktop (xl and up): the scaled 1440×1024 stage ---------- */}
       <div
@@ -231,12 +301,22 @@ export function Hero() {
       >
         <div
           className="absolute top-0 left-0 origin-top-left"
-          style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}
+          style={{
+            width: STAGE_W,
+            height: STAGE_H,
+            transform: `scale(${scale})`,
+          }}
         >
           {/* ---------- info.exe ---------- */}
-          <div className="absolute" style={{ left: INFO.left, top: INFO.top, width: INFO.width }}>
+          <div
+            className="absolute"
+            style={{ left: INFO.left, top: INFO.top, width: INFO.width }}
+          >
             <Window title="info.exe" size="lg">
-              <div className="relative bg-linear-to-b from-line to-canvas" style={{ height: INFO.screenH }}>
+              <div
+                className="relative bg-linear-to-b from-line to-canvas"
+                style={{ height: INFO.screenH }}
+              >
                 <Image
                   src={infoDecor}
                   alt=""
@@ -244,14 +324,20 @@ export function Hero() {
                   className="absolute"
                   style={{ left: 179, top: 16, width: 663, height: 375 }}
                 />
-                <nav className="absolute flex flex-col gap-3" style={{ left: 44, top: 34 }} aria-label="Projects">
+                <nav
+                  className="absolute flex flex-col gap-3"
+                  style={{ left: 44, top: 34 }}
+                  aria-label="Projects"
+                >
                   {FOLDERS.map((f) => (
                     <DesktopIcon
                       key={f.id}
                       label={f.label}
                       icon={f.icon}
                       iconWidth={96}
-                      onClick={() => wm.open(projectWin(f.id), folderIcons.current[f.id])}
+                      onClick={() =>
+                        wm.open(projectWin(f.id), folderIcons.current[f.id])
+                      }
                       expanded={wm.isOpen(projectWin(f.id))}
                       iconRef={(el) => {
                         folderIcons.current[f.id] = el;
@@ -262,8 +348,9 @@ export function Hero() {
                 {/* The bunny introduces Alisa: this is also the positioning statement. */}
                 <div className="absolute" style={{ left: 188, top: 22 }}>
                   <SpeechBubble cols={39} rows={12} tail={34} pixel={11}>
-                    Hi! I’m Alisa, or Xiao — a UI/UX designer. I make websites and mobile apps
-                    that are pretty, easy to use and just a little bit spooky. Don’t worry, I only bite bad UX.
+                    Hi! I’m Alisa, or Xiao — a UI/UX designer. I make websites
+                    and mobile apps that are pretty, easy to use and just a
+                    little bit spooky. Don’t worry, I only bite bad UX.
                   </SpeechBubble>
                 </div>
                 <div className="absolute" style={{ left: 588, top: 110 }}>
@@ -273,36 +360,79 @@ export function Hero() {
               <div className="flex justify-center gap-6">
                 {/* Wrapper: the About me window flies out of this button. */}
                 <span ref={aboutRef} className="flex">
-                  <Button size="lg" onClick={() => wm.open("about", aboutRef.current)}>
+                  <Button
+                    size="lg"
+                    onClick={() => wm.open("about", aboutRef.current)}
+                  >
                     About me
                   </Button>
                 </span>
                 <Button size="lg" onClick={openAllProjects}>
                   My projects
                 </Button>
-                <Button size="lg" href="#contacts">
-                  Contacts
-                </Button>
+                {/* Wrapper: chat.exe flies out of this button. */}
+                <span ref={contactRef} className="flex">
+                  <Button
+                    size="lg"
+                    onClick={() => wm.open("contact", contactRef.current)}
+                  >
+                    Contacts
+                  </Button>
+                </span>
               </div>
             </Window>
           </div>
 
           {/* ---------- cmd.exe ---------- */}
-          <div className="absolute" style={{ left: TERMINAL.left, top: TERMINAL.top, width: TERMINAL.width }}>
-            <Terminal email={EMAIL} />
+          <div
+            className="absolute"
+            style={{
+              left: TERMINAL.left,
+              top: TERMINAL.top,
+              width: TERMINAL.width,
+            }}
+          >
+            <Terminal email={EMAIL} messageHref="#contact" />
           </div>
 
           {/* ---------- big title + sparkles ---------- */}
-          <Image src={sparkleBig} alt="" unoptimized className="absolute" style={{ left: 418, top: 654 }} />
-          <Image src={sparkleTop} alt="" unoptimized className="absolute" style={{ left: 325, top: 629 }} />
-          <Image src={sparkleBottom} alt="" unoptimized className="absolute" style={{ left: 320, top: 807 }} />
-          <h1 className="absolute font-pixel text-display whitespace-nowrap text-ink" style={{ left: 529, top: 751 }}>
+          <Image
+            src={sparkleBig}
+            alt=""
+            unoptimized
+            className="absolute"
+            style={{ left: 418, top: 654 }}
+          />
+          <Image
+            src={sparkleTop}
+            alt=""
+            unoptimized
+            className="absolute"
+            style={{ left: 325, top: 629 }}
+          />
+          <Image
+            src={sparkleBottom}
+            alt=""
+            unoptimized
+            className="absolute"
+            style={{ left: 320, top: 807 }}
+          />
+          <h1
+            className="absolute font-pixel text-display whitespace-nowrap text-ink"
+            style={{ left: 529, top: 751 }}
+          >
             Portfolio
           </h1>
-          <p className="absolute font-mono text-lead whitespace-nowrap text-ink" style={{ left: 540, top: 958 }}>
+          <p
+            className="absolute font-mono text-lead whitespace-nowrap text-ink"
+            style={{ left: 540, top: 958 }}
+          >
             by Alisa Hordon (Xiao)
           </p>
-          <p className="absolute font-mono text-lead whitespace-nowrap text-ink" style={{ left: 1245, top: 953 }}>
+          <p
+            className="absolute font-mono text-lead whitespace-nowrap text-ink"
+            style={{ left: 1245, top: 953 }}
+          >
             UI/UX Designer
           </p>
 
@@ -345,7 +475,7 @@ export function Hero() {
               aria-hidden={i < errorsLeft - 1 ? true : undefined}
               inert={i < errorsLeft - 1}
             >
-              <ErrorWindow href={`mailto:${EMAIL}`} onClose={closeError} />
+              <ErrorWindow href="#contact" onClose={closeError} />
             </div>
           ))}
 
@@ -355,13 +485,47 @@ export function Hero() {
             id="about"
             label={titleOf("about")}
             className="absolute"
-            style={{ left: ABOUT.left, top: ABOUT.top, width: ABOUT.width, zIndex: wm.zIndex("about") }}
+            style={{
+              left: ABOUT.left,
+              top: ABOUT.top,
+              width: ABOUT.width,
+              zIndex: wm.zIndex("about"),
+            }}
             onPointerDown={() => wm.front("about")}
             onFocus={() => wm.front("about")}
           >
-            <AboutWindow avatar={avatar} avatarBlink={avatarBlink} facts={ABOUT_FACTS} tools={ABOUT_TOOLS} onClose={() => wm.close("about")}>
+            <AboutWindow
+              avatar={avatar}
+              avatarBlink={avatarBlink}
+              facts={ABOUT_FACTS}
+              tools={ABOUT_TOOLS}
+              onClose={() => wm.close("about")}
+            >
               {ABOUT_TEXT}
             </AboutWindow>
+          </ManagedWindow>
+
+          {/* ---------- chat.exe: the contact form ---------- */}
+          <ManagedWindow
+            wm={wm}
+            id="contact"
+            label={titleOf("contact")}
+            className="absolute"
+            style={{
+              left: CHAT.left,
+              top: CHAT.top,
+              width: CHAT.width,
+              zIndex: wm.zIndex("contact"),
+            }}
+            onPointerDown={() => wm.front("contact")}
+            onFocus={() => wm.front("contact")}
+          >
+            <ChatWindow
+              onSend={sendRequest}
+              sentText={sentText}
+              onClose={() => wm.close("contact")}
+              maxHeight={CHAT.screenH}
+            />
           </ManagedWindow>
 
           {/* ---------- project windows (open from the folders or "My projects") ---------- */}
@@ -374,7 +538,12 @@ export function Hero() {
                 id={id}
                 label={p.title}
                 className="absolute"
-                style={{ left: p.left, top: p.top, width: PROJECT_W, zIndex: wm.zIndex(id) }}
+                style={{
+                  left: p.left,
+                  top: p.top,
+                  width: PROJECT_W,
+                  zIndex: wm.zIndex(id),
+                }}
                 onPointerDown={() => wm.front(id)}
                 onFocus={() => wm.front(id)}
               >
@@ -416,8 +585,11 @@ function HeroStacked({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const myProjectsRef = useRef<HTMLSpanElement>(null);
   const aboutRef = useRef<HTMLSpanElement>(null);
+  const contactRef = useRef<HTMLSpanElement>(null);
   const icons = useRef<Partial<Record<ProjectId, HTMLImageElement | null>>>({});
-  const fileIcons = useRef<Partial<Record<ProjectId, HTMLImageElement | null>>>({});
+  const fileIcons = useRef<Partial<Record<ProjectId, HTMLImageElement | null>>>(
+    {},
+  );
 
   // The dialog is open while any window is; the page under it doesn't scroll.
   const anyOpen = wm.openIds.length > 0;
@@ -426,10 +598,16 @@ function HeroStacked({
     if (!dialog) return;
     if (anyOpen && !dialog.open) dialog.showModal();
     if (!anyOpen && dialog.open) dialog.close();
-    document.documentElement.style.setProperty("overflow", anyOpen ? "hidden" : "");
+    document.documentElement.style.setProperty(
+      "overflow",
+      anyOpen ? "hidden" : "",
+    );
     wm.flushFocus();
   });
-  useEffect(() => () => document.documentElement.style.setProperty("overflow", ""), []);
+  useEffect(
+    () => () => document.documentElement.style.setProperty("overflow", ""),
+    [],
+  );
 
   /** Esc: close the top window with the same animation instead of the browser's instant close. */
   const onCancel = (e: SyntheticEvent) => {
@@ -450,7 +628,13 @@ function HeroStacked({
         <div className="flex items-end gap-4" aria-hidden="true">
           <Image src={sparkleTop} alt="" unoptimized width={40} height={52} />
           <Image src={sparkleBig} alt="" unoptimized width={56} height={69} />
-          <Image src={sparkleBottom} alt="" unoptimized width={40} height={40} />
+          <Image
+            src={sparkleBottom}
+            alt=""
+            unoptimized
+            width={40}
+            height={40}
+          />
         </div>
         <h1 className="font-pixel text-display text-ink">Portfolio</h1>
         <p className="font-mono text-lead text-ink">by Alisa Hordon (Xiao)</p>
@@ -468,12 +652,16 @@ function HeroStacked({
           />
           <div className="relative flex flex-col items-center">
             <SpeechBubble cols={36} rows={20} tail={30} pixel={8}>
-              Hi! I’m Alisa, or Xiao — a UI/UX designer. I make websites and mobile apps
-              that are pretty, easy to use and just a little bit spooky. Don’t worry, I only bite bad UX.
+              Hi! I’m Alisa, or Xiao — a UI/UX designer. I make websites and
+              mobile apps that are pretty, easy to use and just a little bit
+              spooky. Don’t worry, I only bite bad UX.
             </SpeechBubble>
             <WatchingBunny width={186} />
           </div>
-          <nav className="relative flex flex-wrap justify-around gap-4" aria-label="Projects">
+          <nav
+            className="relative flex flex-wrap justify-around gap-4"
+            aria-label="Projects"
+          >
             {FOLDERS.map((f) => (
               <DesktopIcon
                 key={f.id}
@@ -491,19 +679,31 @@ function HeroStacked({
         <div className="flex flex-wrap justify-center gap-3">
           {/* Wrapper: the About me window flies out of this button. */}
           <span ref={aboutRef} className="flex">
-            <Button size="lg" onClick={() => wm.open("about", aboutRef.current)}>
+            <Button
+              size="lg"
+              onClick={() => wm.open("about", aboutRef.current)}
+            >
               About me
             </Button>
           </span>
           {/* Wrapper: the explorer window flies out of this button. */}
           <span ref={myProjectsRef} className="flex">
-            <Button size="lg" onClick={() => wm.open("projects", myProjectsRef.current)}>
+            <Button
+              size="lg"
+              onClick={() => wm.open("projects", myProjectsRef.current)}
+            >
               My projects
             </Button>
           </span>
-          <Button size="lg" href="#contacts">
-            Contacts
-          </Button>
+          {/* Wrapper: chat.exe flies out of this button. */}
+          <span ref={contactRef} className="flex">
+            <Button
+              size="lg"
+              onClick={() => wm.open("contact", contactRef.current)}
+            >
+              Contacts
+            </Button>
+          </span>
         </div>
       </Window>
 
@@ -514,8 +714,10 @@ function HeroStacked({
         onCancel={onCancel}
         onClick={onDialogClick}
         className="m-auto max-h-none overflow-visible border-0 bg-transparent p-0 backdrop:bg-ink/70"
-        /* About me is wider than the project windows. */
-        style={{ width: `min(${wm.top === "about" ? ABOUT.width : PROJECT_W}px, 100vw - 32px)` }}
+        /* About me and the chat are wider than the project windows. */
+        style={{
+          width: `min(${wm.top === "about" ? ABOUT.width : wm.top === "contact" ? CHAT.width : PROJECT_W}px, 100vw - 32px)`,
+        }}
       >
         <div className="grid items-start">
           {wm.openIds.map((id, i) => {
@@ -535,13 +737,23 @@ function HeroStacked({
                   <div className="max-h-svh overflow-y-auto py-4">
                     <AboutWindow
                       title="Alisa.exe"
-                      avatar={avatar} avatarBlink={avatarBlink}
+                      avatar={avatar}
+                      avatarBlink={avatarBlink}
                       facts={ABOUT_FACTS}
                       tools={ABOUT_TOOLS}
                       onClose={() => wm.close(id)}
                     >
                       {ABOUT_TEXT}
                     </AboutWindow>
+                  </div>
+                ) : id === "contact" ? (
+                  /* The form is taller than a phone screen: it scrolls inside, like About me. */
+                  <div className="max-h-svh overflow-y-auto py-4">
+                    <ChatWindow
+                      onSend={sendRequest}
+                      sentText={sentText}
+                      onClose={() => wm.close(id)}
+                    />
                   </div>
                 ) : project ? (
                   <ProjectWindow
@@ -553,17 +765,26 @@ function HeroStacked({
                   />
                 ) : (
                   /* "My projects" explorer: a Win98 folder window with the three project folders. */
-                  <Window title="My projects" titleAs="h2" onClose={() => wm.close(id)}>
+                  <Window
+                    title="My projects"
+                    titleAs="h2"
+                    onClose={() => wm.close(id)}
+                  >
                     <p className="mx-3 border border-ink-muted bg-line px-2 font-mono text-caption text-ink">
                       C:\Alisa\projects
                     </p>
-                    <ul className="mx-3 flex flex-wrap justify-around gap-4 bg-line p-4" aria-label="Project files">
+                    <ul
+                      className="mx-3 flex flex-wrap justify-around gap-4 bg-line p-4"
+                      aria-label="Project files"
+                    >
                       {FOLDERS.map((f) => (
                         <li key={f.id}>
                           <DesktopIcon
                             label={f.label}
                             icon={f.icon}
-                            onClick={() => wm.open(projectWin(f.id), fileIcons.current[f.id])}
+                            onClick={() =>
+                              wm.open(projectWin(f.id), fileIcons.current[f.id])
+                            }
                             expanded={wm.isOpen(projectWin(f.id))}
                             iconRef={(el) => {
                               fileIcons.current[f.id] = el;
@@ -581,12 +802,15 @@ function HeroStacked({
       </dialog>
 
       {/* ---------- contact ---------- */}
-      <Terminal email={EMAIL} />
+      <Terminal email={EMAIL} messageHref="#contact" />
 
       {/* ---------- Error windows: the same stack of six ---------- */}
       <div
         className="relative self-start"
-        style={{ paddingLeft: (shown - 1) * STACK_STEP, paddingTop: (shown - 1) * STACK_STEP }}
+        style={{
+          paddingLeft: (shown - 1) * STACK_STEP,
+          paddingTop: (shown - 1) * STACK_STEP,
+        }}
       >
         {laughing && (
           <div
@@ -620,11 +844,19 @@ function HeroStacked({
             <div
               key={i}
               className={front ? "relative" : "absolute"}
-              style={front ? { width: ERROR_W } : { left: i * STACK_STEP, top: i * STACK_STEP, width: ERROR_W }}
+              style={
+                front
+                  ? { width: ERROR_W }
+                  : {
+                      left: i * STACK_STEP,
+                      top: i * STACK_STEP,
+                      width: ERROR_W,
+                    }
+              }
               aria-hidden={front ? undefined : true}
               inert={!front}
             >
-              <ErrorWindow href={`mailto:${EMAIL}`} onClose={onCloseError} />
+              <ErrorWindow href="#contact" onClose={onCloseError} />
             </div>
           );
         })}

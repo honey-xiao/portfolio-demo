@@ -60,7 +60,7 @@ function MaskedIcon({
       aria-hidden="true"
       className={`absolute inset-0 ${className}`}
       style={{
-        maskImage: `url(${src.src})`,
+        maskImage: `url("${src.src}")`,
         maskSize: "contain",
         maskRepeat: "no-repeat",
         maskPosition: "center",
