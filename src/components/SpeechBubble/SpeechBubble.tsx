@@ -4,9 +4,9 @@ export type SpeechBubbleProps = {
   /** Текст репліки (у `chat` — будь-який вміст: текст, список, посилання). */
   children: ReactNode;
   /**
-   * Розкладка: `fixed` — хмаринка заданого розміру (`cols` × `rows`) з хвостиком униз-праворуч,
-   * як в info.exe; `chat` — репліка в переписці: розмір за вмістом, хвостик ліворуч унизу,
-   * до того, хто говорить. @default "fixed"
+   * Розкладка: `fixed` — велика хмаринка заданого розміру (`cols` × `rows`) з хвостиком униз-праворуч;
+   * `chat` — тонка рамка, розмір за вмістом, хвостик (`tailSide`) з боку того,
+   * хто говорить. @default "fixed"
    */
   layout?: "fixed" | "chat";
   /** Ширина тіла в піксель-арт пікселях (лише `fixed`). @default 39 */
@@ -17,6 +17,12 @@ export type SpeechBubbleProps = {
   tail?: number;
   /** Розмір одного піксель-арт пікселя на екрані, px. @default 11 у `fixed`, 3 у `chat` */
   pixel?: number;
+  /**
+   * Звідки хвостик (лише `chat`) — з боку того, хто говорить: `left` — мовець ліворуч
+   * (Моті в chat.exe), `right` — праворуч (заєць в info.exe на «столі»), `bottom` — під
+   * хмаринкою (заєць на телефоні й планшеті). @default "left"
+   */
+  tailSide?: "left" | "right" | "bottom";
 };
 
 type Px = [x: number, y: number, width: number, fill: "line" | "art"];
@@ -101,33 +107,44 @@ function FixedBubble({
 
 /*
  * `chat`: the same stepped outline, but built from edge strips so it stretches with the text.
- * In pixels (P): edges 1 thick, corners cut by one step, tail of 3 columns sticking out to the
- * left near the bottom (the same tail as in `fixed`, turned to face the speaker).
+ * In pixels (P): edges 1 thick, corners cut by one step, and the tail of `fixed` (3 pixels long)
+ * sticking out towards the speaker: from the bottom of the left or right edge, or from the
+ * middle of the bottom edge.
  */
-function ChatBubble({ children, pixel: P = 3 }: Omit<SpeechBubbleProps, "layout">) {
+function ChatBubble({
+  children,
+  pixel: P = 3,
+  tailSide = "left",
+}: Omit<SpeechBubbleProps, "layout">) {
   const art = "absolute bg-accent";
   const fill = "absolute bg-line";
-  // [left, top, right, bottom, width, height] in pixels; undefined = not set.
-  type Box = Partial<Record<"left" | "top" | "right" | "bottom" | "width" | "height", number>>;
-  const at = (b: Box) =>
-    Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v * P])) as CSSProperties;
+  // Sides in pixels; `cx` = left edge measured from the middle of the bubble.
+  type Box = Partial<Record<"left" | "top" | "right" | "bottom" | "width" | "height" | "cx", number>>;
+  // Side tails are drawn on the left; for the right side the shape is mirrored.
+  const mirror = (k: string) =>
+    tailSide === "right" ? (k === "left" ? "right" : k === "right" ? "left" : k) : k;
+  const at = ({ cx, ...b }: Box): CSSProperties => ({
+    ...Object.fromEntries(Object.entries(b).map(([k, v]) => [mirror(k), v * P])),
+    ...(cx === undefined ? {} : { left: `calc(50% + ${cx * P}px)` }),
+  });
 
-  // Tail rows counted up from the bottom edge (row 0 = bottom edge): opening at rows 3 and 4.
-  const tail: [Box, string][] = [
-    // body fill under the inside of the bubble and the opening in the left edge
+  const frame: [Box, string][] = [
+    // body fill, top edge, stepped corners
     [{ left: 1, top: 1, right: 1, bottom: 1 }, fill],
-    [{ left: 0, bottom: 3, width: 1, height: 2 }, fill],
-    // outline: top, bottom, right edge, left edge above and below the opening
     [{ left: 2, right: 2, top: 0, height: 1 }, art],
-    [{ left: 2, right: 2, bottom: 0, height: 1 }, art],
-    [{ right: 0, top: 2, bottom: 2, width: 1 }, art],
-    [{ left: 0, top: 2, bottom: 5, width: 1 }, art],
-    [{ left: 0, bottom: 2, width: 1, height: 1 }, art],
-    // stepped corners
     [{ left: 1, top: 1, width: 1, height: 1 }, art],
     [{ right: 1, top: 1, width: 1, height: 1 }, art],
     [{ left: 1, bottom: 1, width: 1, height: 1 }, art],
     [{ right: 1, bottom: 1, width: 1, height: 1 }, art],
+  ];
+
+  const side: [Box, string][] = [
+    // bottom and right edges whole; the left edge has an opening at rows 3–4 (row 0 = bottom)
+    [{ left: 2, right: 2, bottom: 0, height: 1 }, art],
+    [{ right: 0, top: 2, bottom: 2, width: 1 }, art],
+    [{ left: 0, top: 2, bottom: 5, width: 1 }, art],
+    [{ left: 0, bottom: 3, width: 1, height: 2 }, fill],
+    [{ left: 0, bottom: 2, width: 1, height: 1 }, art],
     // tail, leaning down-left
     [{ left: -1, bottom: 5, width: 1, height: 1 }, art],
     [{ left: -1, bottom: 3, width: 1, height: 2 }, fill],
@@ -138,10 +155,33 @@ function ChatBubble({ children, pixel: P = 3 }: Omit<SpeechBubbleProps, "layout"
     [{ left: -3, bottom: 2, width: 1, height: 2 }, art],
   ];
 
+  const bottom: [Box, string][] = [
+    // side edges whole; the bottom edge has an opening of 2 pixels in the middle
+    [{ left: 0, top: 2, bottom: 2, width: 1 }, art],
+    [{ right: 0, top: 2, bottom: 2, width: 1 }, art],
+    [{ left: 2, right: 2, bottom: 0, height: 1 }, art],
+    [{ cx: -1, bottom: 0, width: 2, height: 1 }, fill],
+    // tail, leaning down-right (exactly the tail of `fixed`)
+    [{ cx: -2, bottom: -1, width: 1, height: 1 }, art],
+    [{ cx: -1, bottom: -1, width: 2, height: 1 }, fill],
+    [{ cx: 1, bottom: -1, width: 1, height: 1 }, art],
+    [{ cx: -1, bottom: -2, width: 1, height: 1 }, art],
+    [{ cx: 0, bottom: -2, width: 1, height: 1 }, fill],
+    [{ cx: 1, bottom: -2, width: 1, height: 1 }, art],
+    [{ cx: 0, bottom: -3, width: 2, height: 1 }, art],
+  ];
+
+  const room: CSSProperties =
+    tailSide === "bottom"
+      ? { marginBottom: 3 * P }
+      : tailSide === "right"
+        ? { marginRight: 3 * P }
+        : { marginLeft: 3 * P };
+
   return (
-    <div className="relative px-3 py-2" style={{ marginLeft: 3 * P }}>
+    <div className="relative px-3 py-2" style={room}>
       <span aria-hidden="true">
-        {tail.map(([box, cls], i) => (
+        {[...frame, ...(tailSide === "bottom" ? bottom : side)].map(([box, cls], i) => (
           <span key={i} className={cls} style={at(box)} />
         ))}
       </span>

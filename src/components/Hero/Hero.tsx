@@ -67,6 +67,8 @@ const PROJECT_W = 350;
 const ERROR_W = 208;
 /** About me window on the desktop: over info.exe, left of the project cascade. */
 const ABOUT = { left: 380, top: 96, width: 676 };
+/** Stacked layout: widest the bunny’s speech bubble gets, px. */
+const BUBBLE_MAX_W = 360;
 /** chat.exe (contact form) on the desktop: on the right, over cmd.exe. */
 /* screenH: the chat screen scrolls inside the window past this height, so the window
    never runs off the bottom of the stage (which clips everything below it). */
@@ -346,8 +348,8 @@ export function Hero() {
                   ))}
                 </nav>
                 {/* The bunny introduces Alisa: this is also the positioning statement. */}
-                <div className="absolute" style={{ left: 188, top: 22 }}>
-                  <SpeechBubble cols={39} rows={12} tail={34} pixel={11}>
+                <div className="absolute" style={{ left: 188, top: 90, width: 400 }}>
+                  <SpeechBubble layout="chat" tailSide="right">
                     Hi! I’m Alisa, or Xiao — a UI/UX designer. I make websites
                     and mobile apps that are pretty, easy to use and just a
                     little bit spooky. Don’t worry, I only bite bad UX.
@@ -650,16 +652,19 @@ function HeroStacked({
             unoptimized
             className="pointer-events-none absolute inset-0 size-full object-cover"
           />
-          <div className="relative flex flex-col items-center">
-            <SpeechBubble cols={36} rows={20} tail={30} pixel={8}>
-              Hi! I’m Alisa, or Xiao — a UI/UX designer. I make websites and
-              mobile apps that are pretty, easy to use and just a little bit
-              spooky. Don’t worry, I only bite bad UX.
-            </SpeechBubble>
+          <div className="relative flex flex-col items-center gap-4">
+            {/* Narrow like a speech bubble even on a tablet, not a full-width banner. */}
+            <div style={{ maxWidth: BUBBLE_MAX_W }}>
+              <SpeechBubble layout="chat" tailSide="bottom">
+                Hi! I’m Alisa, or Xiao — a UI/UX designer. I make websites and
+                mobile apps that are pretty, easy to use and just a little bit
+                spooky. Don’t worry, I only bite bad UX.
+              </SpeechBubble>
+            </div>
             <WatchingBunny width={186} />
           </div>
           <nav
-            className="relative flex flex-wrap justify-around gap-4"
+            className="relative grid grid-cols-2 justify-items-center gap-4 sm:flex sm:justify-around"
             aria-label="Projects"
           >
             {FOLDERS.map((f) => (
