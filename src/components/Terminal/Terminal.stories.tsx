@@ -37,7 +37,7 @@ const meta = {
     lookingFor: { control: "text" },
     status: { control: "text" },
   },
-  args: { email: "alisa.hordon@gmail.com", lookingFor: "full-time", status: "available" },
+  args: { email: "alisahordon@gmail.com", lookingFor: "full-time", status: "available" },
   decorators: [
     (Story) => (
       <div className="bg-canvas p-8">

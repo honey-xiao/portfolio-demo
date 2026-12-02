@@ -18,6 +18,8 @@ import { Window } from "@/components/Window/Window";
 import {
   CONTACT_FIELDS,
   CONTACT_LIMITS,
+  CONTACT_TRAP,
+  isTrapped,
   validateContact,
   type ContactData,
   type ContactErrors,
@@ -53,13 +55,20 @@ const prefersReducedMotion = () =>
 
 export type ChatWindowProps = {
   /**
-   * Надіслати заявку. Викликається лише з перевіреними даними (поля обрізані від пробілів).
+   * Надіслати заявку. Викликається лише з перевіреними даними (поля обрізані від пробілів)
+   * і лише від людини: якщо заповнена пастка для ботів, `onSend` не викликається, а вікно
+   * показує звичайну подяку.
    * Помилка (відхилений Promise) — форма лишається з введеним, зверушка розгублена,
    * над формою текст про збій відправки.
    */
   onSend: (data: ContactData) => void | Promise<void>;
   /** Відповідь зверушки після успішної відправки. @default «Thanks, {name}! Got your message — …» */
   sentText?: (name: string) => string;
+  /**
+   * Текст над формою, коли відправка не вдалася (`onSend` відхилив Promise).
+   * @default «Your request wasn’t sent. Try again or write to Alisa directly»
+   */
+  failedText?: string;
   /** Назва у смузі заголовка. @default "chat.exe" */
   title?: string;
   /** Закрити вікно (хрестик у заголовку). */
@@ -83,6 +92,7 @@ export function ChatWindow({
   onSend,
   sentText = (name) =>
     `Thanks, ${name}! Got your message — Alisa will reply within 1 working day.`,
+  failedText = "Your request wasn’t sent. Try again or write to Alisa directly",
   title = "chat.exe",
   onClose,
   sleepAfter = 30_000,
@@ -183,7 +193,8 @@ export function ChatWindow({
     ) as ContactData;
     setStatus("sending");
     try {
-      await onSend(data);
+      // Bot trap filled: the same "thanks" as a real send, but nothing goes out.
+      if (!isTrapped(form.get(CONTACT_TRAP))) await onSend(data);
     } catch {
       setStatus("form");
       setSendFailed(true);
@@ -304,8 +315,7 @@ export function ChatWindow({
                 className="flex items-center gap-2 font-sans text-body text-danger"
               >
                 <ErrorIcon />
-                Your request wasn’t sent. Check your connection and send it
-                again
+                {failedText}
               </p>
             )}
             <p className="font-sans text-body text-ink">
@@ -334,6 +344,22 @@ export function ChatWindow({
               hint={`Up to ${CONTACT_LIMITS.message} characters`}
               error={errors.message}
             />
+            {/* Bot trap (honeypot): off screen, out of the Tab order, skipped by screen readers;
+                the label is a fallback in case one reads it anyway. Not display:none — some bots
+                skip hidden fields. */}
+            <div aria-hidden="true" className="sr-only">
+              <label htmlFor={`contact-${CONTACT_TRAP}`}>
+                Leave this field empty
+              </label>
+              <input
+                id={`contact-${CONTACT_TRAP}`}
+                name={CONTACT_TRAP}
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                defaultValue=""
+              />
+            </div>
             <div className="flex justify-end">
               <Button type="submit">Send request</Button>
             </div>

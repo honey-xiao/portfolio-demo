@@ -1,5 +1,7 @@
+import { useEffect, useRef, type ReactNode } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
+import { CONTACT_TRAP } from "@/lib/contact";
 import { ChatWindow, type ChatWindowProps } from "./ChatWindow";
 
 const description = `
@@ -8,6 +10,7 @@ const description = `
 **Параметри.**
 - \`onSend\` — надіслати заявку (обовʼязковий): отримує вже перевірені й обрізані від пробілів дані \`{ name, email, message }\`. Відхилений Promise — збій відправки.
 - \`sentText\` — відповідь зверушки після відправки, за замовчуванням «Thanks, {name}! Got your message — Alisa will reply within 1 working day.».
+- \`failedText\` — текст над формою, коли відправка не вдалася, за замовчуванням «Your request wasn’t sent. Try again or write to Alisa directly». На сайті — з адресою пошти Аліси.
 - \`title\` — «chat.exe».
 - \`onClose\` — закриття хрестиком.
 - \`sleepAfter\` — через скільки мс без дій зверушка засинає, 30000.
@@ -17,11 +20,13 @@ const description = `
 1. Вікно відкривається з привітанням зверушки; під ним форма: «All fields are required.», три поля з мітками над ними (TextField), кнопка «Send request». Плейсхолдерів і кнопки «Очистити» немає; ліміт повідомлення написано під міткою наперед.
 2. Перевірка — лише після натискання кнопки. Є помилки: зверушка розгублена, і її відповідь і є зведенням (ErrorSummary \`bubble\`, бере фокус): «Almost there — N fields need a fix:» і посилання на поля. Біля кожного поля — той самий текст, рамка \`danger\` та іконка «!»; введене не стирається. Живе лише найновіше зведення, старі відповіді лишаються простим текстом. Тексти самих помилок — без жартів (GOV.UK).
 3. Усе правильно: форма стає повідомленням людини в переписці (імʼя й пошта підписом, текст — пузирем \`accent\`), зверушка в святковому ковпаку дякує на імʼя. Кнопка «Write another message» повертає чисту форму.
-4. Збій відправки: над формою «Your request wasn’t sent. Check your connection and send it again», введене на місці, зверушка розгублена.
+4. Збій відправки (будь-який: немає ключа, виняток, помилка від Resend): над формою текст \`failedText\`, введене на місці, зверушка розгублена, успіху немає.
 5. Перед кожною відповіддю зверушка «друкує» (• • •); при «зменшеному русі» відповідь одразу. Довго без дій — засинає в нічному ковпаку (над головою повільно спливають «Z»), будь-яка дія будить: прокидається в тому ж настрої — розгубленою, якщо у формі лишились помилки, інакше радісною. Після успішної відправки не засинає.
-Перевірки й тексти помилок живуть у \`src/lib/contact.ts\` — їх же використає сервер (заняття 8).
+6. Пастка для ботів (honeypot): у формі є ще одне поле \`aux_field\` з міткою «Leave this field empty». Людина його не бачить (\`sr-only\`), клавішею Tab туди не потрапити (\`tabIndex={-1}\`), скрінрідер його пропускає (\`aria-hidden\`), автозаповнення вимкнене, а назва нейтральна — не схожа на жодне поле контактів, щоб браузер не підставив туди дані відвідувача. Бот заповнює все, що бачить у коді; якщо пастка заповнена, вікно поводиться точно як після успіху (подяка, святковий ковпак), але \`onSend\` не викликається — бот не дізнається, що його впіймали.
 
-**Варіанти і стани.** Форма → помилки → надіслано; збій відправки; зверушка: \`listening\`, \`confused\`, \`party\`, \`asleep\`. Перемикач \`sendResult\` в історії вибирає, чим закінчиться відправка.
+Перевірки, тексти помилок і пастка (\`CONTACT_TRAP\`, \`isTrapped\`) живуть у \`src/lib/contact.ts\` — їх же використовує серверна функція \`src/lib/sendContact.ts\`, яка надсилає лист через Resend: заповнена пастка — відповідь як на успіх, але лист не надсилається.
+
+**Варіанти і стани.** Форма → помилки → надіслано; збій відправки; зверушка: \`listening\`, \`confused\`, \`party\`, \`asleep\`. Перемикач \`sendResult\` в історії вибирає, чим закінчиться відправка; \`trapFilled\` заповнює пастку, як бот: після «Send request» — звичайна подяка, але в панелі Actions немає виклику \`onSend\`.
 
 **Токени.** Усі токени Window \`md\`; \`line\` → \`canvas\` (градієнт «екрана», як в info.exe, з тими ж хмаринками й зірочками поверх) + \`shadow-bevel-pressed\`; пузир зверушки — піксельна хмаринка SpeechBubble \`chat\` (контур \`accent\`, заливка \`line\`, текст \`ink\`, хвостик до зверушки); пузир людини — \`accent\`, текст \`on-accent\`; форма — \`surface\` + \`shadow-bevel\` (підкладка тримає контраст тексту над хмаринками), текст \`ink\`; \`danger\` (збій відправки), \`font-sans\` + \`text-body\`, \`font-mono\` + \`text-caption\` (підпис), \`animate-caret\` з \`motion-reduce:animate-none\` («друкує»), відступи 2, 3, 4.
 
@@ -37,7 +42,20 @@ import { ChatWindow } from "@/components/ChatWindow/ChatWindow";
 \`\`\`
 `;
 
-type StoryArgs = ChatWindowProps & { sendResult: "success" | "failure" };
+type StoryArgs = ChatWindowProps & {
+  sendResult: "success" | "failure";
+  trapFilled: boolean;
+};
+
+/** Story-only: fills the hidden bot trap the way a bot would. */
+function WithTrap({ filled, children }: { filled: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const trap = ref.current?.querySelector<HTMLInputElement>(`input[name="${CONTACT_TRAP}"]`);
+    if (trap) trap.value = filled ? "I am a bot" : "";
+  });
+  return <div ref={ref}>{children}</div>;
+}
 
 const meta = {
   title: "Components/ChatWindow",
@@ -50,25 +68,33 @@ const meta = {
       options: ["success", "failure"],
       description: "Чим закінчиться відправка (лише в історії).",
     },
+    trapFilled: {
+      control: "boolean",
+      description: "Заповнити пастку для ботів, як бот (лише в історії).",
+    },
     title: { control: "text" },
+    failedText: { control: "text" },
     sleepAfter: { control: "number" },
     maxHeight: { control: "number" },
     sentText: { control: false },
     onClose: { control: false },
     onSend: { control: false },
   },
-  args: { sendResult: "success", title: "chat.exe", sleepAfter: 30000, onClose: fn(), onSend: fn() },
+  args: { sendResult: "success", trapFilled: false, title: "chat.exe", sleepAfter: 30000, onClose: fn(), onSend: fn() },
   // Story-only sending: half a second, then success or a failure.
-  render: ({ sendResult, ...args }) => (
-    <ChatWindow
-      key={`${sendResult}-${args.sleepAfter}`}
-      {...args}
-      onSend={() =>
-        new Promise<void>((resolve, reject) =>
-          setTimeout(() => (sendResult === "success" ? resolve() : reject(new Error("offline"))), 500),
-        )
-      }
-    />
+  render: ({ sendResult, trapFilled, ...args }) => (
+    <WithTrap filled={trapFilled}>
+      <ChatWindow
+        key={`${sendResult}-${args.sleepAfter}`}
+        {...args}
+        onSend={(data) => {
+          args.onSend(data);
+          return new Promise<void>((resolve, reject) =>
+            setTimeout(() => (sendResult === "success" ? resolve() : reject(new Error("offline"))), 500),
+          );
+        }}
+      />
+    </WithTrap>
   ),
   decorators: [
     (Story) => (

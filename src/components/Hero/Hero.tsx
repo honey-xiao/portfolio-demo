@@ -43,7 +43,8 @@ import {
 } from "@/components/ProjectWindow/ProjectWindow";
 import { SpeechBubble } from "@/components/SpeechBubble/SpeechBubble";
 import { Terminal } from "@/components/Terminal/Terminal";
-import type { ContactData } from "@/lib/contact";
+import { CONTACT_EMAIL, type ContactData } from "@/lib/contact";
+import { sendContact } from "@/lib/sendContact";
 import { WatchingBunny } from "@/components/WatchingBunny/WatchingBunny";
 import { Window } from "@/components/Window/Window";
 import { ManagedWindow, useWindowManager } from "./windowManager";
@@ -59,7 +60,7 @@ const STAGE_H = 1024;
 const DESKTOP_MEDIA = "(min-width: 1280px)";
 const STACKED_MEDIA = "(max-width: 1279.98px)";
 
-const EMAIL = "alisa.hordon@gmail.com";
+const EMAIL = CONTACT_EMAIL;
 
 const INFO = { left: 28, top: 28, width: 878, screenH: 392 };
 const TERMINAL = { left: 1062, top: 28, width: 350 };
@@ -168,16 +169,15 @@ const titleOf = (id: WinId) =>
         : (projectOf(id)?.title ?? "");
 
 /*
- * Contact request. Until the server part (lesson 8) the request goes through the visitor's
- * mail app: it opens with the message already written, addressed to Alisa. The mascot says so.
+ * Contact request: the Server Action emails it to Alisa through Resend (src/lib/sendContact.ts).
+ * Any failure (no key, an exception, an error from Resend) comes back as ok: false → the form
+ * keeps everything typed and shows FAILED_TEXT above it.
  */
-const sendRequest = ({ name, email, message }: ContactData) => {
-  const subject = `Hello from ${name}`;
-  const body = `${message}\n\n— ${name}, ${email}`;
-  window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+const sendRequest = async (data: ContactData) => {
+  const { ok } = await sendContact(data);
+  if (!ok) throw new Error("Contact request not sent");
 };
-const sentText = (name: string) =>
-  `Thanks, ${name}! Your mail app opened with the request — press send there, and Alisa will reply within 1 working day.`;
+const FAILED_TEXT = `Your request wasn’t sent. Try again or write to Alisa at ${EMAIL}`;
 
 /* ---------- About me: tools (Alisa’s pixel icons), short facts and the text (the avatar blinks and breathes) ---------- */
 const ABOUT_FACTS = [
@@ -524,7 +524,7 @@ export function Hero() {
           >
             <ChatWindow
               onSend={sendRequest}
-              sentText={sentText}
+              failedText={FAILED_TEXT}
               onClose={() => wm.close("contact")}
               maxHeight={CHAT.screenH}
             />
@@ -756,7 +756,7 @@ function HeroStacked({
                   <div className="max-h-svh overflow-y-auto py-4">
                     <ChatWindow
                       onSend={sendRequest}
-                      sentText={sentText}
+                      failedText={FAILED_TEXT}
                       onClose={() => wm.close(id)}
                     />
                   </div>
