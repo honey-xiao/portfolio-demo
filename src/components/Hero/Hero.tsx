@@ -6,6 +6,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type MouseEvent,
   type ReactNode,
   type SyntheticEvent,
@@ -271,6 +272,22 @@ const ABOUT_TEXT = (
   </p>
 );
 
+/**
+ * Is the desktop layout on screen? null on the server and during hydration. Both layouts are in
+ * the page (one hidden by CSS), so ids that must be unique (#nav) go only on the visible one.
+ */
+function useIsDesktop() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia(DESKTOP_MEDIA);
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(DESKTOP_MEDIA).matches,
+    () => null,
+  );
+}
+
 /** Scales the fixed 1440×1024 desktop to the section width. */
 function useStageScale() {
   const ref = useRef<HTMLDivElement>(null);
@@ -293,6 +310,7 @@ function useStageScale() {
  */
 export function Hero() {
   const { ref, scale } = useStageScale();
+  const onDesktop = useIsDesktop();
   const wm = useWindowManager({
     ids: DESKTOP_WINDOWS,
     scale,
@@ -374,7 +392,8 @@ export function Hero() {
   return (
     <>
     <section
-      className="w-full bg-canvas"
+      id="hero"
+      className="w-full bg-canvas pb-section"
       aria-label="Alisa Hordon (Xiao) — UI/UX designer portfolio"
     >
       {/* Below 1280px the desktop is too small to read: windows stack in a column instead. */}
@@ -452,7 +471,12 @@ export function Hero() {
                 </div>
               </div>
               {/* One width for all three: equal grid columns, as wide as the widest button. */}
-              <div className="grid grid-flow-col auto-cols-fr gap-6 self-center">
+              <div
+                id={onDesktop === true ? "nav" : undefined}
+                role="navigation"
+                aria-label="Main"
+                className="grid grid-flow-col auto-cols-fr gap-6 self-center"
+              >
                 {/* Wrapper: the About me window flies out of this button. */}
                 <span ref={aboutRef} className="flex">
                   <Button
@@ -718,6 +742,7 @@ function HeroStacked({
   onCloseError: () => void;
 }) {
   const wm = useWindowManager({ ids: STACKED_WINDOWS, media: STACKED_MEDIA });
+  const onDesktop = useIsDesktop();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const myProjectsRef = useRef<HTMLSpanElement>(null);
   const aboutRef = useRef<HTMLSpanElement>(null);
@@ -758,7 +783,7 @@ function HeroStacked({
   const shown = errorsLeft;
 
   return (
-    <div className="flex flex-col gap-8 p-4 md:p-8 xl:hidden">
+    <div className="mx-auto flex w-full max-w-content flex-col gap-8 px-4 pt-4 md:px-8 md:pt-8 xl:hidden">
       {/* ---------- title ---------- */}
       <header className="flex items-start">
         {/* The desktop's sparkle cluster, left of the title; sized in em of text-display. */}
@@ -839,7 +864,12 @@ function HeroStacked({
           </nav>
         </div>
         {/* One width for all three: a full-width column on phones, three equal columns from sm. */}
-        <div className="grid gap-3 sm:grid-flow-col sm:auto-cols-fr sm:self-center">
+        <div
+          id={onDesktop === false ? "nav" : undefined}
+          role="navigation"
+          aria-label="Main"
+          className="grid gap-3 sm:grid-flow-col sm:auto-cols-fr sm:self-center"
+        >
           {/* Wrapper: the About me window flies out of this button. */}
           <span ref={aboutRef} className="flex">
             <Button

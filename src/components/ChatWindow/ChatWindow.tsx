@@ -111,6 +111,8 @@ export function ChatWindow({
   const [errors, setErrors] = useState<ContactErrors>({});
   const [sendFailed, setSendFailed] = useState(false);
   const [formKey, setFormKey] = useState(0);
+  /** A send in flight: a second click before React re-renders still sends only one request. */
+  const sending = useRef(false);
 
   // Timers of the "typing…" pauses and of falling asleep; all cleared when the window closes.
   const typingTimer = useRef<number | undefined>(undefined);
@@ -166,7 +168,7 @@ export function ChatWindow({
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (status !== "form") return;
+    if (status !== "form" || sending.current) return;
     const form = new FormData(event.currentTarget);
     const raw = Object.fromEntries(
       CONTACT_FIELDS.map((f) => [f, String(form.get(f) ?? "")]),
@@ -195,10 +197,12 @@ export function ChatWindow({
       CONTACT_FIELDS.map((f) => [f, raw[f].trim()]),
     ) as ContactData;
     setStatus("sending");
+    sending.current = true;
     try {
       // Bot trap filled: the same "thanks" as a real send, but nothing goes out.
       if (!isTrapped(form.get(CONTACT_TRAP))) await onSend(data);
     } catch {
+      sending.current = false;
       setStatus("form");
       setSendFailed(true);
       setMood("confused");
@@ -215,6 +219,7 @@ export function ChatWindow({
   };
 
   const writeAgain = () => {
+    sending.current = false;
     setStatus("form");
     setErrors({});
     setFormKey((k) => k + 1);

@@ -10,7 +10,7 @@ const description = `
 - \`path\` — шлях під заголовком: тип і суть продукту (обовʼязковий).
 - \`description\` — 1–2 речення: що за продукт і моя роль (обовʼязковий).
 - \`kind\` — \`"web"\` (за замовчуванням, іконка монітора) або \`"mobile"\` (іконка телефона).
-- \`href\` — куди ведуть кнопки «View» і «Wanna see», за замовчуванням \`#projects\`.
+- \`href\` — куди ведуть кнопки «View» і «Wanna see» (сторінка кейса). Без адреси обидві кнопки недоступні (Button \`disabled\`) з поясненням «The case study page is coming soon.» — так на сайті, поки сторінок кейсів немає.
 - \`onClose\` — закриття вікна хрестиком.
 
 **Варіанти і стани.** Іконка \`web\` / \`mobile\`. Наведення на картку — суцільна рамка \`accent\`; фокус усередині картки (Tab до кнопки чи хрестика) — пунктирна рамка \`accent\` (стани самого Window, однакові для всіх вікон). Кнопки — компонент Button розміру \`md\` з усіма його станами. Хрестик фокусується з клавіатури, коли є \`onClose\`.
@@ -53,7 +53,7 @@ const meta = {
     path: "mobile > book discussion app",
     description: "An app for discussing books with other readers. GoIT course project, done solo — research to final UI.",
     kind: "mobile",
-    href: "#projects",
+    href: "",
     onClose: fn(),
   },
   decorators: [

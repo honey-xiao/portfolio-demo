@@ -23,7 +23,8 @@ export type TextFieldProps = {
   /** Висота багаторядкового поля в рядках. @default 5 */
   rows?: number;
   /**
-   * Підказка під міткою: вимоги до формату наперед (напр. «Up to 1000 characters»).
+   * Підказка під полем: вимоги до формату наперед (напр. «Up to 1000 characters»).
+   * Видно, поки в полі немає помилки (тоді її місце займає текст помилки над полем).
    * Не замінює мітку; плейсхолдера в полі немає.
    */
   hint?: string;
@@ -59,7 +60,8 @@ const borders = {
 
 /**
  * Поле форми в стилі Windows 98: втиснуте (темна фаска зверху-зліва), мітка над полем,
- * підказка з вимогами під міткою, помилка — рамкою `danger`, піксельною іконкою «!» і текстом.
+ * підказка з вимогами під полем (видно, поки в полі немає помилки), помилка — рамкою `danger`,
+ * піксельною іконкою «!» і текстом над полем.
  * Перевірку форма робить сама після натискання кнопки; поле лише показує результат.
  */
 export function TextField({
@@ -82,7 +84,9 @@ export function TextField({
   const fieldId = id ?? name;
   const hintId = `${uid}-hint`;
   const errorId = `${uid}-error`;
-  const describedBy = [hint && hintId, error && errorId].filter(Boolean).join(" ") || undefined;
+  // The hint shows (and is read out) only while the field has no error; the error replaces it.
+  const showHint = !!hint && !error;
+  const describedBy = [showHint && hintId, error && errorId].filter(Boolean).join(" ") || undefined;
 
   const common = {
     id: fieldId,
@@ -107,11 +111,6 @@ export function TextField({
         {label}
         {optional && " (optional)"}
       </label>
-      {hint && (
-        <p id={hintId} className="font-mono text-caption text-ink">
-          {hint}
-        </p>
-      )}
       {error && (
         <p id={errorId} className="flex items-center gap-2 font-sans text-body text-danger">
           <ErrorIcon />
@@ -125,6 +124,11 @@ export function TextField({
         <textarea rows={rows} {...common} className={`${common.className} resize-y`} />
       ) : (
         <input type={type} {...common} />
+      )}
+      {showHint && (
+        <p id={hintId} className="font-mono text-caption text-ink">
+          {hint}
+        </p>
       )}
     </div>
   );

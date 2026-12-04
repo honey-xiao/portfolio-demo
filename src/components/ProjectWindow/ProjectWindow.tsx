@@ -16,7 +16,10 @@ export type ProjectWindowProps = {
   description: ReactNode;
   /** Піксельна іконка: `web` — монітор, `mobile` — телефон. @default "web" */
   kind?: ProjectKind;
-  /** Куди ведуть кнопки «View» і «Wanna see» (сторінка кейса). @default "#projects" */
+  /**
+   * Куди ведуть кнопки «View» і «Wanna see» (сторінка кейса). Без адреси кнопки недоступні
+   * (`aria-disabled`) з поясненням, що сторінка кейса ще готується, — а не посилання в нікуди.
+   */
   href?: string;
   /** Закрити вікно (хрестик у заголовку). Без нього хрестик декоративний. */
   onClose?: () => void;
@@ -25,6 +28,9 @@ export type ProjectWindowProps = {
 };
 
 const icons = { web: computer, mobile: computerMobile };
+
+/** Why the buttons are unavailable while the case study page isn't there yet. */
+const SOON = "The case study page is coming soon.";
 
 /**
  * Картка кейса у вигляді вікна ретро-ОС: назва, шлях, іконка, опис і дві кнопки.
@@ -35,7 +41,7 @@ export function ProjectWindow({
   path,
   description,
   kind = "web",
-  href = "#projects",
+  href,
   onClose,
   onMinimize,
 }: ProjectWindowProps) {
@@ -47,8 +53,21 @@ export function ProjectWindow({
         <p className="font-sans text-lead text-ink">{description}</p>
       </div>
       <div className="flex justify-end gap-3 px-3">
-        <Button href={href}>View</Button>
-        <Button href={href}>Wanna see</Button>
+        {href ? (
+          <>
+            <Button href={href}>View</Button>
+            <Button href={href}>Wanna see</Button>
+          </>
+        ) : (
+          <>
+            <Button disabled disabledReason={SOON}>
+              View
+            </Button>
+            <Button disabled disabledReason={SOON}>
+              Wanna see
+            </Button>
+          </>
+        )}
       </div>
     </Window>
   );

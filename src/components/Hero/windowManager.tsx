@@ -316,6 +316,7 @@ export function ManagedWindow<Id extends string>({
   return (
     <div
       ref={wm.hostRef(id)}
+      id={id}
       role="group"
       aria-label={label}
       className={`${className} ${moving ? "invisible" : ""}`}
