@@ -18,6 +18,7 @@ export function useDraggable<Id extends string>({
   scale,
   stage,
   keep,
+  raise,
 }: {
   /** Stage scale (the desktop is scaled to the browser width). */
   scale: number;
@@ -25,17 +26,24 @@ export function useDraggable<Id extends string>({
   stage: { width: number; height: number };
   /** How much of a window's top must stay on the stage at the bottom edge (its titlebar). */
   keep: number;
+  /** The next stacking level from the window manager (one counter for every window). */
+  raise: () => number;
 }) {
   const [moved, setMoved] = useState<Partial<Record<Id, Place>>>({});
-  /** Windows in the order they were last grabbed or clicked (the last one is in front). */
-  const [order, setOrder] = useState<Id[]>([]);
+  /** Stacking levels of the desktop's own windows that were clicked (from the shared counter). */
+  const [levels, setLevels] = useState<Partial<Record<Id, number>>>({});
 
   /**
-   * Stacking for the desktop's own windows (info.exe, cmd.exe, Error): 1 for an untouched window
-   * (above the desktop's sparkles and title), higher for the ones clicked last. Never above 10,
-   * so About me, chat.exe and the projects (z 11+ from the window manager) stay on top.
+   * Stacking for the desktop's own windows (info.exe, cmd.exe, Error): 1 while untouched (above the
+   * desktop's sparkles and title, under the opened windows), then the level it got when clicked.
    */
-  const layer = (id: Id) => Math.min(order.indexOf(id) + 2, 10);
+  const layer = (id: Id) => levels[id] ?? 1;
+
+  /** Brings one of the desktop's own windows in front of every other window, like a click in Windows. */
+  const bringForward = (id: Id) => {
+    const z = raise();
+    setLevels((l) => ({ ...l, [id]: z }));
+  };
 
   /** Where a window sits: where it was dragged to, or its place on the old layout. */
   const place = (id: Id, home: Place): Place => {
@@ -46,8 +54,6 @@ export function useDraggable<Id extends string>({
   /** pointerdown handler for a window's wrapper: starts a drag when the titlebar is grabbed. */
   const onPointerDown = (id: Id, home: Place) => (e: PointerEvent<HTMLElement>) => {
     if (e.button !== 0) return;
-    // Any click on a window brings it forward, like in Windows; only the titlebar drags it.
-    setOrder((o) => (o.at(-1) === id ? o : [...o.filter((other) => other !== id), id]));
     const target = e.target as HTMLElement;
     if (!target.closest("[data-window-titlebar]") || target.closest("button, a")) return;
     const host = e.currentTarget;
@@ -75,5 +81,5 @@ export function useDraggable<Id extends string>({
     host.addEventListener("pointercancel", end);
   };
 
-  return { place, layer, onPointerDown };
+  return { place, layer, bringForward, onPointerDown };
 }

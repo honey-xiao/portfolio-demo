@@ -148,10 +148,20 @@ export function useWindowManager<Id extends string>({
   };
 
   const front = (id: Id) => {
-    if (!isOpen(id) || id === top) return;
+    // Already the highest window on the desktop (the desktop's own windows share this counter).
+    if (!isOpen(id) || wins[id]?.z === zTop.current) return;
     zTop.current += 1;
     const z = zTop.current;
     setWins((prev) => (prev[id] ? { ...prev, [id]: { ...prev[id]!, z } } : prev));
+  };
+
+  /**
+   * The next stacking level, for the desktop's own windows (cmd.exe, Error): they share this
+   * counter with the managed windows, so whichever window was clicked last is in front.
+   */
+  const raise = () => {
+    zTop.current += 1;
+    return zTop.current;
   };
 
   /** The outline has landed: the window appears, or it's gone. */
@@ -248,6 +258,7 @@ export function useWindowManager<Id extends string>({
     close,
     closeTop,
     front,
+    raise,
     minimize,
     restore,
     done,

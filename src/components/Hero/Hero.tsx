@@ -308,6 +308,7 @@ export function Hero() {
     scale,
     stage: { width: STAGE_W, height: STAGE_H },
     keep: TITLE_KEEP,
+    raise: wm.raise,
   });
 
   const timers = useRef<number[]>([]);
@@ -398,9 +399,9 @@ export function Hero() {
           }}
         >
           {/* ---------- info.exe ---------- */}
-          {/* The desktop's windows stay above its sparkles and title when dragged over them, and
-              the one clicked last comes forward (drag.layer: 1–10); About me, chat.exe and the
-              projects get z 11+ from the window manager. */}
+          {/* The desktop's windows stay above its sparkles and title when dragged over them; every
+              window (these and the managed ones) shares one stacking counter, so the one clicked
+              last comes in front of all the others. */}
           <div
             className="absolute"
             style={{ left: INFO.left, top: INFO.top, width: INFO.width, zIndex: drag.layer("info") }}
@@ -487,7 +488,10 @@ export function Hero() {
               width: TERMINAL.width,
               zIndex: drag.layer("terminal"),
             }}
-            onPointerDown={drag.onPointerDown("terminal", TERMINAL)}
+            onPointerDown={(e) => {
+              drag.bringForward("terminal");
+              drag.onPointerDown("terminal", TERMINAL)(e);
+            }}
           >
             <Terminal email={EMAIL} messageHref="#contact" />
           </div>
@@ -579,7 +583,10 @@ export function Hero() {
                 width: ERROR_W,
                 zIndex: drag.layer(`error-${i}`),
               }}
-              onPointerDown={drag.onPointerDown(`error-${i}`, ERROR_STACK[i])}
+              onPointerDown={(e) => {
+                drag.bringForward(`error-${i}`);
+                drag.onPointerDown(`error-${i}`, ERROR_STACK[i])(e);
+              }}
             >
               <ErrorWindow href="#contact" onClose={() => closeError(i)} />
             </div>
