@@ -5,13 +5,18 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 /*
  * Window manager for the retro-OS desktop: one set of rules for every window on the site
  * (projects, explorer, and later About me and the chat). A window can open (the Win98 outline
- * flies out of whatever was clicked), close (the outline flies back), come to the front, and
- * has its own address: `/#<id>` opens it straight away. Each layout (desktop stage, mobile
+ * flies out of whatever was clicked), close (the outline flies back), come to the front, minimize
+ * into its taskbar button and come back from it (the window stays mounted while minimized, so a
+ * half-typed form keeps its text), and has its own address: `/#<id>` opens it straight away. Each layout (desktop stage, mobile
  * dialog) runs its own manager and decides only where the windows sit.
  */
 
-export type Phase = "closed" | "opening" | "open" | "closing";
-type Entry = { phase: Phase; z: number };
+export type Phase = "closed" | "opening" | "open" | "closing" | "minimizing" | "restoring";
+/** seq: when the window was opened — the taskbar keeps its buttons in this order. */
+type Entry = { phase: Phase; z: number; seq: number; min?: boolean };
+
+/** The outline flies between the window and its taskbar button (not the button it opened from). */
+const viaDock = (p: Phase | undefined) => p === "minimizing" || p === "restoring";
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -43,19 +48,27 @@ export function useWindowManager<Id extends string>({
 }) {
   const [wins, setWins] = useState<Partial<Record<Id, Entry>>>({});
   const zTop = useRef(10);
+  const seqTop = useRef(0);
   /** What each window flew out of: the outline starts there and focus goes back there. */
   const origins = useRef<Partial<Record<Id, HTMLElement | null>>>({});
   /** Each window's wrapper: the outline is drawn inside it. */
   const hosts = useRef<Partial<Record<Id, HTMLDivElement | null>>>({});
+  /** Each window's taskbar button: minimizing flies into it, restoring flies out of it. */
+  const docks = useRef<Partial<Record<Id, HTMLElement | null>>>({});
   const pendingFocus = useRef<HTMLElement | null>(null);
 
   const phase = (id: Id): Phase => wins[id]?.phase ?? "closed";
   const isOpen = (id: Id) => phase(id) !== "closed";
+  /** Open but minimized into the taskbar (also while its outline flies there). */
+  const isMinimized = (id: Id) => !!wins[id]?.min || phase(id) === "minimizing";
   /** Stacking order of an open window (higher is in front). */
   const zIndex = (id: Id) => wins[id]?.z;
   /** Open windows, back to front. */
   const openIds = ids.filter((id) => isOpen(id)).sort((a, b) => (wins[a]?.z ?? 0) - (wins[b]?.z ?? 0));
-  const top = openIds.at(-1) ?? null;
+  /** The front window on screen (minimized windows don't count). */
+  const top = openIds.filter((id) => !isMinimized(id)).at(-1) ?? null;
+  /** Open windows in the order they were opened (taskbar buttons don't jump around). */
+  const taskOrder = [...openIds].sort((a, b) => (wins[a]?.seq ?? 0) - (wins[b]?.seq ?? 0));
 
   const isActive = () => !media || window.matchMedia(media).matches;
   const writeHash = (id: Id | null) => {
@@ -64,7 +77,32 @@ export function useWindowManager<Id extends string>({
     window.history.replaceState(window.history.state, "", id ? `#${id}` : pathname + search);
   };
 
+  /** Brings a minimized window back from its taskbar button, in front of the others. */
+  const restore = (id: Id) => {
+    if (!wins[id]?.min) return;
+    zTop.current += 1;
+    const z = zTop.current;
+    const instant = !isShown(docks.current[id]) || prefersReducedMotion();
+    setWins((prev) => ({ ...prev, [id]: { ...prev[id]!, phase: instant ? "open" : "restoring", z, min: false } }));
+    writeHash(id);
+  };
+
+  /** Minimizes a window into its taskbar button; focus goes to that button. */
+  const minimize = (id: Id) => {
+    const cur = wins[id];
+    if (!cur || cur.min || cur.phase !== "open") return;
+    const dock = docks.current[id];
+    pendingFocus.current = focusTarget(dock);
+    const instant = !isShown(dock) || prefersReducedMotion();
+    setWins((prev) => ({
+      ...prev,
+      [id]: instant ? { ...prev[id]!, min: true } : { ...prev[id]!, phase: "minimizing" },
+    }));
+    writeHash(openIds.filter((other) => other !== id && !isMinimized(other)).at(-1) ?? null);
+  };
+
   const open = (id: Id, origin?: HTMLElement | null) => {
+    if (wins[id]?.min) return restore(id);
     origins.current[id] = origin ?? null;
     zTop.current += 1;
     const z = zTop.current;
@@ -72,7 +110,8 @@ export function useWindowManager<Id extends string>({
     setWins((prev) => {
       const cur = prev[id];
       if (cur && cur.phase !== "closing") return { ...prev, [id]: { ...cur, z } };
-      return { ...prev, [id]: { phase: instant ? "open" : "opening", z } };
+      seqTop.current += 1;
+      return { ...prev, [id]: { phase: instant ? "open" : "opening", z, seq: seqTop.current } };
     });
     writeHash(id);
   };
@@ -110,7 +149,10 @@ export function useWindowManager<Id extends string>({
   /** The outline has landed: the window appears, or it's gone. */
   const done = (id: Id) => {
     const p = phase(id);
-    if (p === "opening") setWins((prev) => ({ ...prev, [id]: { ...prev[id]!, phase: "open" } }));
+    if (p === "opening" || p === "restoring")
+      setWins((prev) => ({ ...prev, [id]: { ...prev[id]!, phase: "open" } }));
+    else if (p === "minimizing")
+      setWins((prev) => ({ ...prev, [id]: { ...prev[id]!, phase: "open", min: true } }));
     else if (p === "closing") finishClose(id);
   };
 
@@ -125,9 +167,9 @@ export function useWindowManager<Id extends string>({
   useLayoutEffect(() => {
     for (const id of ids) {
       const p = wins[id]?.phase;
-      if (p !== "opening" && p !== "closing") continue;
+      if (p !== "opening" && p !== "closing" && !viaDock(p)) continue;
       const host = hosts.current[id];
-      const origin = origins.current[id];
+      const origin = viaDock(p) ? docks.current[id] : origins.current[id];
       if (!host || !isShown(origin)) continue;
       const h = host.getBoundingClientRect();
       const o = origin.getBoundingClientRect();
@@ -181,7 +223,30 @@ export function useWindowManager<Id extends string>({
     hosts.current[id] = el;
   };
 
-  return { phase, isOpen, zIndex, openIds, top, open, close, closeTop, front, done, flushFocus, hostRef };
+  /** Ref callback for a window's taskbar button (or a wrapper around it). */
+  const dockRef = (id: Id) => (el: HTMLElement | null) => {
+    docks.current[id] = el;
+  };
+
+  return {
+    phase,
+    isOpen,
+    isMinimized,
+    zIndex,
+    openIds,
+    taskOrder,
+    top,
+    open,
+    close,
+    closeTop,
+    front,
+    minimize,
+    restore,
+    done,
+    flushFocus,
+    hostRef,
+    dockRef,
+  };
 }
 
 /** Win98 "exploding rectangle": an outline between the --from-* and --to-* boxes of its wrapper. */
@@ -226,7 +291,9 @@ export function ManagedWindow<Id extends string>({
 }) {
   const p = wm.phase(id);
   if (p === "closed") return null;
-  const moving = p === "opening" || p === "closing";
+  const moving = p === "opening" || p === "closing" || viaDock(p);
+  // Minimized: still mounted (a form keeps its text), just not shown.
+  const hidden = wm.isMinimized(id) && !moving;
   return (
     <div
       ref={wm.hostRef(id)}
@@ -235,10 +302,13 @@ export function ManagedWindow<Id extends string>({
       className={`${className} ${moving ? "invisible" : ""}`}
       style={style}
       inert={inert}
+      hidden={hidden}
       onPointerDown={onPointerDown}
       onFocus={onFocus}
     >
-      {moving && <ZoomRect key={p} reverse={p === "closing"} onDone={() => wm.done(id)} />}
+      {moving && (
+        <ZoomRect key={p} reverse={p === "closing" || p === "minimizing"} onDone={() => wm.done(id)} />
+      )}
       {children}
     </div>
   );

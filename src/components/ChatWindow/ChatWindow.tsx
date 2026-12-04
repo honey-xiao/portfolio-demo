@@ -73,6 +73,8 @@ export type ChatWindowProps = {
   title?: string;
   /** Закрити вікно (хрестик у заголовку). */
   onClose?: () => void;
+  /** Згорнути вікно в панель задач («_» у заголовку). Без нього «_» декоративна. */
+  onMinimize?: () => void;
   /** Через скільки мс без жодної дії зверушка засинає. @default 30000 */
   sleepAfter?: number;
   /**
@@ -95,6 +97,7 @@ export function ChatWindow({
   failedText = "Your request wasn’t sent. Try again or write to Alisa directly",
   title = "chat.exe",
   onClose,
+  onMinimize,
   sleepAfter = 30_000,
   maxHeight,
 }: ChatWindowProps) {
@@ -228,7 +231,7 @@ export function ChatWindow({
       : undefined;
 
   return (
-    <Window title={title} titleAs="h2" onClose={onClose}>
+    <Window title={title} titleAs="h2" onClose={onClose} onMinimize={onMinimize}>
       {/* The chat "screen": light like info.exe, sunken into the window. */}
       <div
         className="relative flex flex-col gap-4 overflow-y-auto p-4 shadow-bevel-pressed"

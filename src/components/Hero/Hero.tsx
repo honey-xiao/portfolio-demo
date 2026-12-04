@@ -42,6 +42,7 @@ import {
   type ProjectKind,
 } from "@/components/ProjectWindow/ProjectWindow";
 import { SpeechBubble } from "@/components/SpeechBubble/SpeechBubble";
+import { Taskbar, type TaskbarLink } from "@/components/Taskbar/Taskbar";
 import { Terminal } from "@/components/Terminal/Terminal";
 import { CONTACT_EMAIL, type ContactData } from "@/lib/contact";
 import { sendContact } from "@/lib/sendContact";
@@ -61,6 +62,19 @@ const DESKTOP_MEDIA = "(min-width: 1280px)";
 const STACKED_MEDIA = "(max-width: 1279.98px)";
 
 const EMAIL = CONTACT_EMAIL;
+
+/*
+ * Footer links (the taskbar tray and the bottom of the Start menu). A link shows up once its
+ * address is filled in.
+ */
+const LINKEDIN_URL = "";
+const BEHANCE_URL = "";
+const LINKS: TaskbarLink[] = [
+  { label: "LinkedIn", href: LINKEDIN_URL },
+  { label: "Behance", href: BEHANCE_URL },
+  { label: "Email", href: `mailto:${EMAIL}` },
+].filter((link) => link.href);
+const OWNER = "Alisa Hordon (Xiao)";
 
 const INFO = { left: 28, top: 28, width: 878, screenH: 392 };
 const TERMINAL = { left: 1062, top: 28, width: 350 };
@@ -167,6 +181,19 @@ const titleOf = (id: WinId) =>
       : id === "contact"
         ? "chat.exe"
         : (projectOf(id)?.title ?? "");
+
+/** Taskbar button text: the window title, About me shortened to fit. */
+const taskbarTitleOf = (id: WinId) => (id === "about" ? "Alisa.exe" : titleOf(id));
+
+/**
+ * Opens a window in whichever layout is on screen, through its address: each layout's window
+ * manager listens to `/#<id>`. Clearing the hash first makes a repeat of the same address count.
+ */
+const showByAddress = (id: WinId) => {
+  const { pathname, search, hash } = window.location;
+  if (hash === `#${id}`) window.history.replaceState(window.history.state, "", pathname + search);
+  window.location.hash = id;
+};
 
 /*
  * Contact request: the Server Action emails it to Alisa through Resend (src/lib/sendContact.ts).
@@ -283,7 +310,32 @@ export function Hero() {
     laughTimer.current = window.setTimeout(() => setLaughing(false), LAUGH_MS);
   };
 
+  /** Start menu: on the desktop straight through its window manager, else by address. */
+  const isDesktop = () => window.matchMedia(DESKTOP_MEDIA).matches;
+  const startItems = [
+    {
+      label: "About me",
+      onSelect: () => (isDesktop() ? wm.open("about") : showByAddress("about")),
+    },
+    {
+      label: "My projects",
+      onSelect: () => (isDesktop() ? openAllProjects() : showByAddress("projects")),
+    },
+    {
+      label: "Write me",
+      onSelect: () => (isDesktop() ? wm.open("contact") : showByAddress("contact")),
+    },
+  ];
+  /** Taskbar button: a minimized window comes back, the front one minimizes, others come up. */
+  const onTaskbarWindow = (id: string) => {
+    const win = id as WinId;
+    if (wm.isMinimized(win)) wm.restore(win);
+    else if (wm.top === win) wm.minimize(win);
+    else wm.front(win);
+  };
+
   return (
+    <>
     <section
       className="w-full bg-canvas"
       aria-label="Alisa Hordon (Xiao) — UI/UX designer portfolio"
@@ -359,23 +411,26 @@ export function Hero() {
                   <WatchingBunny width={251} />
                 </div>
               </div>
-              <div className="flex justify-center gap-6">
+              {/* One width for all three: equal grid columns, as wide as the widest button. */}
+              <div className="grid grid-flow-col auto-cols-fr gap-6 self-center">
                 {/* Wrapper: the About me window flies out of this button. */}
                 <span ref={aboutRef} className="flex">
                   <Button
                     size="lg"
+                    fullWidth
                     onClick={() => wm.open("about", aboutRef.current)}
                   >
                     About me
                   </Button>
                 </span>
-                <Button size="lg" onClick={openAllProjects}>
+                <Button size="lg" fullWidth onClick={openAllProjects}>
                   My projects
                 </Button>
                 {/* Wrapper: chat.exe flies out of this button. */}
                 <span ref={contactRef} className="flex">
                   <Button
                     size="lg"
+                    fullWidth
                     onClick={() => wm.open("contact", contactRef.current)}
                   >
                     Write me
@@ -417,7 +472,7 @@ export function Hero() {
             alt=""
             unoptimized
             className="absolute"
-            style={{ left: 320, top: 807 }}
+            style={{ left: 340, top: 787 }}
           />
           <h1
             className="absolute font-pixel text-display whitespace-nowrap text-ink"
@@ -502,6 +557,7 @@ export function Hero() {
               facts={ABOUT_FACTS}
               tools={ABOUT_TOOLS}
               onClose={() => wm.close("about")}
+              onMinimize={() => wm.minimize("about")}
             >
               {ABOUT_TEXT}
             </AboutWindow>
@@ -526,6 +582,7 @@ export function Hero() {
               onSend={sendRequest}
               failedText={FAILED_TEXT}
               onClose={() => wm.close("contact")}
+              onMinimize={() => wm.minimize("contact")}
               maxHeight={CHAT.screenH}
             />
           </ManagedWindow>
@@ -555,6 +612,7 @@ export function Hero() {
                   kind={p.kind}
                   description={p.description}
                   onClose={() => wm.close(id)}
+                  onMinimize={() => wm.minimize(id)}
                 />
               </ManagedWindow>
             );
@@ -562,6 +620,20 @@ export function Hero() {
         </div>
       </div>
     </section>
+    <Taskbar
+      startItems={startItems}
+      links={LINKS}
+      owner={OWNER}
+      windows={wm.taskOrder.map((id) => ({
+        id,
+        title: taskbarTitleOf(id),
+        minimized: wm.isMinimized(id),
+        active: wm.top === id,
+      }))}
+      onWindowClick={onTaskbarWindow}
+      windowRef={(id) => wm.dockRef(id as WinId)}
+    />
+    </>
   );
 }
 
@@ -681,11 +753,13 @@ function HeroStacked({
             ))}
           </nav>
         </div>
-        <div className="flex flex-wrap justify-center gap-3">
+        {/* One width for all three: a full-width column on phones, three equal columns from sm. */}
+        <div className="grid gap-3 sm:grid-flow-col sm:auto-cols-fr sm:self-center">
           {/* Wrapper: the About me window flies out of this button. */}
           <span ref={aboutRef} className="flex">
             <Button
               size="lg"
+              fullWidth
               onClick={() => wm.open("about", aboutRef.current)}
             >
               About me
@@ -695,6 +769,7 @@ function HeroStacked({
           <span ref={myProjectsRef} className="flex">
             <Button
               size="lg"
+              fullWidth
               onClick={() => wm.open("projects", myProjectsRef.current)}
             >
               My projects
@@ -704,6 +779,7 @@ function HeroStacked({
           <span ref={contactRef} className="flex">
             <Button
               size="lg"
+              fullWidth
               onClick={() => wm.open("contact", contactRef.current)}
             >
               Write me

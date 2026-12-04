@@ -36,7 +36,10 @@ export function Terminal({
       <div className="flex flex-col items-end gap-4 border border-line bg-ink p-2 pb-3 text-line drop-shadow-window">
         <div className="flex w-full flex-col gap-4">
           <div className="flex w-full items-center gap-2" aria-hidden="true">
-            <p className="flex-1 border border-line px-2 text-center font-terminal text-heading">cmd.exe</p>
+            {/* Same height as the control buttons beside it (size-8). */}
+            <p className="flex h-8 flex-1 items-center justify-center border border-line px-2 font-terminal text-heading">
+              cmd.exe
+            </p>
             <Image src={ctrlMin} alt="" unoptimized className="size-8" />
             <Image src={ctrlMax} alt="" unoptimized className="size-8" />
             <span className="flex size-8 items-center justify-center border border-line">

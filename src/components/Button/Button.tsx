@@ -3,6 +3,7 @@
 import { useId, type ReactNode } from "react";
 
 export type ButtonSize = "md" | "lg";
+export type ButtonVariant = "default" | "menu";
 
 export type ButtonProps = {
   /** Текст кнопки. */
@@ -31,14 +32,53 @@ export type ButtonProps = {
   disabledReason?: string;
   /** Тип для кнопки у формі. @default "button" */
   type?: "button" | "submit";
+  /**
+   * Вигляд. `default` — опукла кнопка з фаскою. `menu` — рядок меню (меню Start на панелі
+   * задач): пласка, на всю ширину, текст зліва; наведення — фон `accent`, текст `on-accent`.
+   * @default "default"
+   */
+  variant?: ButtonVariant;
+  /**
+   * Кнопка-перемикач у натиснутому стані (`aria-pressed`): фаска інвертована, фон `line`.
+   * Так на панелі задач позначено активне вікно. Без значення кнопка не перемикач.
+   */
+  pressed?: boolean;
+  /**
+   * Кнопка відкриває меню чи панель (`aria-expanded`); відкрите — виглядає натиснутою.
+   * Разом з нею — `controls`, id того, що вона відкриває.
+   */
+  expanded?: boolean;
+  /** id елемента, який відкриває кнопка (`aria-controls`), разом з `expanded`. */
+  controls?: string;
+  /**
+   * На всю ширину батька. Так роблять ряд кнопок однієї ширини (кнопки info.exe):
+   * батько — сітка з рівними колонками, кожна кнопка заповнює свою.
+   * @default false
+   */
+  fullWidth?: boolean;
 };
 
-const base =
-  "inline-flex items-center justify-center whitespace-nowrap rounded-control font-sans text-ink " +
-  "bg-canvas shadow-bevel " +
-  "not-aria-disabled:hover:bg-line not-aria-disabled:active:shadow-bevel-pressed " +
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-accent " +
+const focus =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-accent ";
+const disabledLook =
   "aria-disabled:cursor-not-allowed aria-disabled:bg-line aria-disabled:text-ink-muted aria-disabled:shadow-none";
+
+const variants: Record<ButtonVariant, string> = {
+  default:
+    "inline-flex items-center justify-center whitespace-nowrap rounded-control font-sans text-ink " +
+    "bg-canvas shadow-bevel " +
+    "not-aria-disabled:hover:bg-line not-aria-disabled:active:shadow-bevel-pressed " +
+    // a toggle that is on, or an open menu: pressed in, like the Win98 taskbar
+    "aria-pressed:bg-line aria-pressed:shadow-bevel-pressed aria-expanded:bg-line aria-expanded:shadow-bevel-pressed " +
+    focus +
+    disabledLook,
+  menu:
+    "flex w-full items-center justify-start whitespace-nowrap rounded-control font-sans text-ink " +
+    "not-aria-disabled:hover:bg-accent not-aria-disabled:hover:text-on-accent " +
+    "focus-visible:bg-accent focus-visible:text-on-accent " +
+    focus +
+    disabledLook,
+};
 
 const sizes: Record<ButtonSize, string> = {
   md: "px-4 py-2 text-body",
@@ -48,6 +88,8 @@ const sizes: Record<ButtonSize, string> = {
 /**
  * Піксельна кнопка в стилі Windows 98: світла фаска зверху-зліва, темна знизу-справа.
  * При натисканні фаска інвертується, на фокусі з клавіатури — пунктирний контур `accent`.
+ * Варіант `menu` — рядок меню; `pressed` і `expanded` — натиснутий стан перемикача чи
+ * кнопки, що відкрила меню.
  */
 export function Button({
   children,
@@ -57,9 +99,14 @@ export function Button({
   disabled = false,
   disabledReason = "This action is not available yet.",
   type = "button",
+  variant = "default",
+  pressed,
+  expanded,
+  controls,
+  fullWidth = false,
 }: ButtonProps) {
   const reasonId = useId();
-  const className = `${base} ${sizes[size]}`;
+  const className = `${variants[variant]} ${sizes[size]}${fullWidth ? " w-full" : ""}`;
 
   if (disabled) {
     return (
@@ -84,7 +131,14 @@ export function Button({
   }
 
   return (
-    <button type={type} className={className} onClick={onClick}>
+    <button
+      type={type}
+      className={className}
+      onClick={onClick}
+      aria-pressed={pressed}
+      aria-expanded={expanded}
+      aria-controls={controls}
+    >
       {children}
     </button>
   );

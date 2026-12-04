@@ -17,6 +17,13 @@ export type WindowProps = {
   onClose?: () => void;
   /** Підпис кнопки закриття для екранних читачів. @default "Close {title}" */
   closeLabel?: string;
+  /**
+   * Якщо задано, «_» стає справжньою кнопкою «Згорнути» (вікно ховається в панель задач).
+   * Без нього «_» декоративна.
+   */
+  onMinimize?: () => void;
+  /** Підпис кнопки згортання для екранних читачів. @default "Minimize {title}" */
+  minimizeLabel?: string;
   /** Рівень заголовка: `h2` для вікон-карток, `p` для декоративних. @default "p" */
   titleAs?: "h2" | "p";
 };
@@ -65,26 +72,40 @@ function Glyph({ kind, pressable = false }: { kind: keyof typeof glyphs; pressab
   );
 }
 
+/** A real control button: hover lightens (`line`), press inverts the bevel, focus — dashed `on-accent`. */
+const pressable =
+  "group hover:bg-line active:shadow-bevel-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-on-accent";
+
 /**
- * Кнопки керування вікном: згорнути, розгорнути (декоративні) і закрити.
- * Хрестик — справжня кнопка: наведення світлішає (`line`), натискання інвертує фаску
- * і зсуває хрестик на піксель, фокус — пунктир `on-accent`.
+ * Кнопки керування вікном: згорнути, розгорнути (декоративна) і закрити.
+ * «_» і хрестик стають справжніми кнопками, коли є `onMinimize` / `onClose`: наведення
+ * світлішає (`line`), натискання інвертує фаску і зсуває значок на піксель, фокус — пунктир `on-accent`.
  */
 function WindowControls({
   onClose,
   closeLabel,
+  onMinimize,
+  minimizeLabel,
   size,
 }: {
   onClose?: () => void;
   closeLabel: string;
+  onMinimize?: () => void;
+  minimizeLabel: string;
   size: WindowSize;
 }) {
   const box = `${face} ${controlSize[size]}`;
   return (
     <div className="flex shrink-0 items-center gap-2">
-      <span aria-hidden="true" className={box}>
-        <Glyph kind="min" />
-      </span>
+      {onMinimize ? (
+        <button type="button" onClick={onMinimize} aria-label={minimizeLabel} className={`${box} ${pressable}`}>
+          <Glyph kind="min" pressable />
+        </button>
+      ) : (
+        <span aria-hidden="true" className={box}>
+          <Glyph kind="min" />
+        </span>
+      )}
       <span aria-hidden="true" className={box}>
         <Glyph kind="max" />
       </span>
@@ -93,7 +114,7 @@ function WindowControls({
           type="button"
           onClick={onClose}
           aria-label={closeLabel}
-          className={`group ${box} hover:bg-line active:shadow-bevel-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-on-accent`}
+          className={`${box} ${pressable}`}
         >
           <Glyph kind="close" pressable />
         </button>
@@ -118,6 +139,8 @@ export function Window({
   size = "md",
   onClose,
   closeLabel,
+  onMinimize,
+  minimizeLabel,
   titleAs: Title = "p",
 }: WindowProps) {
   return (
@@ -127,7 +150,13 @@ export function Window({
       >
         <div className={`flex items-center justify-between gap-3 bg-accent text-on-accent ${titlebar[size]}`}>
           <Title className="font-pixel text-heading whitespace-nowrap">{title}</Title>
-          <WindowControls onClose={onClose} closeLabel={closeLabel ?? `Close ${title}`} size={size} />
+          <WindowControls
+            onClose={onClose}
+            closeLabel={closeLabel ?? `Close ${title}`}
+            onMinimize={onMinimize}
+            minimizeLabel={minimizeLabel ?? `Minimize ${title}`}
+            size={size}
+          />
         </div>
         {children}
       </div>

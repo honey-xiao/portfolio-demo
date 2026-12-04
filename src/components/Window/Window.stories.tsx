@@ -11,6 +11,8 @@ const description = `
 - \`size\` — \`"md"\` (за замовчуванням) або \`"lg"\`.
 - \`onClose\` — якщо задано, хрестик стає кнопкою «Закрити».
 - \`closeLabel\` — підпис хрестика для екранних читачів, за замовчуванням \`Close {title}\`.
+- \`onMinimize\` — якщо задано, «_» стає кнопкою «Згорнути»: менеджер вікон ховає вікно в його кнопку на панелі задач (Taskbar).
+- \`minimizeLabel\` — підпис «_» для екранних читачів, за замовчуванням \`Minimize {title}\`.
 - \`titleAs\` — \`"p"\` (за замовчуванням) або \`"h2"\`, коли назва вікна — заголовок картки.
 
 **Варіанти і стани.**
@@ -18,7 +20,7 @@ const description = `
 - \`lg\`: відступи 4, вища смуга заголовка (\`py-2\`), кнопки керування \`size-8\`. Велике вікно info.exe.
 - Кнопки керування намальовані токенами: фаска як у Button (\`shadow-bevel\`), фон \`canvas\`, піксельні значки \`accent\`.
 - Стани всього вікна, однакові для всіх вікон сайту (Window, ProjectWindow, AboutWindow, ErrorWindow, ChatWindow, а також Terminal): наведення — суцільна рамка \`accent\` навколо вікна; фокус усередині (Tab до кнопки, поля чи хрестика) — пунктирна рамка \`accent\`. Класи — константа \`windowStates\` у \`Window.tsx\`.
-- Без \`onClose\` кнопки керування декоративні. З \`onClose\` хрестик — справжня кнопка: наведення — фон світлішає до \`line\`; натискання — фаска інвертується (\`shadow-bevel-pressed\`), хрестик зсувається на піксель; фокус з клавіатури — пунктир \`on-accent\`.
+- Без \`onClose\` і \`onMinimize\` кнопки керування декоративні («□» — завжди). З ними хрестик і «_» — справжні кнопки: наведення — фон світлішає до \`line\`; натискання — фаска інвертується (\`shadow-bevel-pressed\`), хрестик зсувається на піксель; фокус з клавіатури — пунктир \`on-accent\`.
 
 **Токени.** \`surface\` (тіло), \`line\` (рамка, наведення на хрестик), \`accent\` (смуга заголовка, значки кнопок керування, рамка наведення й фокусу), \`canvas\` (кнопки керування), \`shadow-bevel\` / \`shadow-bevel-pressed\` (фаска кнопок керування), \`rounded-control\`, \`on-accent\` (назва), \`font-pixel\`, \`text-heading\`, \`rounded-card\`, \`drop-shadow-window\`, відступи 2, 3, 4.
 
@@ -48,12 +50,15 @@ const meta = {
     children: { control: false },
     onClose: { control: false },
     closeLabel: { control: "text" },
+    onMinimize: { control: false },
+    minimizeLabel: { control: "text" },
   },
   args: {
     title: "info.exe",
     size: "md",
     titleAs: "p",
     onClose: fn(),
+    onMinimize: fn(),
     children: <p className="px-3 font-sans text-body text-ink">Window content goes here.</p>,
   },
   decorators: [

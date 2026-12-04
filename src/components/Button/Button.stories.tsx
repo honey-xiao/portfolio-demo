@@ -12,20 +12,26 @@ const description = `
 - \`disabled\` — \`false\` за замовчуванням.
 - \`disabledReason\` — чому кнопка недоступна, за замовчуванням «This action is not available yet.».
 - \`type\` — \`"button"\` (за замовчуванням) або \`"submit"\` у формі.
+- \`variant\` — \`"default"\` (за замовчуванням) або \`"menu"\` — рядок меню Start на панелі задач.
+- \`pressed\` — кнопка-перемикач (\`aria-pressed\`); \`true\` — натиснута. На панелі задач так позначено активне вікно.
+- \`fullWidth\` — на всю ширину батька (\`false\` за замовчуванням): ряд кнопок однієї ширини, як у info.exe.
+- \`expanded\` і \`controls\` — кнопка відкриває меню (\`aria-expanded\`, \`aria-controls\`); відкрите — кнопка натиснута. Так працює «Start».
 
 **Варіанти і стани.**
 - Розмір \`md\`: текст \`text-body\`, відступи \`px-4 py-2\`. Кнопки в картках проєктів («View») і у вікнах помилки («Fix it!»).
 - Розмір \`lg\`: текст \`text-lead\`, відступи \`px-6 py-3\`. Головні кнопки першого екрана («About me», «My projects», «Write me»).
 - Наведення: заливка стає \`line\`.
+- Натиснута (\`pressed\` або \`expanded\`): фаска інвертована, заливка \`line\` — як кнопка активного вікна на панелі задач Win98.
+- Варіант \`menu\`: пласка, на всю ширину, текст зліва; наведення й фокус — фон \`accent\`, текст \`on-accent\`.
 - Натискання: фаска інвертується (\`shadow-bevel-pressed\`).
 - Фокус з клавіатури: пунктирний контур \`accent\`.
 - Недоступна: \`aria-disabled="true"\` (не атрибут \`disabled\`), тому кнопка лишається у фокусі з клавіатури, а екранний читач чує причину з \`disabledReason\` через \`aria-describedby\`. Вигляд: пласка, заливка \`line\`, текст \`ink-muted\`, без фаски; клік нічого не робить.
 
-**Токени.** \`canvas\` (заливка), \`line\` (світла фаска, hover, недоступна), \`ink\` (текст, темна фаска), \`accent\` (темна фаска, фокус), \`ink-muted\` (текст недоступної), \`shadow-bevel\`, \`shadow-bevel-pressed\`, \`font-sans\`, \`text-body\`, \`text-lead\`, \`rounded-control\`, відступи 2, 3, 4, 6.
+**Токени.** \`canvas\` (заливка), \`line\` (світла фаска, hover, недоступна), \`ink\` (текст, темна фаска), \`accent\` (темна фаска, фокус), \`ink-muted\` (текст недоступної), \`on-accent\` (текст рядка меню при наведенні), \`shadow-bevel\`, \`shadow-bevel-pressed\`, \`font-sans\`, \`text-body\`, \`text-lead\`, \`rounded-control\`, відступи 2, 3, 4, 6.
 
 **Коли використовувати.** Будь-яка дія чи перехід, який має виглядати кнопкою: навігація першого екрана, кнопки в картках проєктів, «Fix it!», надсилання форми.
 
-**Коли ні.** Посилання всередині тексту (там звичайне підкреслене посилання). Кнопки керування вікном (згорнути, розгорнути, закрити) — це окремі піксельні іконки, не ця кнопка.
+**Коли ні.** Посилання всередині тексту (там звичайне підкреслене посилання) і посилання в треї панелі задач. Кнопки керування вікном (згорнути, розгорнути, закрити) — це окремі піксельні іконки, не ця кнопка.
 
 **Як брати в код.**
 \`\`\`tsx
@@ -52,12 +58,18 @@ const meta = {
     children: { control: "text" },
     onClick: { control: false },
     type: { control: false },
+    variant: { control: "select", options: ["default", "menu"] },
+    pressed: { control: "boolean" },
+    expanded: { control: "boolean" },
+    controls: { control: false },
+    fullWidth: { control: "boolean" },
   },
   args: {
     children: "My projects",
     size: "md",
     disabled: false,
     disabledReason: "This action is not available yet.",
+    variant: "default",
   },
   decorators: [
     (Story) => (

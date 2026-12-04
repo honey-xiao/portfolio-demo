@@ -84,6 +84,8 @@ export type AboutWindowProps = {
   children: ReactNode;
   /** Закрити вікно (хрестик у заголовку). */
   onClose?: () => void;
+  /** Згорнути вікно в панель задач («_» у заголовку). Без нього «_» декоративна. */
+  onMinimize?: () => void;
 };
 
 /**
@@ -102,9 +104,10 @@ export function AboutWindow({
   tools,
   children,
   onClose,
+  onMinimize,
 }: AboutWindowProps) {
   return (
-    <Window title={title} titleAs="h2" size="lg" onClose={onClose}>
+    <Window title={title} titleAs="h2" size="lg" onClose={onClose} onMinimize={onMinimize}>
       <div className="@container">
         <div className="flex flex-col gap-4 @md:flex-row">
           {/* ---------- tools: raised tiles like the Paint toolbox; a row on narrow screens ---------- */}
