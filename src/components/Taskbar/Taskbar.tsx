@@ -83,7 +83,7 @@ function Copyright({ owner, year }: { owner: string; year?: number }) {
 }
 
 const trayLink =
-  "font-mono text-caption text-ink underline-offset-2 hover:underline " +
+  "font-mono text-caption text-ink underline underline-offset-2 hover:decoration-2 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-accent";
 
 /**
@@ -91,8 +91,8 @@ const trayLink =
  * прилипає до низу екрана; на телефоні й планшеті — звичайний футер у кінці сторінки
  * (там він переноситься у два рядки й закривав би забагато).
  * Зліва «Start» з меню (вікна сайту й посилання), посередині кнопки відкритих вікон
- * (натиснута — активне; клік згортає й розгортає), справа втиснутий «трей»: посилання,
- * «© рік ім'я» і годинник.
+ * (натиснута — активне; клік згортає й розгортає), справа простим текстом на панелі:
+ * підкреслені посилання, «© рік ім'я» і годинник.
  */
 export function Taskbar({
   startItems,
@@ -194,8 +194,8 @@ export function Taskbar({
         </ul>
       )}
 
-      {/* ---------- tray: links, © and the clock, sunken like Win98 ---------- */}
-      <div className="ml-auto flex flex-wrap items-center gap-3 px-3 py-2 shadow-bevel-pressed">
+      {/* ---------- right side: links, © and the clock, plain text on the bar ---------- */}
+      <div className="ml-auto flex flex-wrap items-center gap-3">
         <ul aria-label="Links" className="flex gap-3">
           {links.map((link) => (
             <li key={link.label}>
@@ -205,6 +205,9 @@ export function Taskbar({
             </li>
           ))}
         </ul>
+        <span aria-hidden="true" className="font-mono text-caption text-ink">
+          ·
+        </span>
         <Copyright owner={owner} year={year} />
         <Clock />
       </div>

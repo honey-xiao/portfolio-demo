@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 
 /*
  * Window manager for the retro-OS desktop: one set of rules for every window on the site
@@ -285,7 +293,7 @@ export function ManagedWindow<Id extends string>({
   inert?: boolean;
   /** Accessible name of the window (its title). */
   label?: string;
-  onPointerDown?: () => void;
+  onPointerDown?: (e: PointerEvent<HTMLDivElement>) => void;
   onFocus?: () => void;
   children: ReactNode;
 }) {

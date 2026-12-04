@@ -20,7 +20,7 @@ export function ErrorWindow({
   onClose,
 }: ErrorWindowProps) {
   return (
-    <Window title="Error" onClose={onClose} closeLabel="Close error">
+    <Window title="Error" onClose={onClose} closeLabel="Close error" closeOnly>
       <p className="px-3 font-sans text-body text-ink">{message}</p>
       <div className="flex justify-center pb-2">
         <Button href={href}>{actionLabel}</Button>

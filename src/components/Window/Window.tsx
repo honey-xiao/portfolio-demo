@@ -24,6 +24,12 @@ export type WindowProps = {
   onMinimize?: () => void;
   /** Підпис кнопки згортання для екранних читачів. @default "Minimize {title}" */
   minimizeLabel?: string;
+  /**
+   * Лише хрестик, без «_» і «□» — діалогове вікно, як повідомлення про помилку в Windows 98
+   * (так зроблено ErrorWindow).
+   * @default false
+   */
+  closeOnly?: boolean;
   /** Рівень заголовка: `h2` для вікон-карток, `p` для декоративних. @default "p" */
   titleAs?: "h2" | "p";
 };
@@ -86,18 +92,20 @@ function WindowControls({
   closeLabel,
   onMinimize,
   minimizeLabel,
+  closeOnly,
   size,
 }: {
   onClose?: () => void;
   closeLabel: string;
   onMinimize?: () => void;
   minimizeLabel: string;
+  closeOnly: boolean;
   size: WindowSize;
 }) {
   const box = `${face} ${controlSize[size]}`;
   return (
     <div className="flex shrink-0 items-center gap-2">
-      {onMinimize ? (
+      {closeOnly ? null : onMinimize ? (
         <button type="button" onClick={onMinimize} aria-label={minimizeLabel} className={`${box} ${pressable}`}>
           <Glyph kind="min" pressable />
         </button>
@@ -106,9 +114,11 @@ function WindowControls({
           <Glyph kind="min" />
         </span>
       )}
-      <span aria-hidden="true" className={box}>
-        <Glyph kind="max" />
-      </span>
+      {!closeOnly && (
+        <span aria-hidden="true" className={box}>
+          <Glyph kind="max" />
+        </span>
+      )}
       {onClose ? (
         <button
           type="button"
@@ -141,6 +151,7 @@ export function Window({
   closeLabel,
   onMinimize,
   minimizeLabel,
+  closeOnly = false,
   titleAs: Title = "p",
 }: WindowProps) {
   return (
@@ -148,13 +159,17 @@ export function Window({
       <div
         className={`flex flex-col rounded-card border border-line bg-surface drop-shadow-window ${frame[size]}`}
       >
-        <div className={`flex items-center justify-between gap-3 bg-accent text-on-accent ${titlebar[size]}`}>
+        <div
+          data-window-titlebar=""
+          className={`flex items-center justify-between gap-3 bg-accent text-on-accent ${titlebar[size]}`}
+        >
           <Title className="font-pixel text-heading whitespace-nowrap">{title}</Title>
           <WindowControls
             onClose={onClose}
             closeLabel={closeLabel ?? `Close ${title}`}
             onMinimize={onMinimize}
             minimizeLabel={minimizeLabel ?? `Minimize ${title}`}
+            closeOnly={closeOnly}
             size={size}
           />
         </div>

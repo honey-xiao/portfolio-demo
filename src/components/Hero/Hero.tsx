@@ -48,6 +48,7 @@ import { CONTACT_EMAIL, type ContactData } from "@/lib/contact";
 import { sendContact } from "@/lib/sendContact";
 import { WatchingBunny } from "@/components/WatchingBunny/WatchingBunny";
 import { Window } from "@/components/Window/Window";
+import { useDraggable } from "./useDraggable";
 import { ManagedWindow, useWindowManager } from "./windowManager";
 
 /*
@@ -67,8 +68,8 @@ const EMAIL = CONTACT_EMAIL;
  * Footer links (the taskbar tray and the bottom of the Start menu). A link shows up once its
  * address is filled in.
  */
-const LINKEDIN_URL = "";
-const BEHANCE_URL = "";
+const LINKEDIN_URL = "https://www.linkedin.com/in/alisa-hordon/";
+const BEHANCE_URL = "https://www.behance.net/alisahordon";
 const LINKS: TaskbarLink[] = [
   { label: "LinkedIn", href: LINKEDIN_URL },
   { label: "Behance", href: BEHANCE_URL },
@@ -93,6 +94,26 @@ const ERROR_STACK = Array.from({ length: 6 }, (_, i) => ({
   left: 28 + i * 15,
   top: 650 + i * 27,
 }));
+/**
+ * Sparkles left of "Portfolio" on phones and tablets: the desktop's cluster, in em of the title
+ * size (the desktop title is 200px), so the same picture shrinks with the title.
+ * box — the cluster's size; overlap — how far the title starts inside it; drop — the title's top
+ * below the cluster's top.
+ * scale: the cluster is 0.6 of its desktop size next to the title — at full size the cluster and
+ * "Portfolio" (≈4.5em wide) don't fit a phone or tablet width together.
+ */
+const SPARKLES = {
+  scale: 0.6,
+  box: { w: 1.165, h: 1.39 },
+  overlap: 0.145,
+  drop: 0.61,
+  top: { left: 0, top: 0, w: 0.4 },
+  big: { left: 0.465, top: 0.125, w: 0.7 },
+  bottom: { left: 0.075, top: 0.79, w: 0.6 },
+};
+/** A sparkle measure in em of the title, at the cluster's scale. */
+const em = (n: number) => `${n * SPARKLES.scale}em`;
+
 /** How long the laughing bunny stays (matches animate-laugh-peek). */
 const LAUGH_MS = 2200;
 /**
@@ -101,11 +122,15 @@ const LAUGH_MS = 2200;
  */
 const LAUGH = { w: 186, h: 182, peek: 106, headroom: 8, belowEdge: 12 };
 const CASCADE_DELAY = 140;
+/** Dragging: a window's titlebar always stays this far above the stage's bottom edge. */
+const TITLE_KEEP = 56;
 
 type ProjectId = "lorry" | "folio" | "vsl";
 
 /** Window ids are also their addresses: `/#project-folio` opens Folio. */
 type WinId = `project-${ProjectId}` | "projects" | "about" | "contact";
+/** Everything that can be dragged on the desktop: the managed windows and the desktop's own. */
+type DragId = WinId | "info" | "terminal" | `error-${number}`;
 const projectWin = (id: ProjectId): WinId => `project-${id}`;
 
 type Project = {
@@ -279,6 +304,11 @@ export function Hero() {
   const aboutRef = useRef<HTMLSpanElement>(null);
   const contactRef = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => wm.flushFocus());
+  const drag = useDraggable<DragId>({
+    scale,
+    stage: { width: STAGE_W, height: STAGE_H },
+    keep: TITLE_KEEP,
+  });
 
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -295,14 +325,20 @@ export function Hero() {
     });
   };
 
-  // Error windows: the front one closes; the last one can't, and the bunny laughs instead.
-  const [errorsLeft, setErrorsLeft] = useState(ERROR_STACK.length);
+  /*
+   * Error windows: the ones still open (indexes into ERROR_STACK). On the desktop each one can be
+   * dragged and closed by its own ×; in the stacked layout the front one closes. The last one
+   * can't be closed — the bunny laughs instead.
+   */
+  const [errors, setErrors] = useState(() => ERROR_STACK.map((_, i) => i));
+  const errorsLeft = errors.length;
   const [laughing, setLaughing] = useState(false);
   const laughTimer = useRef(0);
   useEffect(() => () => clearTimeout(laughTimer.current), []);
-  const closeError = () => {
+  /** Closes Error window `i` (the front one by default). */
+  const closeError = (i?: number) => {
     if (errorsLeft > 1) {
-      setErrorsLeft((n) => n - 1);
+      setErrors((list) => list.filter((e) => e !== (i ?? list.at(-1))));
       return;
     }
     if (laughing) return;
@@ -344,7 +380,7 @@ export function Hero() {
       <HeroStacked
         errorsLeft={errorsLeft}
         laughing={laughing}
-        onCloseError={closeError}
+        onCloseError={() => closeError()}
       />
 
       {/* ---------- desktop (xl and up): the scaled 1440×1024 stage ---------- */}
@@ -362,9 +398,12 @@ export function Hero() {
           }}
         >
           {/* ---------- info.exe ---------- */}
+          {/* The desktop's windows stay above its sparkles and title when dragged over them, and
+              the one clicked last comes forward (drag.layer: 1–10); About me, chat.exe and the
+              projects get z 11+ from the window manager. */}
           <div
             className="absolute"
-            style={{ left: INFO.left, top: INFO.top, width: INFO.width }}
+            style={{ left: INFO.left, top: INFO.top, width: INFO.width, zIndex: drag.layer("info") }}
           >
             <Window title="info.exe" size="lg">
               <div
@@ -444,10 +483,11 @@ export function Hero() {
           <div
             className="absolute"
             style={{
-              left: TERMINAL.left,
-              top: TERMINAL.top,
+              ...drag.place("terminal", TERMINAL),
               width: TERMINAL.width,
+              zIndex: drag.layer("terminal"),
             }}
+            onPointerDown={drag.onPointerDown("terminal", TERMINAL)}
           >
             <Terminal email={EMAIL} messageHref="#contact" />
           </div>
@@ -493,7 +533,7 @@ export function Hero() {
             UI/UX Designer
           </p>
 
-          {/* ---------- laughing bunny: peeks out from behind the last Error window ---------- */}
+          {/* ---------- laughing bunny: peeks out from behind the last Error window, wherever it is ---------- */}
           {laughing && (
             /* Clip box: the bunny is only ever visible above the window's top edge
                (it ends 1 art row below it, under the titlebar), never below the window. */
@@ -501,10 +541,16 @@ export function Hero() {
               aria-hidden="true"
               className="absolute overflow-hidden"
               style={{
-                left: ERROR_STACK[0].left + 20,
-                top: ERROR_STACK[0].top - LAUGH.peek - LAUGH.headroom,
+                left: drag.place(`error-${errors[0]}`, ERROR_STACK[errors[0]]).left + 20,
+                top:
+                  drag.place(`error-${errors[0]}`, ERROR_STACK[errors[0]]).top -
+                  LAUGH.peek -
+                  LAUGH.headroom,
                 width: LAUGH.w,
                 height: LAUGH.headroom + LAUGH.peek + LAUGH.belowEdge,
+                // Same layer as the last Error window (it comes first in the code, so the window stays in
+                // front of it): above the other desktop windows, even ones dragged over this spot.
+                zIndex: drag.layer(`error-${errors[0]}`),
               }}
             >
               <div
@@ -523,16 +569,19 @@ export function Hero() {
             </div>
           )}
 
-          {/* ---------- stacked Error windows: close them one by one, except the last ---------- */}
-          {ERROR_STACK.slice(0, errorsLeft).map((pos, i) => (
+          {/* ---------- stacked Error windows: each one drags and closes on its own, except the last ---------- */}
+          {errors.map((i) => (
             <div
               key={i}
               className="absolute"
-              style={{ left: pos.left, top: pos.top, width: ERROR_W }}
-              aria-hidden={i < errorsLeft - 1 ? true : undefined}
-              inert={i < errorsLeft - 1}
+              style={{
+                ...drag.place(`error-${i}`, ERROR_STACK[i]),
+                width: ERROR_W,
+                zIndex: drag.layer(`error-${i}`),
+              }}
+              onPointerDown={drag.onPointerDown(`error-${i}`, ERROR_STACK[i])}
             >
-              <ErrorWindow href="#contact" onClose={closeError} />
+              <ErrorWindow href="#contact" onClose={() => closeError(i)} />
             </div>
           ))}
 
@@ -543,12 +592,14 @@ export function Hero() {
             label={titleOf("about")}
             className="absolute"
             style={{
-              left: ABOUT.left,
-              top: ABOUT.top,
+              ...drag.place("about", ABOUT),
               width: ABOUT.width,
               zIndex: wm.zIndex("about"),
             }}
-            onPointerDown={() => wm.front("about")}
+            onPointerDown={(e) => {
+              wm.front("about");
+              drag.onPointerDown("about", ABOUT)(e);
+            }}
             onFocus={() => wm.front("about")}
           >
             <AboutWindow
@@ -570,12 +621,14 @@ export function Hero() {
             label={titleOf("contact")}
             className="absolute"
             style={{
-              left: CHAT.left,
-              top: CHAT.top,
+              ...drag.place("contact", CHAT),
               width: CHAT.width,
               zIndex: wm.zIndex("contact"),
             }}
-            onPointerDown={() => wm.front("contact")}
+            onPointerDown={(e) => {
+              wm.front("contact");
+              drag.onPointerDown("contact", CHAT)(e);
+            }}
             onFocus={() => wm.front("contact")}
           >
             <ChatWindow
@@ -598,12 +651,14 @@ export function Hero() {
                 label={p.title}
                 className="absolute"
                 style={{
-                  left: p.left,
-                  top: p.top,
+                  ...drag.place(id, p),
                   width: PROJECT_W,
                   zIndex: wm.zIndex(id),
                 }}
-                onPointerDown={() => wm.front(id)}
+                onPointerDown={(e) => {
+                  wm.front(id);
+                  drag.onPointerDown(id, p)(e);
+                }}
                 onFocus={() => wm.front(id)}
               >
                 <ProjectWindow
@@ -698,21 +753,44 @@ function HeroStacked({
   return (
     <div className="flex flex-col gap-8 p-4 md:p-8 xl:hidden">
       {/* ---------- title ---------- */}
-      <header className="flex flex-col gap-2">
-        <div className="flex items-end gap-4" aria-hidden="true">
-          <Image src={sparkleTop} alt="" unoptimized width={40} height={52} />
-          <Image src={sparkleBig} alt="" unoptimized width={56} height={69} />
-          <Image
-            src={sparkleBottom}
-            alt=""
-            unoptimized
-            width={40}
-            height={40}
-          />
+      <header className="flex items-start">
+        {/* The desktop's sparkle cluster, left of the title; sized in em of text-display. */}
+        <span
+          aria-hidden="true"
+          className="relative shrink-0 font-pixel text-display"
+          style={{
+            width: em(SPARKLES.box.w),
+            height: em(SPARKLES.box.h),
+            marginRight: em(-SPARKLES.overlap),
+          }}
+        >
+          {(
+            [
+              [sparkleTop, SPARKLES.top],
+              [sparkleBig, SPARKLES.big],
+              [sparkleBottom, SPARKLES.bottom],
+            ] as const
+          ).map(([src, at]) => (
+            <Image
+              key={src.src}
+              src={src}
+              alt=""
+              unoptimized
+              className="absolute h-auto"
+              style={{ left: em(at.left), top: em(at.top), width: em(at.w) }}
+            />
+          ))}
+        </span>
+        <div className="flex min-w-0 flex-col gap-2">
+          <h1
+            className="font-pixel text-display text-ink"
+            style={{ marginTop: em(SPARKLES.drop) }}
+          >
+            Portfolio
+          </h1>
+          <p className="font-mono text-lead text-ink">by Alisa Hordon (Xiao)</p>
+          <p className="font-mono text-lead text-ink">UI/UX Designer</p>
         </div>
-        <h1 className="font-pixel text-display text-ink">Portfolio</h1>
-        <p className="font-mono text-lead text-ink">by Alisa Hordon (Xiao)</p>
-        <p className="font-mono text-lead text-ink">UI/UX Designer</p>
       </header>
 
       {/* ---------- info.exe ---------- */}
@@ -883,8 +961,10 @@ function HeroStacked({
         </div>
       </dialog>
 
-      {/* ---------- contact ---------- */}
-      <Terminal email={EMAIL} messageHref="#contact" />
+      {/* ---------- contact: cmd.exe keeps its desktop width, never stretched ---------- */}
+      <div className="w-full self-start" style={{ maxWidth: TERMINAL.width }}>
+        <Terminal email={EMAIL} messageHref="#contact" />
+      </div>
 
       {/* ---------- Error windows: the same stack of six ---------- */}
       <div
