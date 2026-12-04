@@ -41,6 +41,14 @@ const glyphs = {
   close: "M4 4L18 18M18 4L4 18",
 } as const;
 
+/**
+ * States shared by every window on the site (Window and the cmd.exe Terminal):
+ * hover — solid `accent` frame, focus inside (Tab to a button or field) — dashed `accent` frame.
+ */
+export const windowStates =
+  "rounded-card hover:outline-2 hover:outline-offset-2 hover:outline-solid hover:outline-accent " +
+  "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-dashed focus-within:outline-accent";
+
 /** Win98 control face: the same bevel as Button, drawn with tokens. */
 const face = "flex rounded-control bg-canvas shadow-bevel";
 
@@ -101,6 +109,8 @@ function WindowControls({
 /**
  * Вікно ретро-ОС у стилі Windows 98: рожеве тіло `surface`, світла рамка `line`,
  * смуга заголовка `accent` з піксельною назвою і кнопками керування.
+ * Стани однакові для всіх вікон сайту: наведення — суцільна рамка `accent`,
+ * фокус усередині — пунктирна рамка `accent`.
  */
 export function Window({
   title,
@@ -111,14 +121,16 @@ export function Window({
   titleAs: Title = "p",
 }: WindowProps) {
   return (
-    <div
-      className={`flex flex-col rounded-card border border-line bg-surface drop-shadow-window ${frame[size]}`}
-    >
-      <div className={`flex items-center justify-between gap-3 bg-accent text-on-accent ${titlebar[size]}`}>
-        <Title className="font-pixel text-heading whitespace-nowrap">{title}</Title>
-        <WindowControls onClose={onClose} closeLabel={closeLabel ?? `Close ${title}`} size={size} />
+    <div className={windowStates}>
+      <div
+        className={`flex flex-col rounded-card border border-line bg-surface drop-shadow-window ${frame[size]}`}
+      >
+        <div className={`flex items-center justify-between gap-3 bg-accent text-on-accent ${titlebar[size]}`}>
+          <Title className="font-pixel text-heading whitespace-nowrap">{title}</Title>
+          <WindowControls onClose={onClose} closeLabel={closeLabel ?? `Close ${title}`} size={size} />
+        </div>
+        {children}
       </div>
-      {children}
     </div>
   );
 }

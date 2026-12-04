@@ -5,7 +5,7 @@ import { CONTACT_TRAP } from "@/lib/contact";
 import { ChatWindow, type ChatWindowProps } from "./ChatWindow";
 
 const description = `
-**Що це.** Вікно \`chat.exe\` — форма заявки (Name, Email, Message) у вигляді переписки зі зверушкою Аліси Моті (Mochi). Відкривається кнопкою «Contacts» і рядком «[ Send message ]» у cmd.exe через менеджер вікон (адреса \`/#contact\`).
+**Що це.** Вікно \`chat.exe\` — форма заявки (Name, Email, Message) у вигляді переписки зі зверушкою Аліси Моті (Mochi). Відкривається кнопкою «Write me» і рядком «[ Send message ]» у cmd.exe через менеджер вікон (адреса \`/#contact\`).
 
 **Параметри.**
 - \`onSend\` — надіслати заявку (обовʼязковий): отримує вже перевірені й обрізані від пробілів дані \`{ name, email, message }\`. Відхилений Promise — збій відправки.
@@ -26,7 +26,7 @@ const description = `
 
 Перевірки, тексти помилок і пастка (\`CONTACT_TRAP\`, \`isTrapped\`) живуть у \`src/lib/contact.ts\` — їх же використовує серверна функція \`src/lib/sendContact.ts\`, яка надсилає лист через Resend: заповнена пастка — відповідь як на успіх, але лист не надсилається.
 
-**Варіанти і стани.** Форма → помилки → надіслано; збій відправки; зверушка: \`listening\`, \`confused\`, \`party\`, \`asleep\`. Перемикач \`sendResult\` в історії вибирає, чим закінчиться відправка; \`trapFilled\` заповнює пастку, як бот: після «Send request» — звичайна подяка, але в панелі Actions немає виклику \`onSend\`.
+**Варіанти і стани.** Як усі вікна (стани Window): наведення — суцільна рамка \`accent\`, фокус усередині (поле чи кнопка) — пунктирна. Форма → помилки → надіслано; збій відправки; зверушка: \`listening\`, \`confused\`, \`party\`, \`asleep\`. Перемикач \`sendResult\` в історії вибирає, чим закінчиться відправка; \`trapFilled\` заповнює пастку, як бот: після «Send request» — звичайна подяка, але в панелі Actions немає виклику \`onSend\`.
 
 **Токени.** Усі токени Window \`md\`; \`line\` → \`canvas\` (градієнт «екрана», як в info.exe, з тими ж хмаринками й зірочками поверх) + \`shadow-bevel-pressed\`; пузир зверушки — піксельна хмаринка SpeechBubble \`chat\` (контур \`accent\`, заливка \`line\`, текст \`ink\`, хвостик до зверушки); пузир людини — \`accent\`, текст \`on-accent\`; форма — \`surface\` + \`shadow-bevel\` (підкладка тримає контраст тексту над хмаринками), текст \`ink\`; \`danger\` (збій відправки), \`font-sans\` + \`text-body\`, \`font-mono\` + \`text-caption\` (підпис), \`animate-caret\` з \`motion-reduce:animate-none\` («друкує»), відступи 2, 3, 4.
 

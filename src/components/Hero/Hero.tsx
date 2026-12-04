@@ -378,7 +378,7 @@ export function Hero() {
                     size="lg"
                     onClick={() => wm.open("contact", contactRef.current)}
                   >
-                    Contacts
+                    Write me
                   </Button>
                 </span>
               </div>
@@ -706,7 +706,7 @@ function HeroStacked({
               size="lg"
               onClick={() => wm.open("contact", contactRef.current)}
             >
-              Contacts
+              Write me
             </Button>
           </span>
         </div>
@@ -738,8 +738,9 @@ function HeroStacked({
                 className={`relative col-start-1 row-start-1 ${i > 0 ? "mt-8 ml-3 -mr-3" : ""}`}
               >
                 {id === "about" ? (
-                  /* Taller than a phone screen: the window scrolls inside, the outline still flies. */
-                  <div className="max-h-svh overflow-y-auto py-4">
+                  /* Taller than a phone screen: the window scrolls inside, the outline still flies.
+                     -mx-2 + p-2: room for the hover/focus frame, which the scroller would clip. */
+                  <div className="-mx-2 max-h-svh overflow-y-auto p-2 py-4">
                     <AboutWindow
                       title="Alisa.exe"
                       avatar={avatar}
@@ -753,7 +754,7 @@ function HeroStacked({
                   </div>
                 ) : id === "contact" ? (
                   /* The form is taller than a phone screen: it scrolls inside, like About me. */
-                  <div className="max-h-svh overflow-y-auto py-4">
+                  <div className="-mx-2 max-h-svh overflow-y-auto p-2 py-4">
                     <ChatWindow
                       onSend={sendRequest}
                       failedText={FAILED_TEXT}
