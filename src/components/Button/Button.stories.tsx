@@ -6,7 +6,7 @@ const description = `
 
 **Параметри.**
 - \`children\` — текст кнопки (обовʼязковий).
-- \`size\` — \`"md"\` (за замовчуванням) або \`"lg"\`.
+- \`size\` — \`"sm"\`, \`"md"\` (за замовчуванням) або \`"lg"\`.
 - \`href\` — якщо задано, кнопка стає посиланням \`<a>\`.
 - \`onClick\` — дія для кнопки без \`href\`.
 - \`disabled\` — \`false\` за замовчуванням.
@@ -18,6 +18,7 @@ const description = `
 - \`expanded\` і \`controls\` — кнопка відкриває меню (\`aria-expanded\`, \`aria-controls\`); відкрите — кнопка натиснута. Так працює «Start».
 
 **Варіанти і стани.**
+- Розмір \`sm\`: текст \`text-body\`, відступи \`px-2 py-3\` — вузька по ширині, висока під палець. Кнопки міні-панелі на телефоні (About, Projects, Write me).
 - Розмір \`md\`: текст \`text-body\`, відступи \`px-4 py-2\`. Кнопки в картках проєктів («View») і у вікнах помилки («Fix it!»).
 - Розмір \`lg\`: текст \`text-lead\`, відступи \`px-6 py-3\`. Головні кнопки першого екрана («About me», «My projects», «Write me»).
 - Наведення: заливка стає \`line\`.
@@ -51,7 +52,7 @@ const meta = {
     docs: { description: { component: description } },
   },
   argTypes: {
-    size: { control: "select", options: ["md", "lg"] },
+    size: { control: "select", options: ["sm", "md", "lg"] },
     disabled: { control: "boolean" },
     disabledReason: { control: "text" },
     href: { control: "text" },

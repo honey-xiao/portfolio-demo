@@ -381,6 +381,12 @@ export function Hero() {
       onSelect: () => (isDesktop() ? wm.open("contact") : showByAddress("contact")),
     },
   ];
+  /** Quick bar on phones and tablets: the same three actions under short names. */
+  const quickItems = [
+    { label: "About", onSelect: startItems[0].onSelect },
+    { label: "Projects", onSelect: startItems[1].onSelect },
+    { label: "Write me", onSelect: startItems[2].onSelect },
+  ];
   /** Taskbar button: a minimized window comes back, the front one minimizes, others come up. */
   const onTaskbarWindow = (id: string) => {
     const win = id as WinId;
@@ -708,6 +714,7 @@ export function Hero() {
     </section>
     <Taskbar
       startItems={startItems}
+      quickItems={quickItems}
       links={LINKS}
       owner={OWNER}
       windows={wm.taskOrder.map((id) => ({
@@ -741,7 +748,11 @@ function HeroStacked({
   laughing: boolean;
   onCloseError: () => void;
 }) {
-  const wm = useWindowManager({ ids: STACKED_WINDOWS, media: STACKED_MEDIA });
+  const wm = useWindowManager({
+    ids: STACKED_WINDOWS,
+    media: STACKED_MEDIA,
+    backButton: true,
+  });
   const onDesktop = useIsDesktop();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const myProjectsRef = useRef<HTMLSpanElement>(null);
@@ -939,6 +950,7 @@ function HeroStacked({
                       facts={ABOUT_FACTS}
                       tools={ABOUT_TOOLS}
                       onClose={() => wm.close(id)}
+                      closeOnly
                     >
                       {ABOUT_TEXT}
                     </AboutWindow>
@@ -950,6 +962,7 @@ function HeroStacked({
                       onSend={sendRequest}
                       failedText={FAILED_TEXT}
                       onClose={() => wm.close(id)}
+                      closeOnly
                     />
                   </div>
                 ) : project ? (
@@ -959,6 +972,7 @@ function HeroStacked({
                     kind={project.kind}
                     description={project.description}
                     onClose={() => wm.close(id)}
+                    closeOnly
                   />
                 ) : (
                   /* "My projects" explorer: a Win98 folder window with the three project folders. */
@@ -966,6 +980,7 @@ function HeroStacked({
                     title="My projects"
                     titleAs="h2"
                     onClose={() => wm.close(id)}
+                    closeOnly
                   >
                     <p className="mx-3 border border-ink-muted bg-line px-2 font-mono text-caption text-ink">
                       C:\Alisa\projects

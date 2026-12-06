@@ -2,14 +2,15 @@
 
 import { useId, type ReactNode } from "react";
 
-export type ButtonSize = "md" | "lg";
+export type ButtonSize = "sm" | "md" | "lg";
 export type ButtonVariant = "default" | "menu";
 
 export type ButtonProps = {
   /** Текст кнопки. */
   children: ReactNode;
   /**
-   * Розмір. `md` — кнопки в картках і вікнах помилки (text-body),
+   * Розмір. `sm` — вузька кнопка міні-панелі на телефоні (text-body, менші бічні відступи,
+   * висота під палець), `md` — кнопки в картках і вікнах помилки (text-body),
    * `lg` — головні кнопки першого екрана (text-lead).
    * @default "md"
    */
@@ -81,6 +82,8 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
+  // Narrow sideways, the same text and a finger-sized height: the quick bar on phones.
+  sm: "px-2 py-3 text-body",
   md: "px-4 py-2 text-body",
   lg: "px-6 py-3 text-lead",
 };

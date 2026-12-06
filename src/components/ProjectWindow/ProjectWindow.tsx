@@ -25,6 +25,8 @@ export type ProjectWindowProps = {
   onClose?: () => void;
   /** Згорнути вікно в панель задач («_» у заголовку). Без нього «_» декоративна. */
   onMinimize?: () => void;
+  /** Лише хрестик у заголовку, без «_» і «□» (на телефоні й планшеті, де вікна не згортаються). */
+  closeOnly?: boolean;
 };
 
 const icons = { web: computer, mobile: computerMobile };
@@ -44,9 +46,10 @@ export function ProjectWindow({
   href,
   onClose,
   onMinimize,
+  closeOnly,
 }: ProjectWindowProps) {
   return (
-    <Window title={title} titleAs="h2" onClose={onClose} onMinimize={onMinimize}>
+    <Window title={title} titleAs="h2" onClose={onClose} onMinimize={onMinimize} closeOnly={closeOnly}>
       <p className="px-3 font-mono text-caption text-ink">{path}</p>
       <div className="flex items-start gap-3 px-3">
         <Image src={icons[kind]} alt="" unoptimized className="shrink-0" />

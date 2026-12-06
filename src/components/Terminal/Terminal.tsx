@@ -55,7 +55,10 @@ export function Terminal({
             </p>
             <p>
               {"> email: "}
-              <a href={`mailto:${email}`} className="hover:underline">
+              <a
+                href={`mailto:${email}`}
+                className="hover:underline max-xl:relative max-xl:after:absolute max-xl:after:inset-x-0 max-xl:after:-inset-y-4"
+              >
                 {email}
               </a>
             </p>
@@ -67,7 +70,7 @@ export function Terminal({
         </div>
         <a
           href={messageHref}
-          className={`pr-6 text-body whitespace-nowrap text-canvas hover:text-line ${jetbrainsMono.className}`}
+          className={`pr-6 text-body whitespace-nowrap text-canvas hover:text-line max-xl:relative max-xl:after:absolute max-xl:after:inset-x-0 max-xl:after:-inset-y-3 ${jetbrainsMono.className}`}
         >
           [ Send message ]
         </a>

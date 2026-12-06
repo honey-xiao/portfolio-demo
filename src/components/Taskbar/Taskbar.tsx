@@ -31,6 +31,11 @@ export type TaskbarLink = {
 export type TaskbarProps = {
   /** Пункти меню Start: відкрити вікна сайту. */
   startItems: TaskbarStartItem[];
+  /**
+   * Кнопки міні-панелі для телефону й планшета (нижче `xl`): коротка навігація поруч зі «Start»
+   * (About, Projects, Write me). Без них міні-панелі немає, «Start» лишається у футері.
+   */
+  quickItems?: TaskbarStartItem[];
   /** Посилання в треї (і внизу меню Start): соцмережі й пошта. */
   links: TaskbarLink[];
   /** Ім'я в рядку «© рік ім'я». */
@@ -84,25 +89,20 @@ function Copyright({ owner, year }: { owner: string; year?: number }) {
 
 const trayLink =
   "font-mono text-caption text-ink underline underline-offset-2 hover:decoration-2 " +
+  // Below xl the tap area grows 16px up and down (≈47px tall), the text stays small.
+  "max-xl:relative max-xl:after:absolute max-xl:after:inset-x-0 max-xl:after:-inset-y-4 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-accent";
 
-/**
- * Панель задач Windows 98 — футер сайту (`<footer id="footer">`). На «столі» (від `xl`)
- * прилипає до низу екрана; на телефоні й планшеті — звичайний футер у кінці сторінки
- * (там він переноситься у два рядки й закривав би забагато).
- * Зліва «Start» з меню (вікна сайту й посилання), посередині кнопки відкритих вікон
- * (натиснута — активне; клік згортає й розгортає), справа простим текстом на панелі:
- * підкреслені посилання, «© рік ім'я» і годинник.
- */
-export function Taskbar({
+/** «Start» and its Win98 menu (the site's windows, then the links). Opens upwards. */
+function StartMenu({
   startItems,
   links,
-  owner,
-  year,
-  windows = [],
-  onWindowClick,
-  windowRef,
-}: TaskbarProps) {
+  size = "md",
+}: {
+  startItems: TaskbarStartItem[];
+  links: TaskbarLink[];
+  size?: "sm" | "md";
+}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuId = useId();
   const startRef = useRef<HTMLSpanElement>(null);
@@ -129,88 +129,133 @@ export function Taskbar({
   }, [menuOpen]);
 
   return (
-    <footer
-      id="footer"
-      className="relative z-10 flex flex-wrap xl:sticky xl:bottom-0 items-center gap-3 border-t border-line bg-surface p-2 shadow-bevel"
-    >
-      {/* ---------- Start + its menu ---------- */}
-      <div className="relative">
-        <span ref={startRef} className="flex">
-          <Button expanded={menuOpen} controls={menuId} onClick={() => setMenuOpen((o) => !o)}>
-            <span className="font-pixel">Start</span>
-          </Button>
-        </span>
-        {menuOpen && (
-          <div
-            ref={menuRef}
-            id={menuId}
-            className="absolute bottom-full left-0 mb-2 flex border border-line bg-surface shadow-bevel"
-          >
-            {/* The Win98 side stripe of the Start menu. */}
-            <span aria-hidden="true" className="w-6 bg-accent" />
-            <nav aria-label="Start menu" className="flex flex-col gap-2 p-2">
-              <ul className="flex flex-col">
-                {startItems.map((item) => (
-                  <li key={item.label}>
-                    <Button
-                      variant="menu"
-                      onClick={() => {
-                        setMenuOpen(false);
-                        item.onSelect();
-                      }}
-                    >
-                      {item.label}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-              <ul className="flex flex-col border-t border-line pt-2">
-                {links.map((link) => (
-                  <li key={link.label}>
-                    <Button variant="menu" href={link.href}>
-                      {link.label}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </div>
-        )}
-      </div>
-
-      {/* ---------- open windows ---------- */}
-      {windows.length > 0 && (
-        <ul aria-label="Open windows" className="flex flex-1 flex-wrap gap-2">
-          {windows.map((w) => (
-            <li key={w.id}>
-              <span ref={windowRef?.(w.id)} className="flex">
-                <Button pressed={w.active} onClick={() => onWindowClick?.(w.id)}>
-                  {w.title}
-                  {w.minimized && <span className="sr-only"> (minimized)</span>}
-                </Button>
-              </span>
-            </li>
-          ))}
-        </ul>
+    <div className="relative">
+      <span ref={startRef} className="flex">
+        <Button size={size} expanded={menuOpen} controls={menuId} onClick={() => setMenuOpen((o) => !o)}>
+          <span className="font-pixel">Start</span>
+        </Button>
+      </span>
+      {menuOpen && (
+        <div
+          ref={menuRef}
+          id={menuId}
+          className="absolute bottom-full left-0 mb-2 flex border border-line bg-surface shadow-bevel"
+        >
+          {/* The Win98 side stripe of the Start menu. */}
+          <span aria-hidden="true" className="w-6 bg-accent" />
+          <nav aria-label="Start menu" className="flex flex-col gap-2 p-2">
+            <ul className="flex flex-col">
+              {startItems.map((item) => (
+                <li key={item.label}>
+                  <Button
+                    variant="menu"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      item.onSelect();
+                    }}
+                  >
+                    {item.label}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            <ul className="flex flex-col border-t border-line pt-2">
+              {links.map((link) => (
+                <li key={link.label}>
+                  <Button variant="menu" href={link.href}>
+                    {link.label}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
       )}
+    </div>
+  );
+}
 
-      {/* ---------- right side: links, © and the clock, plain text on the bar ---------- */}
-      <div className="ml-auto flex flex-wrap items-center gap-3">
-        <ul aria-label="Links" className="flex gap-3">
-          {links.map((link) => (
-            <li key={link.label}>
-              <a href={link.href} className={trayLink}>
-                {link.label}
-              </a>
-            </li>
+/**
+ * Панель задач Windows 98 — футер сайту (`<footer id="footer">`).
+ * На «столі» (від `xl`) прилипає до низу екрана: зліва «Start» з меню (вікна сайту й посилання),
+ * посередині кнопки відкритих вікон (натиснута — активне; клік згортає й розгортає), справа
+ * простим текстом підкреслені посилання, «© рік ім'я» і годинник.
+ * На телефоні й планшеті (нижче `xl`) футер — звичайний, у кінці сторінки, лише з посиланнями,
+ * «©» і годинником, а до низу екрана прилипає міні-панель (`quickItems`): «Start» і кнопки
+ * швидкого переходу, завжди під пальцем.
+ */
+export function Taskbar({
+  startItems,
+  quickItems = [],
+  links,
+  owner,
+  year,
+  windows = [],
+  onWindowClick,
+  windowRef,
+}: TaskbarProps) {
+  return (
+    <>
+      <footer
+        id="footer"
+        className="relative z-10 flex flex-wrap items-center gap-3 border-t border-line bg-surface p-2 shadow-bevel xl:sticky xl:bottom-0"
+      >
+        {/* ---------- Start: here on the desktop; below xl it lives on the quick bar ---------- */}
+        <div className={quickItems.length > 0 ? "max-xl:hidden" : undefined}>
+          <StartMenu startItems={startItems} links={links} />
+        </div>
+
+        {/* ---------- open windows ---------- */}
+        {windows.length > 0 && (
+          <ul aria-label="Open windows" className="flex flex-1 flex-wrap gap-2">
+            {windows.map((w) => (
+              <li key={w.id}>
+                <span ref={windowRef?.(w.id)} className="flex">
+                  <Button pressed={w.active} onClick={() => onWindowClick?.(w.id)}>
+                    {w.title}
+                    {w.minimized && <span className="sr-only"> (minimized)</span>}
+                  </Button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {/* ---------- right side: links, © and the clock, plain text on the bar ---------- */}
+        <div className="flex flex-wrap items-center gap-3 xl:ml-auto">
+          <ul aria-label="Links" className="flex gap-3">
+            {links.map((link) => (
+              <li key={link.label}>
+                <a href={link.href} className={trayLink}>
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <span aria-hidden="true" className="font-mono text-caption text-ink">
+            ·
+          </span>
+          <Copyright owner={owner} year={year} />
+          <Clock />
+        </div>
+      </footer>
+
+      {/* ---------- quick bar (below xl): Start + quick buttons, stuck to the bottom of the screen ---------- */}
+      {quickItems.length > 0 && (
+        <nav
+          aria-label="Quick menu"
+          className="sticky bottom-0 z-10 flex items-center gap-2 border-t border-line bg-surface p-2 shadow-bevel xl:hidden"
+        >
+          <StartMenu startItems={startItems} links={links} size="sm" />
+          {quickItems.map((item) => (
+            <span key={item.label} className="flex min-w-0 flex-1">
+              <Button size="sm" fullWidth onClick={item.onSelect}>
+                {item.label}
+              </Button>
+            </span>
           ))}
-        </ul>
-        <span aria-hidden="true" className="font-mono text-caption text-ink">
-          ·
-        </span>
-        <Copyright owner={owner} year={year} />
-        <Clock />
-      </div>
-    </footer>
+        </nav>
+      )}
+    </>
   );
 }

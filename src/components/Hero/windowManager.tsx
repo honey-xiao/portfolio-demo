@@ -46,6 +46,7 @@ export function useWindowManager<Id extends string>({
   ids,
   scale = 1,
   media,
+  backButton = false,
 }: {
   /** Every window this layout can open; also the addresses it answers to (`/#<id>`). */
   ids: readonly Id[];
@@ -53,6 +54,12 @@ export function useWindowManager<Id extends string>({
   scale?: number;
   /** Media query for when this layout is the visible one; only then it follows the address. */
   media?: string;
+  /**
+   * Phones and tablets: opening a window adds a step to the browser history, so the Back button
+   * closes the window instead of leaving the site. The window's own close (×, Esc, a tap on the
+   * dimmed screen) goes through the same step.
+   */
+  backButton?: boolean;
 }) {
   const [wins, setWins] = useState<Partial<Record<Id, Entry>>>({});
   const zTop = useRef(10);
@@ -111,6 +118,7 @@ export function useWindowManager<Id extends string>({
 
   const open = (id: Id, origin?: HTMLElement | null) => {
     if (wins[id]?.min) return restore(id);
+    const wasOpen = isOpen(id) && phase(id) !== "closing";
     origins.current[id] = origin ?? null;
     zTop.current += 1;
     const z = zTop.current;
@@ -121,7 +129,14 @@ export function useWindowManager<Id extends string>({
       seqTop.current += 1;
       return { ...prev, [id]: { phase: instant ? "open" : "opening", z, seq: seqTop.current } };
     });
-    writeHash(id);
+    if (backButton && !wasOpen && isActive()) {
+      // Next.js keeps its router state in history.state: extend it, never replace it.
+      const state = { ...window.history.state, wmWindow: id };
+      // Opened by a #link or the page address: that history step already exists — mark it.
+      if (window.location.hash === `#${id}` && window.history.state?.wmWindow == null)
+        window.history.replaceState(state, "", `#${id}`);
+      else window.history.pushState(state, "", `#${id}`);
+    } else writeHash(id);
   };
 
   const finishClose = (id: Id) => {
@@ -135,11 +150,21 @@ export function useWindowManager<Id extends string>({
     writeHash(rest.at(-1) ?? null);
   };
 
-  const close = (id: Id) => {
+  /** Closes a window now (with its animation). */
+  const dismiss = (id: Id) => {
     const p = phase(id);
     if (p === "closed" || p === "closing") return;
     if (!isShown(origins.current[id]) || prefersReducedMotion()) finishClose(id);
     else setWins((prev) => ({ ...prev, [id]: { ...prev[id]!, phase: "closing" } }));
+  };
+
+  /** Closes a window. With the Back button on, a window that has its own history step goes back. */
+  const close = (id: Id) => {
+    if (backButton && isActive() && window.history.state?.wmWindow === id) {
+      window.history.back(); // the popstate listener below closes it
+      return;
+    }
+    dismiss(id);
   };
 
   /** Closes the window on top (Esc, a tap on the dimmed screen). */
@@ -207,8 +232,10 @@ export function useWindowManager<Id extends string>({
 
   // Addresses: `/#<id>` opens that window on load and when the address changes.
   const openRef = useRef(open);
+  const latest = useRef({ top, dismiss });
   useLayoutEffect(() => {
     openRef.current = open;
+    latest.current = { top, dismiss };
   });
   useEffect(() => {
     const fromHash = () => {
@@ -218,6 +245,13 @@ export function useWindowManager<Id extends string>({
     };
     const frame = requestAnimationFrame(fromHash);
     window.addEventListener("hashchange", fromHash);
+    // Back button: the step of the front window is gone — close that window.
+    const onPop = () => {
+      if (!backButton || !isActive()) return;
+      const { top: front, dismiss: closeNow } = latest.current;
+      if (front && window.history.state?.wmWindow !== front) closeNow(front);
+    };
+    window.addEventListener("popstate", onPop);
     // Crossing the breakpoint (rotating a tablet, resizing the browser): the layout that
     // hides drops its windows, so a modal can't stay open out of sight; the one that shows
     // picks the open window up from the address.
@@ -230,6 +264,7 @@ export function useWindowManager<Id extends string>({
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("hashchange", fromHash);
+      window.removeEventListener("popstate", onPop);
       mq?.removeEventListener("change", onLayoutChange);
     };
     // ids and media are fixed per layout

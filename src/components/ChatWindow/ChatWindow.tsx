@@ -75,6 +75,8 @@ export type ChatWindowProps = {
   onClose?: () => void;
   /** Згорнути вікно в панель задач («_» у заголовку). Без нього «_» декоративна. */
   onMinimize?: () => void;
+  /** Лише хрестик у заголовку, без «_» і «□» (на телефоні й планшеті, де вікна не згортаються). */
+  closeOnly?: boolean;
   /** Через скільки мс без жодної дії зверушка засинає. @default 30000 */
   sleepAfter?: number;
   /**
@@ -98,6 +100,7 @@ export function ChatWindow({
   title = "chat.exe",
   onClose,
   onMinimize,
+  closeOnly,
   sleepAfter = 30_000,
   maxHeight,
 }: ChatWindowProps) {
@@ -236,7 +239,7 @@ export function ChatWindow({
       : undefined;
 
   return (
-    <Window title={title} titleAs="h2" onClose={onClose} onMinimize={onMinimize}>
+    <Window title={title} titleAs="h2" onClose={onClose} onMinimize={onMinimize} closeOnly={closeOnly}>
       {/* The chat "screen": light like info.exe, sunken into the window. */}
       <div
         className="relative flex flex-col gap-4 overflow-y-auto p-4 shadow-bevel-pressed"

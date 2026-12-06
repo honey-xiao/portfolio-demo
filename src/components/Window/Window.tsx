@@ -39,11 +39,13 @@ const frame: Record<WindowSize, string> = {
   lg: "gap-4 p-4",
 };
 const titlebar: Record<WindowSize, string> = {
-  md: "px-3",
+  // Below xl the controls are big (size-8): the bar gets air above and below them, like lg.
+  md: "px-3 max-xl:py-2",
   lg: "px-4 py-2",
 };
+/** Below xl (phones, tablets) every window gets the big controls: easier to hit with a finger. */
 const controlSize: Record<WindowSize, string> = {
-  md: "size-6",
+  md: "size-8 xl:size-6",
   lg: "size-8",
 };
 
@@ -80,7 +82,9 @@ function Glyph({ kind, pressable = false }: { kind: keyof typeof glyphs; pressab
 
 /** A real control button: hover lightens (`line`), press inverts the bevel, focus — dashed `on-accent`. */
 const pressable =
-  "group hover:bg-line active:shadow-bevel-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-on-accent";
+  "group hover:bg-line active:shadow-bevel-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-on-accent " +
+  // Below xl the tap area reaches 8px past the button (32 → 48px), like a phone's touch target.
+  "max-xl:relative max-xl:after:absolute max-xl:after:-inset-2";
 
 /**
  * Кнопки керування вікном: згорнути, розгорнути (декоративна) і закрити.

@@ -86,6 +86,8 @@ export type AboutWindowProps = {
   onClose?: () => void;
   /** Згорнути вікно в панель задач («_» у заголовку). Без нього «_» декоративна. */
   onMinimize?: () => void;
+  /** Лише хрестик у заголовку, без «_» і «□» (на телефоні й планшеті, де вікна не згортаються). */
+  closeOnly?: boolean;
 };
 
 /**
@@ -105,9 +107,10 @@ export function AboutWindow({
   children,
   onClose,
   onMinimize,
+  closeOnly,
 }: AboutWindowProps) {
   return (
-    <Window title={title} titleAs="h2" size="lg" onClose={onClose} onMinimize={onMinimize}>
+    <Window title={title} titleAs="h2" size="lg" onClose={onClose} onMinimize={onMinimize} closeOnly={closeOnly}>
       <div className="@container">
         <div className="flex flex-col gap-4 @md:flex-row">
           {/* ---------- tools: raised tiles like the Paint toolbox; a row on narrow screens ---------- */}
