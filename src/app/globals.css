@@ -48,6 +48,13 @@
   --text-heading--letter-spacing: 0;
   --text-heading--font-weight: 400;
 
+  /* the title of an inner page (Contacts, About me): fluid — 40px on a phone, 56px from ~560px wide;
+     the terminal prompt "C:\Alisa> write_me_" stays on one line */
+  --text-title: clamp(40px, 10vw, 56px);
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: 0;
+  --text-title--font-weight: 400;
+
   /* fluid: full 200px on the desktop stage (from ~1110px wide), fits one line on a phone */
   --text-display: clamp(64px, 18vw, 200px);
   --text-display--line-height: normal;

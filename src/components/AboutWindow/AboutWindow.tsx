@@ -88,6 +88,8 @@ export type AboutWindowProps = {
   onMinimize?: () => void;
   /** Лише хрестик у заголовку, без «_» і «□» (на телефоні й планшеті, де вікна не згортаються). */
   closeOnly?: boolean;
+  /** Адреса повної сторінки: «□» у заголовку відкриває її. Без неї «□» декоративна. */
+  maximizeHref?: string;
 };
 
 /**
@@ -108,9 +110,10 @@ export function AboutWindow({
   onClose,
   onMinimize,
   closeOnly,
+  maximizeHref,
 }: AboutWindowProps) {
   return (
-    <Window title={title} titleAs="h2" size="lg" onClose={onClose} onMinimize={onMinimize} closeOnly={closeOnly}>
+    <Window title={title} titleAs="h2" size="lg" onClose={onClose} onMinimize={onMinimize} closeOnly={closeOnly} maximizeHref={maximizeHref}>
       <div className="@container">
         <div className="flex flex-col gap-4 @md:flex-row">
           {/* ---------- tools: raised tiles like the Paint toolbox; a row on narrow screens ---------- */}

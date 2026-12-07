@@ -77,6 +77,8 @@ export type ChatWindowProps = {
   onMinimize?: () => void;
   /** Лише хрестик у заголовку, без «_» і «□» (на телефоні й планшеті, де вікна не згортаються). */
   closeOnly?: boolean;
+  /** Адреса повної сторінки: «□» у заголовку відкриває її. Без неї «□» декоративна. */
+  maximizeHref?: string;
   /** Через скільки мс без жодної дії зверушка засинає. @default 30000 */
   sleepAfter?: number;
   /**
@@ -101,6 +103,7 @@ export function ChatWindow({
   onClose,
   onMinimize,
   closeOnly,
+  maximizeHref,
   sleepAfter = 30_000,
   maxHeight,
 }: ChatWindowProps) {
@@ -239,7 +242,7 @@ export function ChatWindow({
       : undefined;
 
   return (
-    <Window title={title} titleAs="h2" onClose={onClose} onMinimize={onMinimize} closeOnly={closeOnly}>
+    <Window title={title} titleAs="h2" onClose={onClose} onMinimize={onMinimize} closeOnly={closeOnly} maximizeHref={maximizeHref}>
       {/* The chat "screen": light like info.exe, sunken into the window. */}
       <div
         className="relative flex flex-col gap-4 overflow-y-auto p-4 shadow-bevel-pressed"

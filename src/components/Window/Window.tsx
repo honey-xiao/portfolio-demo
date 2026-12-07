@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 export type WindowSize = "md" | "lg";
@@ -24,6 +25,13 @@ export type WindowProps = {
   onMinimize?: () => void;
   /** Підпис кнопки згортання для екранних читачів. @default "Minimize {title}" */
   minimizeLabel?: string;
+  /**
+   * Адреса повної сторінки цього вікна (напр. `/contact`): «□» стає посиланням «Розгорнути» —
+   * відкриває вікно на всю сторінку. Без неї «□» декоративна.
+   */
+  maximizeHref?: string;
+  /** Підпис «□» для екранних читачів. @default "Open {title} as a full page" */
+  maximizeLabel?: string;
   /**
    * Лише хрестик, без «_» і «□» — діалогове вікно, як повідомлення про помилку в Windows 98
    * (так зроблено ErrorWindow).
@@ -96,6 +104,8 @@ function WindowControls({
   closeLabel,
   onMinimize,
   minimizeLabel,
+  maximizeHref,
+  maximizeLabel,
   closeOnly,
   size,
 }: {
@@ -103,6 +113,8 @@ function WindowControls({
   closeLabel: string;
   onMinimize?: () => void;
   minimizeLabel: string;
+  maximizeHref?: string;
+  maximizeLabel: string;
   closeOnly: boolean;
   size: WindowSize;
 }) {
@@ -118,7 +130,11 @@ function WindowControls({
           <Glyph kind="min" />
         </span>
       )}
-      {!closeOnly && (
+      {closeOnly ? null : maximizeHref ? (
+        <Link href={maximizeHref} aria-label={maximizeLabel} className={`${box} ${pressable}`}>
+          <Glyph kind="max" pressable />
+        </Link>
+      ) : (
         <span aria-hidden="true" className={box}>
           <Glyph kind="max" />
         </span>
@@ -155,6 +171,8 @@ export function Window({
   closeLabel,
   onMinimize,
   minimizeLabel,
+  maximizeHref,
+  maximizeLabel,
   closeOnly = false,
   titleAs: Title = "p",
 }: WindowProps) {
@@ -173,6 +191,8 @@ export function Window({
             closeLabel={closeLabel ?? `Close ${title}`}
             onMinimize={onMinimize}
             minimizeLabel={minimizeLabel ?? `Minimize ${title}`}
+            maximizeHref={maximizeHref}
+            maximizeLabel={maximizeLabel ?? `Open ${title} as a full page`}
             closeOnly={closeOnly}
             size={size}
           />

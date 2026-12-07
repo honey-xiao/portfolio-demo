@@ -1,0 +1,157 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import iconAbout from "@/assets/contact/icon-about.svg";
+import iconDesktop from "@/assets/contact/icon-desktop.svg";
+import iconProjects from "@/assets/contact/icon-projects.svg";
+import { ChatWindow } from "@/components/ChatWindow/ChatWindow";
+import { DesktopIcon } from "@/components/DesktopIcon/DesktopIcon";
+import { Taskbar } from "@/components/Taskbar/Taskbar";
+import { Window } from "@/components/Window/Window";
+import { CONTACT_EMAIL } from "@/lib/contact";
+import { FAILED_TEXT, LINKS, OWNER, sendRequest } from "@/lib/site";
+
+type Fact = { label: string; value: string };
+
+/** What a recruiter wants to know before writing — the part the home page doesn't have. */
+const GROUPS: { title: string; facts: Fact[] }[] = [
+  {
+    title: "The job I’m after",
+    facts: [
+      { label: "looking for", value: "A full-time role in a product team" },
+      { label: "i design", value: "Mobile apps and web products for business" },
+      { label: "works", value: "Remote, on-site or hybrid — all good" },
+      { label: "open to roles in", value: "Slovakia, Ukraine, Czechia and Austria" },
+      { label: "can start", value: "Right away" },
+      {
+        label: "relocation",
+        value:
+          "Not within Slovakia. Czechia or Ukraine — let’s discuss. Austria — open to talk, but most likely not.",
+      },
+    ],
+  },
+  {
+    title: "About me",
+    facts: [
+      { label: "based in", value: "Bratislava, Slovakia · CET (UTC+1)" },
+      { label: "speaks", value: "Ukrainian, English, Slovak" },
+    ],
+  },
+  {
+    title: "Writing to me",
+    facts: [
+      { label: "replies", value: "Within 1 working day" },
+      { label: "good to mention", value: "The role, the team and a link to the product" },
+    ],
+  },
+];
+
+const link =
+  "font-sans text-body text-ink underline underline-offset-2 hover:decoration-2 " +
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-accent";
+
+/**
+ * Сторінка «Контакти» (`/contact`) — ще один «стіл»: зліва іконка «Desktop» (назад на головну),
+ * далі вікно chat.exe (та сама форма, що на головній, приблизно тієї ж ширини) і вікно
+ * «read_me.txt» з тим, що рекрутеру варто знати до листа, — трьома групами в темних блоках
+ * у стилі cmd.exe, як анкета в About me. Унизу — та сама панель задач, що на головній.
+ */
+export function ContactPage() {
+  const router = useRouter();
+  const home = (hash: string) => () => router.push(`/#${hash}`);
+  const startItems = [
+    { label: "About me", onSelect: home("about") },
+    { label: "My projects", onSelect: home("projects") },
+    { label: "Write me", onSelect: () => document.getElementById("contact-name")?.focus() },
+  ];
+
+  return (
+    <>
+      {/* A desktop: chat.exe and read_me.txt, the desktop icons under read_me.txt. From md two
+          equal columns; from xl three — chat.exe takes one (≈ the home desktop's chat.exe width),
+          read_me.txt two, with its groups side by side, so the form never stretches. */}
+      <div className="mx-auto grid w-full max-w-content items-start gap-8 px-4 pt-4 pb-section md:grid-cols-2 md:px-8 md:pt-8 xl:grid-cols-3">
+        {/* ---------- heading: a cmd.exe prompt ---------- */}
+        <header className="flex flex-col gap-2 md:col-span-2 xl:col-span-3">
+          <h1 className="font-terminal text-title text-ink">
+            {/* Screen readers and search get plain words; the prompt is the picture of them. */}
+            <span className="sr-only">Write me — {OWNER}, UI/UX designer</span>
+            <span aria-hidden="true">
+              C:\Alisa&gt; write_me
+              <span className="animate-caret motion-reduce:animate-none">_</span>
+            </span>
+          </h1>
+          <p className="font-sans text-body text-ink">
+            Tell me about the role — I reply within 1 working day.
+          </p>
+        </header>
+
+        {/* ---------- the form ---------- */}
+        <section id="contact" aria-label="Contact form" className="min-w-0">
+          <ChatWindow
+            onSend={sendRequest}
+            failedText={FAILED_TEXT}
+            onClose={() => router.push("/")}
+          />
+        </section>
+
+        {/* ---------- what to know before writing ---------- */}
+        <section id="before-you-write" aria-label="Before you write" className="flex min-w-0 flex-col gap-8 xl:col-span-2">
+          {/* A short title: window titles never wrap, and a long one with its buttons is wider than a phone. */}
+          <Window title="read_me.txt" titleAs="h2">
+            <p className="px-3 font-sans text-body text-ink">
+              Hi! A few things that help before you write:
+            </p>
+            {/* Narrow window: groups one under another. Wide (≥ 42rem): two columns — the job on the
+                left, the rest on the right. */}
+            <div className="@container">
+            <div className="grid gap-3 @2xl:grid-cols-2">
+            {GROUPS.map((group, i) => (
+              <div key={group.title} className={`flex flex-col gap-2 px-3 ${i === 0 ? "@2xl:row-span-3" : ""}`}>
+                <h3 className="border-b border-line pb-2 font-pixel text-lead text-ink">{group.title}</h3>
+                {/* A dark, sunken cmd.exe block — the same look as the facts in About me. */}
+                <dl className="flex flex-col bg-ink p-3 font-mono text-line shadow-bevel-pressed">
+                  {group.facts.map((fact) => (
+                    <div
+                      key={fact.label}
+                      className="grid grid-cols-5 gap-3 border-b border-line/25 py-2 first:pt-0 last:border-b-0 last:pb-0"
+                    >
+                      <dt className="col-span-2 text-caption">&gt; {fact.label}</dt>
+                      <dd className="col-span-3 font-sans text-body">{fact.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+            <div className="flex flex-col gap-2 px-3">
+              <h3 className="border-b border-line pb-2 font-pixel text-lead text-ink">Or find me here</h3>
+              <ul className="flex flex-wrap gap-4">
+                {LINKS.map((l) => (
+                  <li key={l.label}>
+                    <a href={l.href} className={link}>
+                      {l.label === "Email" ? CONTACT_EMAIL : l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            </div>
+            </div>
+          </Window>
+
+          {/* ---------- desktop icons: back to the home desktop and its windows ---------- */}
+          <nav aria-label="Desktop" className="flex flex-wrap items-end gap-8">
+            {/* One set by Alisa: monitor, star, bunny — pixel art on one 140×170 frame in ink
+                (the monitor's screen in accent). 56px wide: each art pixel is exactly 4 screen px. */}
+            <DesktopIcon label="Desktop" icon={iconDesktop} iconWidth={56} onClick={() => router.push("/")} />
+            <DesktopIcon label="My projects" icon={iconProjects} iconWidth={56} onClick={home("projects")} />
+            <DesktopIcon label="About me" icon={iconAbout} iconWidth={56} onClick={home("about")} />
+          </nav>
+        </section>
+      </div>
+
+      {/* On phones and tablets the quick bar keeps only «Start»: the form is right here. */}
+      <Taskbar startItems={startItems} quickItems={[]} links={LINKS} owner={OWNER} />
+    </>
+  );
+}

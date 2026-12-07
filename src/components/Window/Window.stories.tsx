@@ -12,6 +12,8 @@ const description = `
 - \`onClose\` — якщо задано, хрестик стає кнопкою «Закрити».
 - \`closeLabel\` — підпис хрестика для екранних читачів, за замовчуванням \`Close {title}\`.
 - \`onMinimize\` — якщо задано, «_» стає кнопкою «Згорнути»: менеджер вікон ховає вікно в його кнопку на панелі задач (Taskbar).
+- \`maximizeHref\` — адреса повної сторінки вікна (напр. \`/contact\`): «□» стає посиланням «Розгорнути», яке відкриває вікно на всю сторінку. Без неї «□» декоративна.
+- \`maximizeLabel\` — підпис «□» для екранних читачів, за замовчуванням \`Open {title} as a full page\`.
 - \`minimizeLabel\` — підпис «_» для екранних читачів, за замовчуванням \`Minimize {title}\`.
 - \`closeOnly\` — лише хрестик, без «_» і «□» (\`false\` за замовчуванням): діалогове вікно, як помилка в Windows 98. Так зроблено ErrorWindow.
 - \`titleAs\` — \`"p"\` (за замовчуванням) або \`"h2"\`, коли назва вікна — заголовок картки.
@@ -56,6 +58,8 @@ const meta = {
     onMinimize: { control: false },
     minimizeLabel: { control: "text" },
     closeOnly: { control: "boolean" },
+    maximizeHref: { control: "text" },
+    maximizeLabel: { control: "text" },
   },
   args: {
     title: "info.exe",

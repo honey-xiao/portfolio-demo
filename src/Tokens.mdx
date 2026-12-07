@@ -74,24 +74,25 @@ import { Meta, ColorPalette, ColorItem, Typeset } from "@storybook/addon-docs/bl
   sampleText="mobile > book discussion app"
 />
 
-### font-terminal — заголовок терміналу
+### font-terminal — заголовок терміналу і заголовки внутрішніх сторінок
 
 <Typeset
   fontFamily="var(--font-terminal)"
   fontWeight={400}
-  fontSizes={["var(--text-heading)"]}
-  sampleText="cmd.exe"
+  fontSizes={["var(--text-heading)", "var(--text-title)"]}
+  sampleText="C:\Alisa> write_me_"
 />
 
 ## Шкала тексту
 
-Кожен розмір уже містить свою висоту рядка, трекінг і жирність. `text-display` гнучкий: на телефоні менший, щоб «Portfolio» вміщалося в один рядок, а на «столі» першого екрана — повного розміру.
+Кожен розмір уже містить свою висоту рядка, трекінг і жирність. `text-display` гнучкий: на телефоні менший, щоб «Portfolio» вміщалося в один рядок, а на «столі» першого екрана — повного розміру. `text-title` — заголовок внутрішньої сторінки («Контакти», «Про мене»): теж гнучкий, 40px на телефоні і 56px на ширших екранах, щоб рядок-термінал «C:\Alisa> write_me_» стояв в один рядок.
 
 <div className="sb-unstyled flex flex-col gap-4 overflow-x-auto bg-canvas p-6 text-ink">
   <p className="font-sans text-caption">text-caption — Client project, in progress.</p>
   <p className="font-sans text-body">text-body — Hi! I’m Alisa, or Xiao. I make websites and mobile apps.</p>
   <p className="font-sans text-lead">text-lead — An app for discussing books with other readers.</p>
   <p className="font-pixel text-heading">text-heading — info.exe</p>
+  <p className="font-terminal text-title">C:\Alisa&gt; write_me_</p>
   <p className="font-pixel text-display">Portfolio</p>
 </div>
 

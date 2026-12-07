@@ -33,7 +33,8 @@ export type TaskbarProps = {
   startItems: TaskbarStartItem[];
   /**
    * Кнопки міні-панелі для телефону й планшета (нижче `xl`): коротка навігація поруч зі «Start»
-   * (About, Projects, Write me). Без них міні-панелі немає, «Start» лишається у футері.
+   * (About, Projects, Write me). Порожній список — міні-панель лише зі «Start» (сторінка «Контакти»).
+   * Без пропа міні-панелі немає, «Start» лишається у футері.
    */
   quickItems?: TaskbarStartItem[];
   /** Посилання в треї (і внизу меню Start): соцмережі й пошта. */
@@ -186,7 +187,7 @@ function StartMenu({
  */
 export function Taskbar({
   startItems,
-  quickItems = [],
+  quickItems,
   links,
   owner,
   year,
@@ -201,7 +202,7 @@ export function Taskbar({
         className="relative z-10 flex flex-wrap items-center gap-3 border-t border-line bg-surface p-2 shadow-bevel xl:sticky xl:bottom-0"
       >
         {/* ---------- Start: here on the desktop; below xl it lives on the quick bar ---------- */}
-        <div className={quickItems.length > 0 ? "max-xl:hidden" : undefined}>
+        <div className={quickItems ? "max-xl:hidden" : undefined}>
           <StartMenu startItems={startItems} links={links} />
         </div>
 
@@ -241,7 +242,7 @@ export function Taskbar({
       </footer>
 
       {/* ---------- quick bar (below xl): Start + quick buttons, stuck to the bottom of the screen ---------- */}
-      {quickItems.length > 0 && (
+      {quickItems && (
         <nav
           aria-label="Quick menu"
           className="sticky bottom-0 z-10 flex items-center gap-2 border-t border-line bg-surface p-2 shadow-bevel xl:hidden"

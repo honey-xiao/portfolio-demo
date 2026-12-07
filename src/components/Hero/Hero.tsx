@@ -43,10 +43,10 @@ import {
   type ProjectKind,
 } from "@/components/ProjectWindow/ProjectWindow";
 import { SpeechBubble } from "@/components/SpeechBubble/SpeechBubble";
-import { Taskbar, type TaskbarLink } from "@/components/Taskbar/Taskbar";
+import { Taskbar } from "@/components/Taskbar/Taskbar";
 import { Terminal } from "@/components/Terminal/Terminal";
-import { CONTACT_EMAIL, type ContactData } from "@/lib/contact";
-import { sendContact } from "@/lib/sendContact";
+import { CONTACT_EMAIL } from "@/lib/contact";
+import { FAILED_TEXT, LINKS, OWNER, sendRequest } from "@/lib/site";
 import { WatchingBunny } from "@/components/WatchingBunny/WatchingBunny";
 import { Window } from "@/components/Window/Window";
 import { useDraggable } from "./useDraggable";
@@ -64,19 +64,6 @@ const DESKTOP_MEDIA = "(min-width: 1280px)";
 const STACKED_MEDIA = "(max-width: 1279.98px)";
 
 const EMAIL = CONTACT_EMAIL;
-
-/*
- * Footer links (the taskbar tray and the bottom of the Start menu). A link shows up once its
- * address is filled in.
- */
-const LINKEDIN_URL = "https://www.linkedin.com/in/alisa-hordon/";
-const BEHANCE_URL = "https://www.behance.net/alisahordon";
-const LINKS: TaskbarLink[] = [
-  { label: "LinkedIn", href: LINKEDIN_URL },
-  { label: "Behance", href: BEHANCE_URL },
-  { label: "Email", href: `mailto:${EMAIL}` },
-].filter((link) => link.href);
-const OWNER = "Alisa Hordon (Xiao)";
 
 const INFO = { left: 28, top: 28, width: 878, screenH: 392 };
 const TERMINAL = { left: 1062, top: 28, width: 350 };
@@ -221,17 +208,6 @@ const showByAddress = (id: WinId) => {
   window.location.hash = id;
 };
 
-/*
- * Contact request: the Server Action emails it to Alisa through Resend (src/lib/sendContact.ts).
- * Any failure (no key, an exception, an error from Resend) comes back as ok: false → the form
- * keeps everything typed and shows FAILED_TEXT above it.
- */
-const sendRequest = async (data: ContactData) => {
-  const { ok } = await sendContact(data);
-  if (!ok) throw new Error("Contact request not sent");
-};
-const FAILED_TEXT = `Your request wasn’t sent. Try again or write to Alisa at ${EMAIL}`;
-
 /* ---------- About me: tools (Alisa’s pixel icons), short facts and the text (the avatar blinks and breathes) ---------- */
 const ABOUT_FACTS = [
   { label: "Type", value: "UI/UX designer" },
@@ -343,6 +319,20 @@ export function Hero() {
       );
     });
   };
+
+  // Coming from another page with "/#projects" (its Start menu): on the desktop that's "My projects".
+  useEffect(() => {
+    if (window.location.hash !== "#projects" || !window.matchMedia(DESKTOP_MEDIA).matches) return;
+    // Clear the address in the same step that opens the windows: a cancelled run leaves it alone.
+    const frame = requestAnimationFrame(() => {
+      const { pathname, search } = window.location;
+      window.history.replaceState(window.history.state, "", pathname + search);
+      openAllProjects();
+    });
+    return () => cancelAnimationFrame(frame);
+    // once, on arrival
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /*
    * Error windows: the ones still open (indexes into ERROR_STACK). On the desktop each one can be
@@ -673,6 +663,7 @@ export function Hero() {
               failedText={FAILED_TEXT}
               onClose={() => wm.close("contact")}
               onMinimize={() => wm.minimize("contact")}
+              maximizeHref="/contact"
               maxHeight={CHAT.screenH}
             />
           </ManagedWindow>
