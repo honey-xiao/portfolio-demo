@@ -359,13 +359,13 @@ export function Hero() {
 
   /**
    * Start menu: on the desktop straight through its window manager, else by address.
-   * «Write me» (here and on the quick bar) leads to the Contacts page (/contact).
+   * «About me» and «Write me» (here and on the quick bar) lead to their pages (/about, /contact).
    */
   const isDesktop = () => window.matchMedia(DESKTOP_MEDIA).matches;
   const startItems = [
     {
       label: "About me",
-      onSelect: () => (isDesktop() ? wm.open("about") : showByAddress("about")),
+      onSelect: () => router.push("/about"),
     },
     {
       label: "My projects",
@@ -638,6 +638,7 @@ export function Hero() {
               tools={ABOUT_TOOLS}
               onClose={() => wm.close("about")}
               onMinimize={() => wm.minimize("about")}
+              maximizeHref="/about"
             >
               {ABOUT_TEXT}
             </AboutWindow>

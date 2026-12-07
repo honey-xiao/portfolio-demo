@@ -12,7 +12,7 @@ const description = `
 - \`disabled\` — \`false\` за замовчуванням.
 - \`disabledReason\` — чому кнопка недоступна, за замовчуванням «This action is not available yet.».
 - \`type\` — \`"button"\` (за замовчуванням) або \`"submit"\` у формі.
-- \`variant\` — \`"default"\` (за замовчуванням) або \`"menu"\` — рядок меню Start на панелі задач.
+- \`variant\` — \`"default"\` (за замовчуванням), \`"menu"\` — рядок меню Start на панелі задач, або \`"icon"\` — лише піксельний значок без підкладки й фаски (кнопки плеєра MusicPlayer): значок \`ink\`, наведення й \`pressed\` — \`accent\`, натискання — зсув на піксель униз, фокус — пунктир \`accent\`, недоступна — \`ink-muted\`. \`size\` на нього не впливає (відступ 2); назва кнопки — \`sr-only\` текст поруч зі значком.
 - \`pressed\` — кнопка-перемикач (\`aria-pressed\`); \`true\` — натиснута. На панелі задач так позначено активне вікно.
 - \`fullWidth\` — на всю ширину батька (\`false\` за замовчуванням): ряд кнопок однієї ширини, як у info.exe.
 - \`expanded\` і \`controls\` — кнопка відкриває меню (\`aria-expanded\`, \`aria-controls\`); відкрите — кнопка натиснута. Так працює «Start».
@@ -59,7 +59,7 @@ const meta = {
     children: { control: "text" },
     onClick: { control: false },
     type: { control: false },
-    variant: { control: "select", options: ["default", "menu"] },
+    variant: { control: "select", options: ["default", "menu", "icon"] },
     pressed: { control: "boolean" },
     expanded: { control: "boolean" },
     controls: { control: false },

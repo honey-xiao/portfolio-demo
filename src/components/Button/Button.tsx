@@ -3,7 +3,7 @@
 import { useId, type ReactNode } from "react";
 
 export type ButtonSize = "sm" | "md" | "lg";
-export type ButtonVariant = "default" | "menu";
+export type ButtonVariant = "default" | "menu" | "icon";
 
 export type ButtonProps = {
   /** Текст кнопки. */
@@ -36,6 +36,9 @@ export type ButtonProps = {
   /**
    * Вигляд. `default` — опукла кнопка з фаскою. `menu` — рядок меню (меню Start на панелі
    * задач): пласка, на всю ширину, текст зліва; наведення — фон `accent`, текст `on-accent`.
+   * `icon` — лише піксельний значок без підкладки й фаски (кнопки плеєра): значок `ink`,
+   * наведення й натиснута (`pressed`) — `accent`, при натисканні зсувається на піксель униз;
+   * назву кнопки дає `sr-only` текст у `children`. Розмір не впливає: відступ 2 з усіх боків.
    * @default "default"
    */
   variant?: ButtonVariant;
@@ -64,7 +67,7 @@ const focus =
 const disabledLook =
   "aria-disabled:cursor-not-allowed aria-disabled:bg-line aria-disabled:text-ink-muted aria-disabled:shadow-none";
 
-const variants: Record<ButtonVariant, string> = {
+const variants: Record<Exclude<ButtonVariant, "icon">, string> = {
   default:
     "inline-flex items-center justify-center whitespace-nowrap rounded-control font-sans text-ink " +
     "bg-canvas shadow-bevel " +
@@ -80,6 +83,12 @@ const variants: Record<ButtonVariant, string> = {
     focus +
     disabledLook,
 };
+
+const iconVariant =
+  "inline-flex items-center justify-center rounded-control p-2 text-ink " +
+  "not-aria-disabled:hover:text-accent not-aria-disabled:active:translate-y-px aria-pressed:text-accent " +
+  focus +
+  "aria-disabled:cursor-not-allowed aria-disabled:text-ink-muted";
 
 const sizes: Record<ButtonSize, string> = {
   // Narrow sideways, the same text and a finger-sized height: the quick bar on phones.
@@ -109,7 +118,10 @@ export function Button({
   fullWidth = false,
 }: ButtonProps) {
   const reasonId = useId();
-  const className = `${variants[variant]} ${sizes[size]}${fullWidth ? " w-full" : ""}`;
+  const className =
+    variant === "icon"
+      ? iconVariant
+      : `${variants[variant]} ${sizes[size]}${fullWidth ? " w-full" : ""}`;
 
   if (disabled) {
     return (

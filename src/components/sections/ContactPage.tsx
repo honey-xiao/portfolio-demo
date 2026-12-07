@@ -60,7 +60,7 @@ export function ContactPage() {
   const router = useRouter();
   const home = (hash: string) => () => router.push(`/#${hash}`);
   const startItems = [
-    { label: "About me", onSelect: home("about") },
+    { label: "About me", onSelect: () => router.push("/about") },
     { label: "My projects", onSelect: home("projects") },
     { label: "Write me", onSelect: () => document.getElementById("contact-name")?.focus() },
   ];
@@ -145,7 +145,7 @@ export function ContactPage() {
                 (the monitor's screen in accent). 56px wide: each art pixel is exactly 4 screen px. */}
             <DesktopIcon label="Desktop" icon={iconDesktop} iconWidth={56} onClick={() => router.push("/")} />
             <DesktopIcon label="My projects" icon={iconProjects} iconWidth={56} onClick={home("projects")} />
-            <DesktopIcon label="About me" icon={iconAbout} iconWidth={56} onClick={home("about")} />
+            <DesktopIcon label="About me" icon={iconAbout} iconWidth={56} onClick={() => router.push("/about")} />
           </nav>
         </section>
       </div>
