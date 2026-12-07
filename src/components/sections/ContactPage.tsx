@@ -6,8 +6,8 @@ import iconDesktop from "@/assets/contact/icon-desktop.svg";
 import iconProjects from "@/assets/contact/icon-projects.svg";
 import { ChatWindow } from "@/components/ChatWindow/ChatWindow";
 import { DesktopIcon } from "@/components/DesktopIcon/DesktopIcon";
-import { Taskbar } from "@/components/Taskbar/Taskbar";
 import { Window } from "@/components/Window/Window";
+import { usePageTaskbar } from "@/components/sections/SiteFooter";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { FAILED_TEXT, LINKS, OWNER, sendRequest } from "@/lib/site";
 
@@ -64,6 +64,9 @@ export function ContactPage() {
     { label: "My projects", onSelect: home("projects") },
     { label: "Write me", onSelect: () => document.getElementById("contact-name")?.focus() },
   ];
+  // The footer lives in the layout. On phones and tablets its quick bar keeps only «Start»:
+  // the form is right here.
+  usePageTaskbar({ startItems, quickItems: [] });
 
   return (
     <>
@@ -149,9 +152,6 @@ export function ContactPage() {
           </nav>
         </section>
       </div>
-
-      {/* On phones and tablets the quick bar keeps only «Start»: the form is right here. */}
-      <Taskbar startItems={startItems} quickItems={[]} links={LINKS} owner={OWNER} />
     </>
   );
 }

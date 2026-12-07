@@ -29,11 +29,11 @@ import { ManagedWindow, useWindowManager } from "@/components/Hero/windowManager
 import { MochiWindow } from "@/components/MochiWindow/MochiWindow";
 import { MusicPlayer, type Track } from "@/components/MusicPlayer/MusicPlayer";
 import { SpeechBubble } from "@/components/SpeechBubble/SpeechBubble";
-import { Taskbar } from "@/components/Taskbar/Taskbar";
 import { Terminal } from "@/components/Terminal/Terminal";
 import { WatchingBunny } from "@/components/WatchingBunny/WatchingBunny";
 import { Window } from "@/components/Window/Window";
-import { LINKS, OWNER } from "@/lib/site";
+import { usePageTaskbar } from "@/components/sections/SiteFooter";
+import { OWNER } from "@/lib/site";
 
 /*
  * Layout geometry (not design tokens): the desktop is Alisa's 1440×1024 Figma frame, scaled to the
@@ -372,6 +372,20 @@ export function AboutPage() {
     else if (wm.top === win) wm.minimize(win);
     else wm.front(win);
   };
+  // The footer lives in the layout. On phones and tablets its quick bar keeps only «Start»,
+  // like on Contacts.
+  usePageTaskbar({
+    startItems,
+    quickItems: [],
+    windows: wm.taskOrder.map((id) => ({
+      id,
+      title: fileOf(id).title,
+      minimized: wm.isMinimized(id),
+      active: wm.top === id,
+    })),
+    onWindowClick: onTaskbarWindow,
+    windowRef: (id) => wm.dockRef(id as FileId),
+  });
 
   const icon = (f: File) => (
     <DesktopIcon
@@ -495,22 +509,6 @@ export function AboutPage() {
           </div>
         </div>
       </section>
-
-      {/* On phones and tablets the quick bar keeps only «Start», like on Contacts. */}
-      <Taskbar
-        startItems={startItems}
-        quickItems={[]}
-        links={LINKS}
-        owner={OWNER}
-        windows={wm.taskOrder.map((id) => ({
-          id,
-          title: fileOf(id).title,
-          minimized: wm.isMinimized(id),
-          active: wm.top === id,
-        }))}
-        onWindowClick={onTaskbarWindow}
-        windowRef={(id) => wm.dockRef(id as FileId)}
-      />
     </>
   );
 }

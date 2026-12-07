@@ -56,4 +56,4 @@
 
 ## Футер
 
-Та сама панель задач: меню Start — Desktop (на головну), My projects (`/#projects`), Write me (`/contact`). На «столі» — кнопки відкритих вікон. Нижче 1280 — міні-панель лише зі «Start».
+Спільний футер усіх сторінок — панель задач з `src/app/layout.tsx` (опис — [layout.md](layout.md)); сторінка дає йому свої пункти (`usePageTaskbar`): меню Start — Desktop (на головну), My projects (`/#projects`), Write me (`/contact`). На «столі» — кнопки відкритих вікон. Нижче 1280 — міні-панель лише зі «Start».

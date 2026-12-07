@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SiteFrame } from "@/components/sections/SiteFooter";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
@@ -12,7 +13,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${fontVariables} h-full antialiased`}>
       <body className="min-h-full bg-canvas font-sans text-body text-ink">
-        {children}
+        {/* Every page: its own <main>, then the shared footer (the taskbar). */}
+        <SiteFrame>{children}</SiteFrame>
       </body>
     </html>
   );

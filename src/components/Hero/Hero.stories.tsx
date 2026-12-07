@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { SiteFrame } from "@/components/sections/SiteFooter";
 import { Hero } from "./Hero";
 
 const description = `
@@ -28,10 +29,13 @@ const description = `
 
 **Коли ні.** Поза першим екраном головної сторінки. Обидві розкладки зручно перевіряти кнопкою Viewport у тулбарі Storybook (Small mobile, Tablet, Desktop).
 
+**Футер.** Панель задач під Hero стоїть не в самій секції, а в \`src/app/layout.tsx\` (спільна для всіх сторінок); Hero передає їй свої пункти «Start», міні-панель і кнопки вікон хуком \`usePageTaskbar\`. В історії її показує обгортка \`SiteFrame\`, як на сайті.
+
 **Як брати в код.**
 \`\`\`tsx
 import { Hero } from "@/components/Hero/Hero";
 
+// src/app/page.tsx — футер додає layout
 <main>
   <Hero />
 </main>
@@ -42,7 +46,19 @@ const meta = {
   title: "Sections/Hero",
   component: Hero,
   tags: ["autodocs"],
+  // The footer lives in the site layout: SiteFrame adds it here the same way.
+  decorators: [
+    (Story) => (
+      <SiteFrame>
+        <main>
+          <Story />
+        </main>
+      </SiteFrame>
+    ),
+  ],
   parameters: {
+    // Hero and the footer use the App Router (next/navigation): Storybook mocks it.
+    nextjs: { appDirectory: true },
     layout: "fullscreen",
     docs: { description: { component: description } },
   },

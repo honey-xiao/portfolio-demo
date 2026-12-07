@@ -44,10 +44,10 @@ import {
   type ProjectKind,
 } from "@/components/ProjectWindow/ProjectWindow";
 import { SpeechBubble } from "@/components/SpeechBubble/SpeechBubble";
-import { Taskbar } from "@/components/Taskbar/Taskbar";
+import { usePageTaskbar } from "@/components/sections/SiteFooter";
 import { Terminal } from "@/components/Terminal/Terminal";
 import { CONTACT_EMAIL } from "@/lib/contact";
-import { FAILED_TEXT, LINKS, OWNER, sendRequest } from "@/lib/site";
+import { FAILED_TEXT, sendRequest } from "@/lib/site";
 import { WatchingBunny } from "@/components/WatchingBunny/WatchingBunny";
 import { Window } from "@/components/Window/Window";
 import { useDraggable } from "./useDraggable";
@@ -386,9 +386,21 @@ export function Hero() {
     else if (wm.top === win) wm.minimize(win);
     else wm.front(win);
   };
+  // The footer (taskbar) lives in the layout; the home page gives it its menu and windows.
+  usePageTaskbar({
+    startItems,
+    quickItems,
+    windows: wm.taskOrder.map((id) => ({
+      id,
+      title: taskbarTitleOf(id),
+      minimized: wm.isMinimized(id),
+      active: wm.top === id,
+    })),
+    onWindowClick: onTaskbarWindow,
+    windowRef: (id) => wm.dockRef(id as WinId),
+  });
 
   return (
-    <>
     <section
       id="hero"
       className="w-full bg-canvas pb-section"
@@ -706,21 +718,6 @@ export function Hero() {
         </div>
       </div>
     </section>
-    <Taskbar
-      startItems={startItems}
-      quickItems={quickItems}
-      links={LINKS}
-      owner={OWNER}
-      windows={wm.taskOrder.map((id) => ({
-        id,
-        title: taskbarTitleOf(id),
-        minimized: wm.isMinimized(id),
-        active: wm.top === id,
-      }))}
-      onWindowClick={onTaskbarWindow}
-      windowRef={(id) => wm.dockRef(id as WinId)}
-    />
-    </>
   );
 }
 

@@ -25,22 +25,21 @@ const description = `
 
 **Токени.** \`surface\` (панель і меню), \`line\` (верхня межа, розділювач у меню, натиснуті кнопки), \`accent\` (полоса меню, фокус), \`ink\` (текст трею), \`shadow-bevel\`, \`font-pixel\` («Start»), \`font-mono\` + \`text-caption\` (трей), відступи 2, 3, 6.
 
-**Коли використовувати.** Один раз на сторінці — як футер під першим екраном.
+**Коли використовувати.** Лише як футер сайту, один раз — у \`src/app/layout.tsx\` (через \`SiteFrame\` з \`src/components/sections/SiteFooter.tsx\`). Сторінки панель не ставлять: свої пункти «Start», міні-панель і кнопки вікон вони передають хуком \`usePageTaskbar\` (див. \`docs/layout.md\`).
 
 **Коли ні.** Навігація всередині вікон (там DesktopIcon і кнопки info.exe).
 
-**Як брати в код.**
+**Як брати в код.** Панель уже стоїть у layout; сторінка лише передає їй своє (посилання й ім'я — спільні, з \`src/lib/site.ts\`):
 \`\`\`tsx
-import { Taskbar } from "@/components/Taskbar/Taskbar";
+import { usePageTaskbar } from "@/components/sections/SiteFooter";
 
-<Taskbar
-  startItems={[{ label: "About me", onSelect: () => wm.open("about") }]}
-  links={[{ label: "Email", href: "mailto:alisahordon@gmail.com" }]}
-  owner="Alisa Hordon (Xiao)"
-  windows={wm.taskOrder.map((id) => ({ id, title: titleOf(id), minimized: wm.isMinimized(id), active: wm.top === id }))}
-  onWindowClick={onTaskbarWindow}
-  windowRef={(id) => wm.dockRef(id)}
-/>
+usePageTaskbar({
+  startItems: [{ label: "About me", onSelect: () => router.push("/about") }],
+  quickItems: [],
+  windows: wm.taskOrder.map((id) => ({ id, title: titleOf(id), minimized: wm.isMinimized(id), active: wm.top === id })),
+  onWindowClick: onTaskbarWindow,
+  windowRef: (id) => wm.dockRef(id),
+});
 \`\`\`
 `;
 
