@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import {
   useEffect,
   useLayoutEffect,
@@ -285,6 +286,7 @@ function useStageScale() {
  * проєктів), терміналом cmd.exe з контактом, стосом вікон Error і великим «Portfolio».
  */
 export function Hero() {
+  const router = useRouter();
   const { ref, scale } = useStageScale();
   const onDesktop = useIsDesktop();
   const wm = useWindowManager({
@@ -355,7 +357,10 @@ export function Hero() {
     laughTimer.current = window.setTimeout(() => setLaughing(false), LAUGH_MS);
   };
 
-  /** Start menu: on the desktop straight through its window manager, else by address. */
+  /**
+   * Start menu: on the desktop straight through its window manager, else by address.
+   * «Write me» (here and on the quick bar) leads to the Contacts page (/contact).
+   */
   const isDesktop = () => window.matchMedia(DESKTOP_MEDIA).matches;
   const startItems = [
     {
@@ -366,10 +371,7 @@ export function Hero() {
       label: "My projects",
       onSelect: () => (isDesktop() ? openAllProjects() : showByAddress("projects")),
     },
-    {
-      label: "Write me",
-      onSelect: () => (isDesktop() ? wm.open("contact") : showByAddress("contact")),
-    },
+    { label: "Write me", onSelect: () => router.push("/contact") },
   ];
   /** Quick bar on phones and tablets: the same three actions under short names. */
   const quickItems = [
@@ -455,7 +457,7 @@ export function Hero() {
                   ))}
                 </nav>
                 {/* The bunny introduces Alisa: this is also the positioning statement. */}
-                <div className="absolute" style={{ left: 188, top: 90, width: 400 }}>
+                <div className="absolute" style={{ left: 188, top: 50, width: 400 }}>
                   <SpeechBubble layout="chat" tailSide="right">
                     Hi! I’m Alisa, or Xiao — a UI/UX designer. I make websites
                     and mobile apps that are pretty, easy to use and just a
