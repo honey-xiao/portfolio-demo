@@ -28,13 +28,14 @@
 - **The job I’m after:** looking for — a full-time role in a product team; i design — mobile apps and web products for business; works — remote, on-site or hybrid; open to roles in — Slovakia, Ukraine, Czechia and Austria; can start — right away; relocation — not within Slovakia; Czechia or Ukraine — let’s discuss; Austria — open to talk, but most likely not.
 - **About me:** based in — Bratislava, Slovakia · CET (UTC+1); speaks — Ukrainian, English, Slovak.
 - **Writing to me:** replies — within 1 working day; good to mention — the role, the team and a link to the product.
-- **Or find me here:** LinkedIn, Behance, пошта.
+- **Or find me here:** пошта текстом `alisahordon@gmail.com` — посилання `mailto:`, відкриває поштову програму; поруч кнопка «Copy email» (Button `md`): копіює адресу, на 2 секунди пише «Copied!», екранні читачі чують «Email copied» (рядок `role="status"`); якщо браузер не дав скопіювати — під кнопкою текст «Couldn’t copy — select the address and copy it yourself.». Нижче — інші канали: LinkedIn, Behance. Окремі посилання — не нижчі за 24px (`min-h-6`), щоб у них легко влучити.
 
 Назва вікна коротка навмисно: заголовки вікон не переносяться, а довга назва з кнопками ширша за телефон.
 
 - **375:** на всю ширину, під формою; групи одна під одною.
 - **768 / 1024:** права з двох колонок; групи одна під одною.
 - **1440:** праві дві третини; групи у дві колонки (container query `@2xl`): зліва «The job I’m after», справа «About me», «Writing to me» і посилання.
+- **Усі ширини:** пошта й «Copy email» в одному рядку, якщо влазять (на 375 кнопка переходить під адресу); LinkedIn і Behance — рядком під ними.
 
 ## 3. Іконки «столу»
 

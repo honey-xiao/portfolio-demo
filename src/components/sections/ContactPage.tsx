@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import iconAbout from "@/assets/contact/icon-about.svg";
 import iconDesktop from "@/assets/contact/icon-desktop.svg";
 import iconProjects from "@/assets/contact/icon-projects.svg";
+import { Button } from "@/components/Button/Button";
 import { ChatWindow } from "@/components/ChatWindow/ChatWindow";
 import { DesktopIcon } from "@/components/DesktopIcon/DesktopIcon";
 import { Window } from "@/components/Window/Window";
@@ -46,9 +48,45 @@ const GROUPS: { title: string; facts: Fact[] }[] = [
   },
 ];
 
+/* min-h-6: a standalone link is at least 24px tall to tap. */
 const link =
-  "font-sans text-body text-ink underline underline-offset-2 hover:decoration-2 " +
+  "inline-flex min-h-6 items-center font-sans text-body text-ink underline underline-offset-2 hover:decoration-2 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-accent";
+
+/** How long «Copied!» stays on the button, ms. */
+const COPIED_MS = 2000;
+
+/**
+ * «Copy email»: puts the address on the clipboard. The button says «Copied!» for a moment and
+ * screen readers hear it from the status line; if the browser refuses, the line asks to copy
+ * the address by hand.
+ */
+function CopyEmail() {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const copy = async () => {
+    clearTimeout(timer.current);
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setState("copied");
+      timer.current = window.setTimeout(() => setState("idle"), COPIED_MS);
+    } catch {
+      setState("failed");
+    }
+  };
+
+  return (
+    <>
+      <Button onClick={copy}>{state === "copied" ? "Copied!" : "Copy email"}</Button>
+      <p role="status" className={state === "failed" ? "w-full font-sans text-body text-ink" : "sr-only"}>
+        {state === "copied" && "Email copied"}
+        {state === "failed" && "Couldn’t copy — select the address and copy it yourself."}
+      </p>
+    </>
+  );
+}
 
 /**
  * Сторінка «Контакти» (`/contact`) — ще один «стіл»: зліва іконка «Desktop» (назад на головну),
@@ -126,13 +164,20 @@ export function ContactPage() {
                 </dl>
               </div>
             ))}
-            <div className="flex flex-col gap-2 px-3">
+            <div className="flex flex-col gap-3 px-3">
               <h3 className="border-b border-line pb-2 font-pixel text-lead text-ink">Or find me here</h3>
-              <ul className="flex flex-wrap gap-4">
-                {LINKS.map((l) => (
+              {/* Email: the address opens the mail app; the button copies it. */}
+              <div className="flex flex-wrap items-center gap-3">
+                <a href={`mailto:${CONTACT_EMAIL}`} className={link}>
+                  {CONTACT_EMAIL}
+                </a>
+                <CopyEmail />
+              </div>
+              <ul aria-label="Other channels" className="flex flex-wrap gap-4">
+                {LINKS.filter((l) => l.label !== "Email").map((l) => (
                   <li key={l.label}>
                     <a href={l.href} className={link}>
-                      {l.label === "Email" ? CONTACT_EMAIL : l.label}
+                      {l.label}
                     </a>
                   </li>
                 ))}
