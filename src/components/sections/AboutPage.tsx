@@ -22,6 +22,7 @@ import folderPath from "@/assets/about/folders/folder-path.svg";
 import folderProcess from "@/assets/about/folders/folder-process.svg";
 import folderStory from "@/assets/about/folders/folder-story.svg";
 import folderTools from "@/assets/about/folders/folder-tools.svg";
+import { Button } from "@/components/Button/Button";
 import type { ChatMascotMood } from "@/components/ChatMascot/ChatMascot";
 import { DesktopIcon } from "@/components/DesktopIcon/DesktopIcon";
 import { useDraggable } from "@/components/Hero/useDraggable";
@@ -40,7 +41,7 @@ import { OWNER } from "@/lib/site";
  * browser width, like the home page. Positions and sizes below are where each piece sits on it.
  */
 const STAGE_W = 1440;
-const STAGE_H = 900;
+const STAGE_H = 980;
 /** The desktop stage is shown from Tailwind's `xl`; below it, the stacked column. */
 const DESKTOP_MEDIA = "(min-width: 1280px)";
 const STACKED_MEDIA = "(max-width: 1279.98px)";
@@ -49,8 +50,8 @@ const STACKED_MEDIA = "(max-width: 1279.98px)";
 const INFO = { left: 180, top: 32, width: 1080, screenH: 540 };
 /** Inside hello.exe's screen. */
 const DECOR = { left: 230, top: 50, width: 760, height: 430 };
-const BUBBLE = { left: 350, top: 36, width: 360 };
-const BUNNY = { left: 440, top: 150, width: 230 };
+const BUBBLE = { left: 300, top: 28, width: 480 };
+const BUNNY = { left: 440, top: 190, width: 230 };
 /** Stacked layout: the bunny under the bubble. */
 const BUNNY_STACKED_W = 180;
 /** Folder icons: Alisa's topic folders (190×150 art), on the desktop and in the column. */
@@ -61,6 +62,8 @@ const FACT_W = 267;
 /** In one row, 32px apart, from hello.exe's left edge. */
 const FACT_SPOTS = [0, 1, 2].map((i) => ({ left: INFO.left + i * (FACT_W + 32), top: 612 }));
 const PLAYER = { left: 1056, top: 628, width: 356 };
+/** The call at the end: under the fun facts, as wide as their row, left of the player. */
+const CTA = { left: INFO.left, top: 760, width: 3 * FACT_W + 2 * 32 };
 /** Opened windows: a cascade from the top left, 40px right and down each. */
 const CASCADE = { left: 17, top: 27, step: 40 };
 /** Dragging: a window's titlebar always stays this far above the stage's bottom edge. */
@@ -94,9 +97,22 @@ type File = {
   body: ReactNode;
 };
 
-/** A placeholder line: what goes in this spot once the texts are written. */
-function Todo({ children }: { children: ReactNode }) {
-  return <p className="font-mono text-caption text-ink">[ {children} ]</p>;
+/*
+ * ЧЕРНЕТКА. Тексти сторінки нижче (біо, вікна-файли, репліки Моті, fun facts, заклик) —
+ * тимчасові, частково вигадані Claude, щоб сторінка не стояла з заглушками. Аліса перепише їх
+ * своїми словами до здачі ДЗ5 (критерій: «тексти твої»). Див. docs/about.md, «Тексти — чернетка».
+ */
+
+/** Recycle Bin: what Alisa doesn't do, as deleted files. */
+const BIN_FILES = [
+  { name: "skill_bars_90%.png", why: "skills don’t fit in a progress bar." },
+  { name: "dark_patterns.exe", why: "no tricks that make people click by mistake." },
+  { name: "pretty_but_useless.fig", why: "if it looks great but nobody can use it, it’s not done." },
+];
+
+/** A paragraph of a file. */
+function P({ children }: { children: ReactNode }) {
+  return <p className="font-sans text-body text-ink">{children}</p>;
 }
 
 const FILES: File[] = [
@@ -107,14 +123,17 @@ const FILES: File[] = [
     at: { left: 40, top: 24 },
     title: "my_story.exe",
     mood: "listening",
-    mochi: "Mochi’s comment on the story",
+    mochi: "This one’s the longest. Grab a tea!",
     width: 640,
     sheetH: 520,
     body: (
       <>
-        <Todo>My story — the biggest file: who I am, where I come from, what I did before design</Todo>
-        <Todo>paragraph 2</Todo>
-        <Todo>paragraph 3</Todo>
+        <P>Hi again! I’m Alisa Hordon — friends call me Xiao. I’m a UI/UX designer from Ukraine, living in Bratislava.</P>
+        <P>
+          For about five years I wrote novels. Writing taught me to think about the reader first: what they already
+          know, where they might get lost and what keeps them going. Today I do the same with interfaces.
+        </P>
+        <P>I love products where a person comes with a messy task and leaves with a calm “oh, that was easy”.</P>
       </>
     ),
   },
@@ -125,10 +144,21 @@ const FILES: File[] = [
     at: { left: 40, top: 144 },
     title: "my_path.exe",
     mood: "listening",
-    mochi: "Mochi’s comment on the path",
+    mochi: "Spoiler: there were detours.",
     width: 520,
     sheetH: 400,
-    body: <Todo>My path into design: the steps from the first interest to the course and the first cases</Todo>,
+    body: (
+      <>
+        <P>
+          I started out in food service, then went to architecture school — and found out I love designing spaces
+          for people, but not the endless rules. Interfaces gave me the same feeling with more freedom.
+        </P>
+        <P>
+          I took the UI/UX course at GoIT, designed Folio — a book club app — from research to UI, worked on a mobile
+          app for the Old Lion Publishing House and now I’m designing LorryDesk, a web product for logistics.
+        </P>
+      </>
+    ),
   },
   {
     id: "process",
@@ -137,10 +167,19 @@ const FILES: File[] = [
     at: { left: 40, top: 264 },
     title: "how_i_work.exe",
     mood: "confused",
-    mochi: "Mochi’s comment on the process",
+    mochi: "I peeked. It’s very organised. Suspiciously organised.",
     width: 520,
     sheetH: 400,
-    body: <Todo>How I work: my process step by step (we can drop this file if it stays empty)</Todo>,
+    body: (
+      <>
+        <P>I start with questions: who is this for, and what are they trying to get done?</P>
+        <P>
+          Then come research, quick sketches, a flow and a wireframe. I send people small pieces of the design early
+          to see if it matches their vibe — fixing a sketch is cheaper than fixing a finished screen.
+        </P>
+        <P>After that: the UI, a prototype and a test with real people.</P>
+      </>
+    ),
   },
   {
     id: "tools",
@@ -149,10 +188,17 @@ const FILES: File[] = [
     at: { left: 156, top: 24 },
     title: "tools.exe",
     mood: "party",
-    mochi: "Mochi’s comment on the tools",
+    mochi: "Ooh, shiny tools!",
     width: 520,
     sheetH: 400,
-    body: <Todo>Tools: what I design with and what for</Todo>,
+    body: (
+      <>
+        <P>Figma is where everything lives: wireframes, the UI, components and prototypes.</P>
+        <P>FigJam is for messy thinking — user flows, research notes and sticky-note storms.</P>
+        <P>AI helps me draft copy and try ideas faster, but the decisions stay mine.</P>
+        <P>And pixel art is my favourite way to give a product its own character — like the bunny on this site.</P>
+      </>
+    ),
   },
   {
     id: "creepy",
@@ -161,10 +207,21 @@ const FILES: File[] = [
     at: { left: 156, top: 144 },
     title: "creepy_cute.exe",
     mood: "party",
-    mochi: "Mochi’s comment on creepy cute",
+    mochi: "My favourite folder. Don’t tell the others.",
     width: 520,
     sheetH: 400,
-    body: <Todo>Creepy cute: my style, pictures and illustrations (maybe)</Todo>,
+    body: (
+      <>
+        <P>
+          I love things that are sweet at first glance and a little strange at the second: a bunny with a third eye,
+          a cat with bat wings, flowers that look back at you.
+        </P>
+        <P>
+          In products I keep it light — one odd detail is enough to make a screen memorable. Don’t worry: the
+          usability stays boring in the best way.
+        </P>
+      </>
+    ),
   },
   {
     id: "bin",
@@ -174,16 +231,16 @@ const FILES: File[] = [
     at: { left: 924, top: 396 },
     title: "recycle_bin.exe",
     mood: "confused",
-    mochi: "Mochi’s comment on the bin",
+    mochi: "Why are these in the bin? …Oh. Good.",
     width: 480,
     sheetH: 400,
     body: (
       <>
         <p className="font-mono text-caption text-ink">C:\Alisa\Recycle Bin — deleted for good:</p>
         <ul className="flex flex-col gap-2">
-          {[1, 2, 3].map((n) => (
-            <li key={n}>
-              <Todo>deleted_file_{n}: something I don’t do</Todo>
+          {BIN_FILES.map((f) => (
+            <li key={f.name} className="font-sans text-body text-ink">
+              <span className="font-mono text-caption">{f.name}</span> — {f.why}
             </li>
           ))}
         </ul>
@@ -199,9 +256,22 @@ const fileOf = (id: FileId) => FILES.find((f) => f.id === id)!;
 const pathOf = (f: File) => `hello > ${f.label.toLowerCase()}`;
 
 /** Fun facts: dark cmd.exe notes. */
-const FACTS = ["fun fact #1", "fun fact #2", "fun fact #3"];
+const FACTS = [
+  "I wrote novels for about five years. Some of them even have endings.",
+  "I tried architecture school before design — too many rules, not enough bunnies.",
+  "I draw every bunny on this site pixel by pixel.",
+];
 
-const GREETING = "Hi! Here you can get to know me better.";
+/** The bunny's bio: who Alisa is and what drives her, in her own voice (draft). */
+const GREETING =
+  "I used to build worlds in my novels. Now I build interfaces people don’t get lost in — websites and mobile apps that are easy to use, with a little spooky charm.";
+
+/** The call at the end of the page, above the «Write me» button. */
+const CTA_TEXT =
+  "Looking for a designer for your product team? Tell me about the role — I reply within 1 working day.";
+
+/** Under the heading: the full name, visible (the heading itself is a cmd prompt). */
+const SUBTITLE = `${OWNER} · UI/UX designer from Bratislava`;
 
 /** Scales the fixed 1440×1024 desktop to the page width. */
 function useStageScale() {
@@ -313,12 +383,30 @@ function Backdrop() {
   );
 }
 
+/**
+ * The call at the end of the page: a window of its own (on the window body, not the busy
+ * background), with «Write me» to the Contacts page.
+ */
+function CallToAction() {
+  return (
+    <Window title="write_me.exe" titleAs="h2">
+      <div className="flex flex-wrap items-center justify-between gap-4 px-3 pb-3">
+        <div className="flex flex-col gap-2">
+          <p className="font-pixel text-lead text-ink">Let’s work together</p>
+          <p className="font-sans text-body text-ink">{CTA_TEXT}</p>
+        </div>
+        <Button href="/contact">Write me</Button>
+      </div>
+    </Window>
+  );
+}
+
 /** A fun fact: a dark cmd.exe note. */
 function Fact({ n, text }: { n: number; text: string }) {
   return (
     <Terminal title={`fun_fact_${n}`}>
       {/* Light text of the terminal (line on ink), not Todo's ink. */}
-      <p>[ {text} ]</p>
+      <p>{text}</p>
     </Terminal>
   );
 }
@@ -405,8 +493,9 @@ export function AboutPage() {
       <section aria-label={`About me — ${OWNER}, UI/UX designer`} className="relative w-full bg-canvas pb-section">
         <Backdrop />
         {/* Heading: top left over the content column, like on Contacts (both layouts). */}
-        <header className="relative mx-auto w-full max-w-content px-4 pt-4 md:px-8 md:pt-8">
+        <header className="relative mx-auto flex w-full max-w-content flex-col gap-2 px-4 pt-4 md:px-8 md:pt-8">
           <Prompt />
+          <p className="font-sans text-body text-ink">{SUBTITLE}</p>
         </header>
 
         {/* Below 1280px the desktop is too small to read: the same pieces stack in a column. */}
@@ -476,6 +565,11 @@ export function AboutPage() {
               }}
             >
               <Player />
+            </div>
+
+            {/* ---------- the call at the end: a window under the notes, on to Contacts ---------- */}
+            <div className="absolute" style={{ ...CTA, zIndex: 1 }}>
+              <CallToAction />
             </div>
 
             {/* ---------- the files (open from the folders) ---------- */}
@@ -602,6 +696,7 @@ function AboutStacked() {
       <div className="w-full" style={{ maxWidth: NOTE_MAX_W }}>
         <Player />
       </div>
+      <CallToAction />
 
       {/* ---------- windows: a modal over the dimmed screen ---------- */}
       <dialog
