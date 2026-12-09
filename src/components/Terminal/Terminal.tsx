@@ -29,10 +29,18 @@ export type TerminalProps = {
 };
 
 /**
+ * Keyboard focus on the links inside the dark window: a dashed `line` outline.
+ * Not `accent`: on the `ink` background it gives only 2.08:1, `line` gives 9.37:1 (3:1 needed).
+ */
+const linkFocus =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-line";
+
+/**
  * Темне вікно cmd.exe з контактом: формат роботи, статус, пошта і кнопка «Send message».
  * З `children` замість `email` — темна заметка зі своїм текстом (fun facts на «Про мене»).
  * Рядки команд набрані декоративним JetBrains Mono (не токен).
  * Стани як у Window: наведення — суцільна рамка `accent`, фокус усередині — пунктирна.
+ * Посилання всередині (пошта, «Send message») на фокусі з клавіатури — пунктир `line`.
  */
 export function Terminal({
   title = "cmd.exe",
@@ -71,7 +79,7 @@ export function Terminal({
                 {"> email: "}
                 <a
                   href={`mailto:${email}`}
-                  className="hover:underline max-xl:relative max-xl:after:absolute max-xl:after:inset-x-0 max-xl:after:-inset-y-4"
+                  className={`hover:underline ${linkFocus} max-xl:relative max-xl:after:absolute max-xl:after:inset-x-0 max-xl:after:-inset-y-4`}
                 >
                   {email}
                 </a>
@@ -86,7 +94,7 @@ export function Terminal({
         {email && (
           <a
             href={messageHref}
-            className={`pr-6 text-body whitespace-nowrap text-canvas hover:text-line max-xl:relative max-xl:after:absolute max-xl:after:inset-x-0 max-xl:after:-inset-y-3 ${jetbrainsMono.className}`}
+            className={`pr-6 text-body whitespace-nowrap text-canvas hover:text-line ${linkFocus} max-xl:relative max-xl:after:absolute max-xl:after:inset-x-0 max-xl:after:-inset-y-3 ${jetbrainsMono.className}`}
           >
             [ Send message ]
           </a>
