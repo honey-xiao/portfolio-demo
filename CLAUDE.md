@@ -69,7 +69,7 @@
 
 - `/` — головна: «стіл» з вікнами (Hero + Taskbar) — [docs/homepage.md](docs/homepage.md).
 - `/contact` — «Контакти»: chat.exe, read_me.txt, іконки «столу» — [docs/contact.md](docs/contact.md).
-- `/about` — «Про мене»: hello.exe з папками, fun facts, плеєр — [docs/about.md](docs/about.md). Тексти — ЧЕРНЕТКА, Аліса перепише до здачі ДЗ5.
+- `/about` — «Про мене»: hello.exe з папками, fun facts, плеєр — [docs/about.md](docs/about.md). Тексти — з відповідей Аліси, лише з фактів у `docs/about-facts.md`.
 - Секції сторінок — у `src/components/sections/` (не компоненти системи, історій не потребують). Спільний футер — `SiteFrame` і `usePageTaskbar` у `SiteFooter.tsx` — [docs/layout.md](docs/layout.md). Спільне для всіх сторінок (`OWNER`, `LINKS`, `LINKEDIN_URL`, `BEHANCE_URL`, `sendRequest`, `FAILED_TEXT`) — `src/lib/site.ts`.
 
 ## Форма заявки

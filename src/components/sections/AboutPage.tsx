@@ -93,21 +93,21 @@ type File = {
   /** Desktop: window width and the tallest its sheet gets before it scrolls, px. */
   width: number;
   sheetH: number;
-  /** The file itself. Placeholders for now: the texts come later. */
+  /** The file itself. */
   body: ReactNode;
 };
 
 /*
- * ЧЕРНЕТКА. Тексти сторінки нижче (біо, вікна-файли, репліки Моті, fun facts, заклик) —
- * тимчасові, частково вигадані Claude, щоб сторінка не стояла з заглушками. Аліса перепише їх
- * своїми словами до здачі ДЗ5 (критерій: «тексти твої»). Див. docs/about.md, «Тексти — чернетка».
+ * Тексти сторінки — з відповідей Аліси (10.12.2026), факти в docs/about-facts.md: нічого,
+ * чого там немає, сюди не пишемо. Аліса прочитала й прийняла всі тексти, разом з репліками Моті.
  */
 
 /** Recycle Bin: what Alisa doesn't do, as deleted files. */
 const BIN_FILES = [
-  { name: "skill_bars_90%.png", why: "skills don’t fit in a progress bar." },
-  { name: "dark_patterns.exe", why: "no tricks that make people click by mistake." },
-  { name: "pretty_but_useless.fig", why: "if it looks great but nobody can use it, it’s not done." },
+  { name: "tech_meets_nature_2000s.jpg", why: "never liked that era." },
+  { name: "euro_renovation_2010s.png", why: "it has its own vibe, just not mine. Stylish or cute — pick one." },
+  { name: "too_ai_looking.png", why: "looks cheap." },
+  { name: "grey.swatch", why: "the colour of dirt." },
 ];
 
 /** A paragraph of a file. */
@@ -128,12 +128,24 @@ const FILES: File[] = [
     sheetH: 520,
     body: (
       <>
-        <P>Hi again! I’m Alisa Hordon — friends call me Xiao. I’m a UI/UX designer from Ukraine, living in Bratislava.</P>
+        <P>Hi again! I’m Alisa — friends call me Xiao.</P>
         <P>
-          For about five years I wrote novels. Writing taught me to think about the reader first: what they already
-          know, where they might get lost and what keeps them going. Today I do the same with interfaces.
+          As a kid I loved drawing, but my hands had other plans. So I knitted, made beaded crafts, danced and wrote
+          fanfiction — the stories I’d love to read myself. Anything where I could show who I am.
         </P>
-        <P>I love products where a person comes with a messy task and leaves with a calm “oh, that was easy”.</P>
+        <P>
+          Maths and physics came easy at school, so I chose rules and went to architecture school. The rules were
+          there — too many of them. Every creative idea hit the statics of the building.
+        </P>
+        <P>I also tried game dev: 3D modelling, narrative design, lots of games for inspiration. Still not it.</P>
+        <P>
+          Then I joined a free GoIT marathon. The prize for finishing every task was the full course, and I told
+          myself: “If this is mine, I’ll win it.” I won.
+        </P>
+        <P>
+          In UI/UX I make things beautiful and easy to use, and the rules sit right next to the visuals. Exactly
+          what I was looking for.
+        </P>
       </>
     ),
   },
@@ -150,12 +162,23 @@ const FILES: File[] = [
     body: (
       <>
         <P>
-          I started out in food service, then went to architecture school — and found out I love designing spaces
-          for people, but not the endless rules. Interfaces gave me the same feeling with more freedom.
+          Architecture school in one example: my first project, a family house, I polished to perfection. The second
+          one was exactly the same — same bathrooms, same bedrooms, just bigger. No room to create, so I left.
         </P>
         <P>
-          I took the UI/UX course at GoIT, designed Folio — a book club app — from research to UI, worked on a mobile
-          app for the Old Lion Publishing House and now I’m designing LorryDesk, a web product for logistics.
+          Then came bars. I started at KFC with zero experience and quickly levelled up my Slovak. In my first hookah
+          bar I was only a bartender — they didn’t let me near the hookahs, sadly. But I learned priorities: a full
+          house at six and you’re alone. Need tea and lemonade? Kettle first, lemonade while it heats. I still work
+          like this.
+        </P>
+        <P>
+          The next hookah bar taught me to make hookahs, talk to people, solve problems and think fast. Now I work
+          where I can do it all: I invent cocktails and flavours, and I love a full house. Eight hookahs on the
+          tables in 15 minutes, ten cocktails in 20 — fast and right the first time, or the whole route falls apart.
+        </P>
+        <P>
+          In design: Folio is my study project, VSL — a client project from GoIT’s partners, and LorryDesk — my own
+          product with a developer. He does the tech, I do everything else, and the design is all mine.
         </P>
       </>
     ),
@@ -172,12 +195,21 @@ const FILES: File[] = [
     sheetH: 400,
     body: (
       <>
-        <P>I start with questions: who is this for, and what are they trying to get done?</P>
         <P>
-          Then come research, quick sketches, a flow and a wireframe. I send people small pieces of the design early
-          to see if it matches their vibe — fixing a sketch is cheaper than fixing a finished screen.
+          I start with research: what is needed, who needs it — and is it needed at all. Reviews of competitors show
+          what people really miss.
         </P>
-        <P>After that: the UI, a prototype and a test with real people.</P>
+        <P>If I find something that isn’t in the brief, I still bring it to the client, with arguments for why.</P>
+        <P>
+          Then a sketch, a wireframe, and I send it over: does the colour fit the style, the font, the shades? I also
+          check if people notice the CTA and find what they need as they move around the site — a tiny QA test.
+        </P>
+        <P>
+          LorryDesk is where I realised I love UX more than drawing. The brief just said “make the work easier”. I
+          don’t even have a driving licence, so I talked a lot with short-haul truck drivers about how their trips
+          go — and started thinking about flows, comfortable buttons and pauses.
+        </P>
+        <P>My favourite part is research. The part I do through gritted teeth: hunting typos — I like to move fast.</P>
       </>
     ),
   },
@@ -193,10 +225,13 @@ const FILES: File[] = [
     sheetH: 400,
     body: (
       <>
-        <P>Figma is where everything lives: wireframes, the UI, components and prototypes.</P>
-        <P>FigJam is for messy thinking — user flows, research notes and sticky-note storms.</P>
-        <P>AI helps me draft copy and try ideas faster, but the decisions stay mine.</P>
-        <P>And pixel art is my favourite way to give a product its own character — like the bunny on this site.</P>
+        <P>Figma — design.</P>
+        <P>FigJam — user flows and matrices, so the transitions are easy to see.</P>
+        <P>
+          AI — advice and a faster routine: competitor research, reviews, analysis, references, and describing my
+          decisions.
+        </P>
+        <P>Pixel art — I just love the style. I can’t really draw, so pixels are perfect.</P>
       </>
     ),
   },
@@ -213,13 +248,11 @@ const FILES: File[] = [
     body: (
       <>
         <P>
-          I love things that are sweet at first glance and a little strange at the second: a bunny with a third eye,
-          a cat with bat wings, flowers that look back at you.
+          Creepy cute is basically me. I love cute things: Sanrio, pink plushies, frills — Lolita style is the gold
+          standard.
         </P>
-        <P>
-          In products I keep it light — one odd detail is enough to make a screen memorable. Don’t worry: the
-          usability stays boring in the best way.
-        </P>
+        <P>And I love horror. Poppy Playtime is the best example: Huggy Wuggy and Kissy Missy are exactly this style.</P>
+        <P>When a product has room for a bit of me, I add cute pictures — they make people trust it.</P>
       </>
     ),
   },
@@ -257,14 +290,14 @@ const pathOf = (f: File) => `hello > ${f.label.toLowerCase()}`;
 
 /** Fun facts: dark cmd.exe notes. */
 const FACTS = [
-  "I wrote novels for about five years. Some of them even have endings.",
-  "I tried architecture school before design — too many rules, not enough bunnies.",
-  "I draw every bunny on this site pixel by pixel.",
+  "I’m a night owl — a very late one. Mornings are for errands, nights are for work, when nobody bothers me.",
+  "I’m allergic to the sun. Probably a vampire.",
+  "I love spices, and you can taste it in my hookahs. Sage with saffron? I’ll make you a mix like you’re at a Turkish bazaar.",
 ];
 
-/** The bunny's bio: who Alisa is and what drives her, in her own voice (draft). */
+/** The bunny's bio: who Alisa is and what drives her, in her own voice. */
 const GREETING =
-  "I used to build worlds in my novels. Now I build interfaces people don’t get lost in — websites and mobile apps that are easy to use, with a little spooky charm.";
+  "Hi! Before I design anything, I dig into people’s problems — reviews, competitors, real talks — to find what they actually need. Open a folder to dig into me.";
 
 /** The call at the end of the page, above the «Write me» button. */
 const CTA_TEXT =
