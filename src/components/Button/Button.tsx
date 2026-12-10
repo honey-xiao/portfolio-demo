@@ -3,7 +3,7 @@
 import { useId, type ReactNode } from "react";
 
 export type ButtonSize = "sm" | "md" | "lg";
-export type ButtonVariant = "default" | "menu" | "icon";
+export type ButtonVariant = "default" | "primary" | "task" | "menu" | "icon";
 
 export type ButtonProps = {
   /** Текст кнопки. */
@@ -42,7 +42,10 @@ export type ButtonProps = {
    */
   busy?: boolean;
   /**
-   * Вигляд. `default` — опукла кнопка з фаскою. `menu` — рядок меню (меню Start на панелі
+   * Вигляд. `default` — опукла кнопка з фаскою. `primary` — та сама кнопка, залита `accent`
+   * з текстом `on-accent`, наведення — фон `ink`: єдина головна дія на екрані («Write me» на панелі
+   * задач). `task` — кнопка відкритого вікна на панелі задач: як `default`, але вміст притиснутий
+   * ліворуч, перед назвою — значок вікна (його дає батько), щоб вона читалася як вкладка вікна, а не як дія. `menu` — рядок меню (меню Start на панелі
    * задач): пласка, на всю ширину, текст зліва; наведення — фон `accent`, текст `on-accent`.
    * `icon` — лише піксельний значок без підкладки й фаски (кнопки плеєра): значок `ink`,
    * наведення й натиснута (`pressed`) — `accent`, при натисканні зсувається на піксель униз;
@@ -61,6 +64,14 @@ export type ButtonProps = {
    */
   expanded?: boolean;
   /** id елемента, який відкриває кнопка (`aria-controls`), разом з `expanded`. */
+  /**
+   * Кнопка веде на сторінку, де людина вже є: `aria-current="page"`, вдавлена фаска
+   * і крапка «•» перед текстом (від `xl`: крапка відрізняє її від натиснутої кнопки активного вікна;
+   * нижче `xl` кнопок вікон немає, а на вузькій кнопці міні-панелі для неї немає місця).
+   * Лишається натискною. Для `default` і `primary`.
+   * @default false
+   */
+  current?: boolean;
   controls?: string;
   /**
    * На всю ширину батька. Так роблять ряд кнопок однієї ширини (кнопки info.exe):
@@ -75,15 +86,20 @@ const focus =
 const disabledLook =
   "aria-disabled:cursor-not-allowed aria-disabled:bg-line aria-disabled:text-ink-muted aria-disabled:shadow-none";
 
+const raised =
+  "inline-flex items-center gap-2 whitespace-nowrap rounded-control font-sans " +
+  "not-aria-disabled:active:shadow-bevel-pressed ";
+const plainFace =
+  "text-ink not-aria-disabled:hover:bg-line " +
+  // a toggle that is on, or an open menu: pressed in, like the Win98 taskbar
+  "aria-pressed:bg-line aria-pressed:shadow-bevel-pressed aria-expanded:bg-line aria-expanded:shadow-bevel-pressed ";
+
 const variants: Record<Exclude<ButtonVariant, "icon">, string> = {
-  default:
-    "inline-flex items-center justify-center whitespace-nowrap rounded-control font-sans text-ink " +
-    "bg-canvas shadow-bevel " +
-    "not-aria-disabled:hover:bg-line not-aria-disabled:active:shadow-bevel-pressed " +
-    // a toggle that is on, or an open menu: pressed in, like the Win98 taskbar
-    "aria-pressed:bg-line aria-pressed:shadow-bevel-pressed aria-expanded:bg-line aria-expanded:shadow-bevel-pressed " +
-    focus +
-    disabledLook,
+  default: raised + "justify-center " + plainFace + focus + disabledLook,
+  // on-accent on ink: 9.96:1
+  primary:
+    raised + "justify-center text-on-accent bg-accent not-aria-disabled:hover:bg-ink " + focus + disabledLook,
+  task: raised + "justify-start " + plainFace + focus + disabledLook,
   menu:
     "flex w-full items-center justify-start whitespace-nowrap rounded-control font-sans text-ink " +
     "not-aria-disabled:hover:bg-accent not-aria-disabled:hover:text-on-accent " +
@@ -99,6 +115,17 @@ const iconVariant =
   "not-aria-disabled:hover:text-accent not-aria-disabled:active:translate-y-px aria-pressed:text-accent " +
   focus +
   "aria-disabled:cursor-not-allowed aria-disabled:text-ink-muted";
+
+/**
+ * Bevel and face picked per render (two utilities for one property can't both sit in the class
+ * list): the page you are on is pressed in, and a plain face turns `line`.
+ */
+function face(variant: ButtonVariant, current: boolean) {
+  if (variant === "menu" || variant === "icon") return "";
+  const bevel = current ? " shadow-bevel-pressed" : " shadow-bevel";
+  if (variant === "primary") return bevel;
+  return bevel + (current ? " bg-line" : " bg-canvas");
+}
 
 const sizes: Record<ButtonSize, string> = {
   // Narrow sideways, the same text and a finger-sized height: the quick bar on phones.
@@ -126,13 +153,26 @@ export function Button({
   pressed,
   expanded,
   controls,
+  current = false,
   fullWidth = false,
 }: ButtonProps) {
   const reasonId = useId();
   const className =
     variant === "icon"
       ? iconVariant
-      : `${variants[variant]} ${sizes[size]}${fullWidth ? " w-full" : ""}`;
+      : `${variants[variant]} ${sizes[size]}${fullWidth ? " w-full" : ""}${face(variant, current)}`;
+  const ariaCurrent = current ? ("page" as const) : undefined;
+  const content = current ? (
+    <>
+      {/* below xl there are no window buttons to confuse it with, and a phone button has no room */}
+      <span aria-hidden="true" className="max-xl:hidden">
+        •
+      </span>
+      {children}
+    </>
+  ) : (
+    children
+  );
 
   if (disabled) {
     return (
@@ -160,8 +200,8 @@ export function Button({
 
   if (href) {
     return (
-      <a className={className} href={href}>
-        {children}
+      <a className={className} href={href} aria-current={ariaCurrent}>
+        {content}
       </a>
     );
   }
@@ -174,8 +214,9 @@ export function Button({
       aria-pressed={pressed}
       aria-expanded={expanded}
       aria-controls={controls}
+      aria-current={ariaCurrent}
     >
-      {children}
+      {content}
     </button>
   );
 }

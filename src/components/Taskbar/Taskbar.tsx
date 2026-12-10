@@ -1,6 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
+import sparkleBig from "@/assets/hero/sparkle-big.svg";
 import { Button } from "@/components/Button/Button";
 
 export type TaskbarWindow = {
@@ -21,6 +23,26 @@ export type TaskbarStartItem = {
   onSelect: () => void;
 };
 
+export type TaskbarQuickItem = {
+  /** Підпис на «столі» (About me, My projects, Write me). */
+  label: string;
+  /** Коротший підпис для міні-панелі телефона (About, Projects). @default label */
+  shortLabel?: string;
+  /** Сторінка, куди веде кнопка (`/about`, `/contact`): тоді це посилання. */
+  href?: string;
+  /** Дія замість переходу (напр. на «столі» головної — відкрити три кейси). Важливіша за `href`. */
+  onSelect?: () => void;
+  /** Людина вже на цій сторінці: кнопка вдавлена, з крапкою, `aria-current="page"`. */
+  current?: boolean;
+  /** Головна дія (Write me): Button `primary`. Одна на панелі. */
+  primary?: boolean;
+  /**
+   * Лише на «столі» (від `xl`): на міні-панелі телефона для кнопки немає місця (п'ять не влазять
+   * у 375 px), там цей перехід — у меню «Start». Так кнопка Desktop.
+   */
+  wideOnly?: boolean;
+};
+
 export type TaskbarLink = {
   /** Назва посилання в треї й у меню Start (LinkedIn, Behance, Email). */
   label: string;
@@ -32,11 +54,11 @@ export type TaskbarProps = {
   /** Пункти меню Start: відкрити вікна сайту. */
   startItems: TaskbarStartItem[];
   /**
-   * Кнопки міні-панелі для телефону й планшета (нижче `xl`): коротка навігація поруч зі «Start»
-   * (About, Projects, Write me). Порожній список — міні-панель лише зі «Start» (сторінка «Контакти»).
-   * Без пропа міні-панелі немає, «Start» лишається у футері.
+   * Кнопки швидкого переходу (як Quick Launch у Windows 98): сторінки сайту поруч зі «Start».
+   * На «столі» — у панелі між бороздками, нижче `xl` — на міні-панелі, що прилипає до низу екрана.
+   * Порожній список — лише «Start». Без пропа міні-панелі немає, «Start» лишається у футері.
    */
-  quickItems?: TaskbarStartItem[];
+  quickItems?: TaskbarQuickItem[];
   /** Посилання в треї (і внизу меню Start): соцмережі й пошта. */
   links: TaskbarLink[];
   /** Ім'я в рядку «© рік ім'я». */
@@ -133,6 +155,10 @@ function StartMenu({
     <div className="relative">
       <span ref={startRef} className="flex">
         <Button size={size} expanded={menuOpen} controls={menuId} onClick={() => setMenuOpen((o) => !o)}>
+          {/* The site's sparkle, like the Windows flag: Start reads as Start, not as one more tab.
+              Not on the phone's quick bar: there the groove sets Start apart, and the page buttons
+              need the room. */}
+          {size === "md" && <Image src={sparkleBig} alt="" unoptimized className="h-4 w-auto" />}
           <span className="font-pixel">Start</span>
         </Button>
       </span>
@@ -176,14 +202,49 @@ function StartMenu({
   );
 }
 
+/** Win98 groove between taskbar groups: a dark line and a light one, decorative. */
+function Groove() {
+  return <span aria-hidden="true" className="self-stretch border-x border-r-line border-l-ink-muted" />;
+}
+
+/** Page buttons next to Start. `compact`: the phone's quick bar (short labels, equal widths). */
+function QuickButtons({ items, compact = false }: { items: TaskbarQuickItem[]; compact?: boolean }) {
+  return items.filter((item) => !(compact && item.wideOnly)).map((item) => {
+    const label = compact ? (item.shortLabel ?? item.label) : item.label;
+    const button = (
+      <Button
+        size={compact ? "sm" : "md"}
+        fullWidth={compact}
+        variant={item.primary ? "primary" : "default"}
+        current={item.current}
+        href={item.onSelect ? undefined : item.href}
+        onClick={item.onSelect}
+      >
+        {label}
+      </Button>
+    );
+    return compact ? (
+      // flex-auto: each button grows from its own text width, so the longer labels get more room
+      <span key={item.label} className="flex min-w-0 flex-auto">
+        {button}
+      </span>
+    ) : (
+      <li key={item.label} className="flex">
+        {button}
+      </li>
+    );
+  });
+}
+
 /**
  * Панель задач Windows 98 — футер сайту (`<footer id="footer">`).
- * На «столі» (від `xl`) прилипає до низу екрана: зліва «Start» з меню (вікна сайту й посилання),
- * посередині кнопки відкритих вікон (натиснута — активне; клік згортає й розгортає), справа
+ * На «столі» (від `xl`) прилипає до низу екрана: зліва «Start» зі значком-зірочкою і меню
+ * (вікна сайту й посилання), за бороздкою — кнопки сторінок (`quickItems`: поточна вдавлена
+ * з крапкою, «Write me» залита `accent`), за другою бороздкою — кнопки відкритих вікон (натиснута — активне; клік згортає й розгортає), справа
  * простим текстом підкреслені посилання, «© рік ім'я» і годинник.
  * На телефоні й планшеті (нижче `xl`) футер — звичайний, у кінці сторінки, лише з посиланнями,
- * «©» і годинником, а до низу екрана прилипає міні-панель (`quickItems`): «Start» і кнопки
- * швидкого переходу, завжди під пальцем.
+ * «©» і годинником, а до низу екрана прилипає міні-панель: «Start», бороздка і ті самі кнопки
+ * сторінок, завжди під пальцем.
  */
 export function Taskbar({
   startItems,
@@ -206,20 +267,37 @@ export function Taskbar({
           <StartMenu startItems={startItems} links={links} />
         </div>
 
+        {/* ---------- page buttons (Quick Launch), desktop only: below xl they are on the quick bar ---------- */}
+        {quickItems && quickItems.length > 0 && (
+          <>
+            <span className="flex self-stretch max-xl:hidden">
+              <Groove />
+            </span>
+            <ul aria-label="Pages" className="flex gap-2 max-xl:hidden">
+              <QuickButtons items={quickItems} />
+            </ul>
+          </>
+        )}
+
         {/* ---------- open windows ---------- */}
         {windows.length > 0 && (
-          <ul aria-label="Open windows" className="flex flex-1 flex-wrap gap-2">
+          <>
+            <Groove />
+            <ul aria-label="Open windows" className="flex flex-1 flex-wrap gap-2">
             {windows.map((w) => (
               <li key={w.id}>
                 <span ref={windowRef?.(w.id)} className="flex">
-                  <Button pressed={w.active} onClick={() => onWindowClick?.(w.id)}>
+                  <Button variant="task" pressed={w.active} onClick={() => onWindowClick?.(w.id)}>
+                    {/* a tiny window: accent titlebar over a light body */}
+                    <span aria-hidden="true" className="size-4 border border-t-4 border-ink border-t-accent bg-line" />
                     {w.title}
                     {w.minimized && <span className="sr-only"> (minimized)</span>}
                   </Button>
                 </span>
               </li>
             ))}
-          </ul>
+            </ul>
+          </>
         )}
 
         {/* ---------- right side: links, © and the clock, plain text on the bar ---------- */}
@@ -248,13 +326,8 @@ export function Taskbar({
           className="sticky bottom-0 z-10 flex items-center gap-2 border-t border-line bg-surface p-2 shadow-bevel xl:hidden"
         >
           <StartMenu startItems={startItems} links={links} size="sm" />
-          {quickItems.map((item) => (
-            <span key={item.label} className="flex min-w-0 flex-1">
-              <Button size="sm" fullWidth onClick={item.onSelect}>
-                {item.label}
-              </Button>
-            </span>
-          ))}
+          {quickItems.length > 0 && <Groove />}
+          <QuickButtons items={quickItems} compact />
         </nav>
       )}
     </>

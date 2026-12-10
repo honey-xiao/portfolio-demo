@@ -44,7 +44,7 @@ import {
   type ProjectKind,
 } from "@/components/ProjectWindow/ProjectWindow";
 import { SpeechBubble } from "@/components/SpeechBubble/SpeechBubble";
-import { usePageTaskbar } from "@/components/sections/SiteFooter";
+import { siteQuickItems, usePageTaskbar } from "@/components/sections/SiteFooter";
 import { Terminal } from "@/components/Terminal/Terminal";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { FAILED_TEXT, sendRequest } from "@/lib/site";
@@ -373,12 +373,9 @@ export function Hero() {
     },
     { label: "Write me", onSelect: () => router.push("/contact") },
   ];
-  /** Quick bar on phones and tablets: the same three actions under short names. */
-  const quickItems = [
-    { label: "About", onSelect: startItems[0].onSelect },
-    { label: "Projects", onSelect: startItems[1].onSelect },
-    { label: "Write me", onSelect: startItems[2].onSelect },
-  ];
+  /** Page buttons next to Start; «My projects» opens the cases here instead of the link. */
+  const [deskItem, aboutItem, projectsItem, writeItem] = siteQuickItems("home");
+  const quickItems = [deskItem, aboutItem, { ...projectsItem, onSelect: startItems[1].onSelect }, writeItem];
   /** Taskbar button: a minimized window comes back, the front one minimizes, others come up. */
   const onTaskbarWindow = (id: string) => {
     const win = id as WinId;

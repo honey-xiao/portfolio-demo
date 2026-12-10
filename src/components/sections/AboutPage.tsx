@@ -33,7 +33,7 @@ import { SpeechBubble } from "@/components/SpeechBubble/SpeechBubble";
 import { Terminal } from "@/components/Terminal/Terminal";
 import { WatchingBunny } from "@/components/WatchingBunny/WatchingBunny";
 import { Window } from "@/components/Window/Window";
-import { usePageTaskbar } from "@/components/sections/SiteFooter";
+import { siteQuickItems, usePageTaskbar } from "@/components/sections/SiteFooter";
 import { OWNER } from "@/lib/site";
 
 /*
@@ -460,11 +460,10 @@ export function AboutPage() {
     else if (wm.top === win) wm.minimize(win);
     else wm.front(win);
   };
-  // The footer lives in the layout. On phones and tablets its quick bar keeps only «Start»,
-  // like on Contacts.
+  // The footer lives in the layout: the page buttons next to Start, «About me» marked as here.
   usePageTaskbar({
     startItems,
-    quickItems: [],
+    quickItems: siteQuickItems("about"),
     windows: wm.taskOrder.map((id) => ({
       id,
       title: fileOf(id).title,

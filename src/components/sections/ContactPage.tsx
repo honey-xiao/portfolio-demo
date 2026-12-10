@@ -9,7 +9,7 @@ import { Button } from "@/components/Button/Button";
 import { ChatWindow } from "@/components/ChatWindow/ChatWindow";
 import { DesktopIcon } from "@/components/DesktopIcon/DesktopIcon";
 import { Window } from "@/components/Window/Window";
-import { usePageTaskbar } from "@/components/sections/SiteFooter";
+import { siteQuickItems, usePageTaskbar } from "@/components/sections/SiteFooter";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { FAILED_TEXT, LINKS, OWNER, sendRequest } from "@/lib/site";
 
@@ -98,13 +98,14 @@ export function ContactPage() {
   const router = useRouter();
   const home = (hash: string) => () => router.push(`/#${hash}`);
   const startItems = [
+    { label: "Desktop", onSelect: () => router.push("/") },
     { label: "About me", onSelect: () => router.push("/about") },
     { label: "My projects", onSelect: home("projects") },
     { label: "Write me", onSelect: () => document.getElementById("contact-name")?.focus() },
   ];
-  // The footer lives in the layout. On phones and tablets its quick bar keeps only «Start»:
-  // the form is right here.
-  usePageTaskbar({ startItems, quickItems: [] });
+  // The footer lives in the layout: the page buttons next to Start, «Write me» marked as here
+  // (it puts the cursor into the form instead of reloading the page).
+  usePageTaskbar({ startItems, quickItems: siteQuickItems("contact", { writeMe: startItems[3].onSelect }) });
 
   return (
     <>

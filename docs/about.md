@@ -10,7 +10,7 @@
 
 Рядок терміналу «C:Alisa> about_me_» з миготливим курсором (`font-terminal`, `text-title`), як на «Контактах»; екранні читачі й пошук отримують «About me — Alisa Hordon (Xiao), UI/UX designer».
 
-Сюди ведуть: «About me» в меню Start і на міні-панелі головної, «□» вікна About me на «столі» головної, «About me» в меню й іконка на «Контактах».
+Сюди ведуть: кнопка «About me» поруч зі «Start» на панелі задач (на всіх сторінках), «About me» в меню Start головної, «□» вікна About me на «столі» головної, «About me» в меню й іконка на «Контактах».
 
 Під ним видимим текстом повне ім'я: «Alisa Hordon (Xiao) · UI/UX designer from Bratislava» (`text-body`).
 
@@ -67,4 +67,4 @@
 
 ## Футер
 
-Спільний футер усіх сторінок — панель задач з `src/app/layout.tsx` (опис — [layout.md](layout.md)); сторінка дає йому свої пункти (`usePageTaskbar`): меню Start — Desktop (на головну), My projects (`/#projects`), Write me (`/contact`). На «столі» — кнопки відкритих вікон. Нижче 1280 — міні-панель лише зі «Start».
+Спільний футер усіх сторінок — панель задач з `src/app/layout.tsx` (опис — [layout.md](layout.md)); сторінка дає йому свої пункти (`usePageTaskbar`): меню Start — Desktop (на головну), My projects (`/#projects`), Write me (`/contact`). Поруч зі «Start» — кнопки сторінок Desktop (лише на «столі»), About me (поточна, вдавлена), My projects, Write me; на «столі» за бороздкою — кнопки відкритих вікон. Нижче 1280 ті самі кнопки на міні-панелі.
