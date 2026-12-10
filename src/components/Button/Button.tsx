@@ -34,6 +34,14 @@ export type ButtonProps = {
   /** Тип для кнопки у формі. @default "button" */
   type?: "button" | "submit";
   /**
+   * Дія вже виконується (стан loading), напр. форма надсилається: `aria-busy` і `aria-disabled`,
+   * вигляд як у недоступної, повторне натискання нічого не робить (і не надсилає форму вдруге).
+   * Кнопка лишається тим самим елементом, тож фокус з неї не злітає. Текст на час дії
+   * («Sending…») задає батько в `children`.
+   * @default false
+   */
+  busy?: boolean;
+  /**
    * Вигляд. `default` — опукла кнопка з фаскою. `menu` — рядок меню (меню Start на панелі
    * задач): пласка, на всю ширину, текст зліва; наведення — фон `accent`, текст `on-accent`.
    * `icon` — лише піксельний значок без підкладки й фаски (кнопки плеєра): значок `ink`,
@@ -111,6 +119,7 @@ export function Button({
   disabled = false,
   disabledReason = "This action is not available yet.",
   type = "button",
+  busy = false,
   variant = "default",
   pressed,
   expanded,
@@ -134,6 +143,16 @@ export function Button({
           {disabledReason}
         </span>
       </>
+    );
+  }
+
+  if (busy) {
+    // The same <button> as below, so React keeps the element and its focus; type="button" so
+    // a second press can't submit the form again while the first request is on its way.
+    return (
+      <button type="button" className={className} aria-disabled="true" aria-busy="true">
+        {children}
+      </button>
     );
   }
 

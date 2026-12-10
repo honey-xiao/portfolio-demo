@@ -374,8 +374,14 @@ export function ChatWindow({
                 defaultValue=""
               />
             </div>
+            {/* Says "sending" out loud too: a changed button label alone isn't always read. */}
+            <p role="status" className="sr-only">
+              {status === "sending" ? "Sending your request…" : ""}
+            </p>
             <div className="flex justify-end">
-              <Button type="submit">Send request</Button>
+              <Button type="submit" busy={status === "sending"}>
+                {status === "sending" ? "Sending…" : "Send request"}
+              </Button>
             </div>
           </form>
         )}

@@ -72,6 +72,7 @@
 | Мітки | Your name · Your email · Your message |
 | Підказка під полем повідомлення | Up to 1000 characters (видно, поки в полі немає помилки) |
 | Кнопка | Send request |
+| Кнопка, поки йде лист | Sending… (не натискається; скрінрідер чує «Sending your request…») |
 | Зведення помилок (відповідь Моті) | Almost there — one field needs a fix: / Almost there — N fields need a fix: |
 | Порожнє ім’я | Enter your name |
 | Задовге ім’я | Your name must be 100 characters or fewer |

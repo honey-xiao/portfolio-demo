@@ -12,6 +12,7 @@ const description = `
 - \`disabled\` — \`false\` за замовчуванням.
 - \`disabledReason\` — чому кнопка недоступна, за замовчуванням «This action is not available yet.».
 - \`type\` — \`"button"\` (за замовчуванням) або \`"submit"\` у формі.
+- \`busy\` — дія вже виконується (стан loading), \`false\` за замовчуванням. Текст на час дії задає батько (у chat.exe — «Sending…»).
 - \`variant\` — \`"default"\` (за замовчуванням), \`"menu"\` — рядок меню Start на панелі задач, або \`"icon"\` — лише піксельний значок без підкладки й фаски (кнопки плеєра MusicPlayer): значок \`ink\`, наведення й \`pressed\` — \`accent\`, натискання — зсув на піксель униз, фокус — пунктир \`accent\`, недоступна — \`ink-muted\`. \`size\` на нього не впливає (відступ 2); назва кнопки — \`sr-only\` текст поруч зі значком.
 - \`pressed\` — кнопка-перемикач (\`aria-pressed\`); \`true\` — натиснута. На панелі задач так позначено активне вікно.
 - \`fullWidth\` — на всю ширину батька (\`false\` за замовчуванням): ряд кнопок однієї ширини, як у info.exe.
@@ -27,6 +28,7 @@ const description = `
 - Натискання: фаска інвертується (\`shadow-bevel-pressed\`).
 - Фокус з клавіатури: пунктирний контур \`accent\`.
 - Недоступна: \`aria-disabled="true"\` (не атрибут \`disabled\`), тому кнопка лишається у фокусі з клавіатури, а екранний читач чує причину з \`disabledReason\` через \`aria-describedby\`. Вигляд: пласка, заливка \`line\`, текст \`ink-muted\`, без фаски; клік нічого не робить.
+- Виконується (\`busy\`): \`aria-busy\` і \`aria-disabled\`, вигляд як у недоступної, повторне натискання нічого не робить і форму вдруге не надсилає; лишається тим самим елементом, тож фокус не губиться. Так кнопка «Send request» у chat.exe показує «Sending…», поки йде лист.
 
 **Токени.** \`canvas\` (заливка), \`line\` (світла фаска, hover, недоступна), \`ink\` (текст, темна фаска), \`accent\` (темна фаска, фокус), \`ink-muted\` (текст недоступної), \`on-accent\` (текст рядка меню при наведенні), \`shadow-bevel\`, \`shadow-bevel-pressed\`, \`font-sans\`, \`text-body\`, \`text-lead\`, \`rounded-control\`, відступи 2, 3, 4, 6.
 
@@ -59,6 +61,7 @@ const meta = {
     children: { control: "text" },
     onClick: { control: false },
     type: { control: false },
+    busy: { control: "boolean" },
     variant: { control: "select", options: ["default", "menu", "icon"] },
     pressed: { control: "boolean" },
     expanded: { control: "boolean" },
@@ -70,6 +73,7 @@ const meta = {
     size: "md",
     disabled: false,
     disabledReason: "This action is not available yet.",
+    busy: false,
     variant: "default",
   },
   decorators: [
