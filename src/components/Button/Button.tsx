@@ -88,6 +88,8 @@ const variants: Record<Exclude<ButtonVariant, "icon">, string> = {
     "flex w-full items-center justify-start whitespace-nowrap rounded-control font-sans text-ink " +
     "not-aria-disabled:hover:bg-accent not-aria-disabled:hover:text-on-accent " +
     "focus-visible:bg-accent focus-visible:text-on-accent " +
+    // Below xl (phones, tablets) a menu row is a finger target: 12px above and below → 44px+ tall.
+    "max-xl:py-3 " +
     focus +
     disabledLook,
 };
