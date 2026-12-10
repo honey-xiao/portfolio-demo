@@ -41,7 +41,7 @@ import { OWNER } from "@/lib/site";
  * browser width, like the home page. Positions and sizes below are where each piece sits on it.
  */
 const STAGE_W = 1440;
-const STAGE_H = 980;
+const STAGE_H = 1024;
 /** The desktop stage is shown from Tailwind's `xl`; below it, the stacked column. */
 const DESKTOP_MEDIA = "(min-width: 1280px)";
 const STACKED_MEDIA = "(max-width: 1279.98px)";
@@ -62,8 +62,12 @@ const FACT_W = 267;
 /** In one row, 32px apart, from hello.exe's left edge. */
 const FACT_SPOTS = [0, 1, 2].map((i) => ({ left: INFO.left + i * (FACT_W + 32), top: 612 }));
 const PLAYER = { left: 1056, top: 628, width: 356 };
-/** The call at the end: under the fun facts, as wide as their row, left of the player. */
-const CTA = { left: INFO.left, top: 760, width: 3 * FACT_W + 2 * 32 };
+/**
+ * The call at the end: a smaller window under the fun facts, moved right — it starts under the
+ * second note, clear of the player; 40px below the notes' usual bottom, so a longer note never runs
+ * into it.
+ */
+const CTA = { left: INFO.left + FACT_W + 32, top: 790, width: 520 };
 /** Opened windows: a cascade from the top left, 40px right and down each. */
 const CASCADE = { left: 17, top: 27, step: 40 };
 /** Dragging: a window's titlebar always stays this far above the stage's bottom edge. */
