@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SiteFrame } from "@/components/sections/SiteFooter";
-import { fontVariables } from "./fonts";
-import "./globals.css";
+import { fontVariables } from "../fonts";
+import "../globals.css";
 
 export const metadata: Metadata = {
   title: "Alisa (Xiao) — UI/UX Designer",

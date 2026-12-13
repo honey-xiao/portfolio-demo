@@ -14,7 +14,7 @@ const preview: Preview = {
       },
     },
   },
-  // Same base text as <body> in src/app/layout.tsx.
+  // Same base text as <body> in src/app/(site)/layout.tsx.
   decorators: [
     (Story) => (
       <div className="font-sans text-body text-ink antialiased">

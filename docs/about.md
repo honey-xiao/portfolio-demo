@@ -67,4 +67,4 @@
 
 ## Футер
 
-Спільний футер усіх сторінок — панель задач з `src/app/layout.tsx` (опис — [layout.md](layout.md)); сторінка дає йому свої пункти (`usePageTaskbar`): меню Start — Desktop (на головну), My projects (`/#projects`), Write me (`/contact`). Поруч зі «Start» — кнопки сторінок Desktop (лише на «столі»), About me (поточна, вдавлена), My projects, Write me; на «столі» за бороздкою — кнопки відкритих вікон. Нижче 1280 ті самі кнопки на міні-панелі.
+Спільний футер усіх сторінок — панель задач з `src/app/(site)/layout.tsx` (опис — [layout.md](layout.md)); сторінка дає йому свої пункти (`usePageTaskbar`): меню Start — Desktop (на головну), My projects (`/#projects`), Write me (`/contact`). Поруч зі «Start» — кнопки сторінок Desktop (лише на «столі»), About me (поточна, вдавлена), My projects, Write me; на «столі» за бороздкою — кнопки відкритих вікон. Нижче 1280 ті самі кнопки на міні-панелі.

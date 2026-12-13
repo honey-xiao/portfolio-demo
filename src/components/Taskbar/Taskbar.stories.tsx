@@ -26,7 +26,7 @@ const description = `
 
 **Токени.** \`surface\` (панель і меню), \`line\` (верхня межа, розділювач у меню, світла лінія бороздки, натиснуті кнопки), \`ink-muted\` (темна лінія бороздки), \`accent\` (полоса меню, Write me, смуга значка вікна, фокус), \`ink\` (текст трею), \`shadow-bevel\`, \`font-pixel\` («Start»), \`font-mono\` + \`text-caption\` (трей), відступи 2, 3, 6.
 
-**Коли використовувати.** Лише як футер сайту, один раз — у \`src/app/layout.tsx\` (через \`SiteFrame\` з \`src/components/sections/SiteFooter.tsx\`). Сторінки панель не ставлять: свої пункти «Start», міні-панель і кнопки вікон вони передають хуком \`usePageTaskbar\` (див. \`docs/layout.md\`).
+**Коли використовувати.** Лише як футер сайту, один раз — у \`src/app/(site)/layout.tsx\` (через \`SiteFrame\` з \`src/components/sections/SiteFooter.tsx\`). Сторінки панель не ставлять: свої пункти «Start», міні-панель і кнопки вікон вони передають хуком \`usePageTaskbar\` (див. \`docs/layout.md\`).
 
 **Коли ні.** Навігація всередині вікон (там DesktopIcon і кнопки info.exe).
 

@@ -8,7 +8,7 @@
 - Нижче 1280 px (375, 768, 1024) — ті самі компоненти колонкою; вікна About me, кейсів і chat.exe відкриваються модально поверх затемненого екрана, по одному.
 - Розкладка сторінки — токенами «лише для сторінок»: колонка обмежена шириною `max-w-content`, після першого екрана перед футером відступ `pb-section`.
 
-Код: `src/components/Hero/Hero.tsx` (обидві розкладки), футер — спільний для всіх сторінок, у `src/app/layout.tsx` (див. [layout.md](layout.md)), менеджер вікон `src/components/Hero/windowManager.tsx`, перетягування `src/components/Hero/useDraggable.ts`.
+Код: `src/components/Hero/Hero.tsx` (обидві розкладки), футер — спільний для всіх сторінок, у `src/app/(site)/layout.tsx` (див. [layout.md](layout.md)), менеджер вікон `src/components/Hero/windowManager.tsx`, перетягування `src/components/Hero/useDraggable.ts`.
 
 ---
 
@@ -88,4 +88,4 @@
 
 ## 6. Футер — `#footer`
 
-Навігація і футер описані в [docs/layout.md](layout.md): футер спільний для всіх сторінок і стоїть у `src/app/layout.tsx`, спільної шапки на сайті немає. Головна дає футеру свої пункти «Start», кнопки сторінок (Desktop, About me, My projects, Write me — як на всіх сторінках; тут поточна Desktop, лише на «столі», а My projects на «столі» відкриває три кейси) і кнопки своїх вікон.
+Навігація і футер описані в [docs/layout.md](layout.md): футер спільний для всіх сторінок і стоїть у `src/app/(site)/layout.tsx`, спільної шапки на сайті немає. Головна дає футеру свої пункти «Start», кнопки сторінок (Desktop, About me, My projects, Write me — як на всіх сторінках; тут поточна Desktop, лише на «столі», а My projects на «столі» відкриває три кейси) і кнопки своїх вікон.
