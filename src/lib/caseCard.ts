@@ -24,7 +24,7 @@ export type CaseCard = {
 };
 
 /**
- * Projects whose case study isn't written yet. Once the admin has a published case with the same
+ * Projects whose case study isn't written yet: windows on the home desktop only. Once the admin has a published case with the same
  * address (slug), that case takes the place of the line here.
  */
 export const COMING_SOON: CaseCard[] = [

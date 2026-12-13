@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { WorkPage } from "@/components/sections/WorkPage";
-import { getCards } from "@/lib/cases";
+import { getCases } from "@/lib/cases";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
 export default async function Work() {
   return (
     <main>
-      <WorkPage cards={await getCards()} />
+      <WorkPage cards={await getCases()} />
     </main>
   );
 }

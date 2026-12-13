@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { fn } from "storybook/test";
-// Imported, not by address: Storybook serves no public folder (see .storybook/main.ts).
-import folioCover from "../../../public/images/work/folio/cover.jpg";
+// Its own copy: the pictures in public/images/work belong to the admin and may be deleted there.
+import folioCover from "@/assets/stories/case-cover.webp";
 import { ProjectWindow, type ProjectWindowProps } from "./ProjectWindow";
 
 type StoryArgs = ProjectWindowProps & { width: number };

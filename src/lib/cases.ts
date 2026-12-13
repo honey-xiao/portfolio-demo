@@ -95,7 +95,7 @@ export async function getCases() {
 /** One case; an unknown address (and a draft without the preview) gives undefined. */
 export const getCase = async (slug: string) => (await getCases()).find((c) => c.slug === slug);
 
-/** Cards for the home page and /work: the cases, then the projects still without a page. */
+/** Cards for the home desktop: the cases, then the projects still without a page (/work has only cases). */
 export async function getCards(): Promise<CaseCard[]> {
   const cases = await getCases();
   const ready = new Set(cases.map((c) => c.slug));

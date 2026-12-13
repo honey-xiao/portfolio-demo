@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { SiteFrame } from "@/components/sections/SiteFooter";
 import { COMING_SOON } from "@/lib/caseCard";
-// Imported, not by address: Storybook serves no public folder (see .storybook/main.ts).
-import folioCover from "../../../public/images/work/folio/cover.jpg";
+// Its own copy: the pictures in public/images/work belong to the admin and may be deleted there.
+import folioCover from "@/assets/stories/case-cover.webp";
 import { Hero } from "./Hero";
 
 const description = `
