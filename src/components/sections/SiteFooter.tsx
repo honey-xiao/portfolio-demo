@@ -21,18 +21,18 @@ export type PageTaskbar = Pick<
 /**
  * The page buttons next to Start, the same on every page (Quick Launch): Desktop (home), About me, My projects,
  * Write me (the one primary button). `current` marks the page you are on; `actions` replace a
- * link with an action on the page (the home desktop opens its cases, Contacts focuses the form).
- * `null` — a page without its own button (the 404).
+ * link with an action on the page (Contacts focuses the form).
+ * `null` — a page without its own button (a case, the 404).
  */
 export function siteQuickItems(
-  current: "home" | "about" | "contact" | null,
-  actions: { projects?: () => void; writeMe?: () => void } = {},
+  current: "home" | "about" | "work" | "contact" | null,
+  actions: { writeMe?: () => void } = {},
 ): TaskbarQuickItem[] {
   return [
     // On the phone's quick bar five buttons don't fit: there Desktop is in the Start menu.
     { label: "Desktop", href: "/", current: current === "home", wideOnly: true },
     { label: "About me", shortLabel: "About", href: "/about", current: current === "about" },
-    { label: "My projects", shortLabel: "Projects", href: "/#projects", onSelect: actions.projects },
+    { label: "My projects", shortLabel: "Projects", href: "/work", current: current === "work" },
     {
       label: "Write me",
       href: "/contact",
@@ -57,7 +57,7 @@ export function usePageTaskbar(page: PageTaskbar) {
   useLayoutEffect(() => () => set?.(null), [set]);
 }
 
-const PAGES = { "/": "home", "/about": "about", "/contact": "contact" } as const;
+const PAGES = { "/": "home", "/about": "about", "/work": "work", "/contact": "contact" } as const;
 
 /**
  * Before the page speaks (the server's HTML, the first paint) the footer shows the same items
@@ -69,7 +69,7 @@ function useFallback(pathname: string | null): PageTaskbar {
   const startItems = [
     ...(pathname === "/" ? [] : [{ label: "Desktop", onSelect: go("/") }]),
     { label: "About me", onSelect: go("/about") },
-    { label: "My projects", onSelect: go("/#projects") },
+    { label: "My projects", onSelect: go("/work") },
     { label: "Write me", onSelect: go("/contact") },
   ];
   return {

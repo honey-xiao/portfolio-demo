@@ -12,6 +12,14 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // These pages read the cases from files. On the live site Next.js may build a page again later
+  // (once a month, or for an unknown address): without the files next to the server code the
+  // cases would disappear then.
+  outputFileTracingIncludes: {
+    "/": ["./src/content/work/**/*"],
+    "/work": ["./src/content/work/**/*"],
+    "/work/*": ["./src/content/work/**/*", "./public/images/work/**/*"],
+  },
   // Storybook is built into public/storybook; Next.js doesn't serve a folder's
   // index.html by itself, so /storybook opens the built Storybook page.
   async redirects() {

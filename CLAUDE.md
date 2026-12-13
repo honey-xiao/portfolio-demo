@@ -50,7 +50,7 @@
 
 - **Button** — будь-яка кнопка: `size` `sm` | `md` | `lg`, `href`, `disabled` + `disabledReason`, `busy`, `variant` `default` | `primary` (одна головна дія на екрані) | `task` (кнопка вікна на панелі задач) | `menu` | `icon`, `pressed`, `current` (поточна сторінка), `expanded`, `fullWidth`.
 - **Window** — рамка будь-якого вікна ретро-ОС; спільні стани вікон — `windowStates`.
-- **ProjectWindow** — картка кейса у вікні.
+- **ProjectWindow** — картка кейса у вікні: обкладинка ліворуч, текст праворуч.
 - **ErrorWindow** — жартівливе вікно «Error» з кнопкою до контакту (діалог, лише хрестик).
 - **Terminal** — вікно cmd.exe з контактом; без `email` — темна заметка (fun facts).
 - **SpeechBubble** — репліка маскота в піксельній хмаринці.
@@ -71,6 +71,7 @@
 - `/` — головна: «стіл» з вікнами (Hero + Taskbar) — [docs/homepage.md](docs/homepage.md).
 - `/contact` — «Контакти»: chat.exe, read_me.txt, іконки «столу» — [docs/contact.md](docs/contact.md).
 - `/about` — «Про мене»: hello.exe з папками, fun facts, плеєр — [docs/about.md](docs/about.md). Тексти — з відповідей Аліси, лише з фактів у `docs/about-facts.md`.
+- `/work` — «Мої проєкти»: projects.exe із зайцем і картки кейсів; `/work/<адреса>` — сторінка кейса — [docs/work.md](docs/work.md).
 - Секції сторінок — у `src/components/sections/` (не компоненти системи, історій не потребують). Спільний футер — `SiteFrame` і `usePageTaskbar` у `SiteFooter.tsx` — [docs/layout.md](docs/layout.md). Спільне для всіх сторінок (`OWNER`, `LINKS`, `LINKEDIN_URL`, `BEHANCE_URL`, `sendRequest`, `FAILED_TEXT`) — `src/lib/site.ts`.
 
 ## Кейси (Keystatic)
@@ -81,6 +82,8 @@
 - Текст і поля — `src/content/work/<slug>/index.mdoc`, картинки — `public/images/work/<slug>/`. Теку `<slug>` додає Keystatic, `{slug}` у шлях не пиши.
 - Текст кейса — одне поле `fields.markdoc` (не застаріле `fields.document`); заголовки в тексті — з h2, бо h1 — назва кейса.
 - `draft: true` — кейс не показуємо ніде на сайті, і за прямою адресою теж. Файл чернетки все одно видно в публічному репозиторії.
+- Сайт читає кейси лише через `src/lib/cases.ts` (чернетки відсіюються там): `getCards()` — картки для головної і `/work`, `getCase()` — сторінка кейса. Проєкти без кейса — `COMING_SOON` у `src/lib/caseCard.ts`; щойно в адмінці зʼявиться опублікований кейс з тією ж адресою (`lorrydesk`, `vsl`), він стає на місце заглушки.
+- Службова адреса адмінки (`src/app/api/keystatic`) у локальному режимі відповідає лише під `npm run dev`; перевірку `isOpen` не прибирай: без неї вона відкрита всім на живому сайті.
 - Сайт і адмінка мають окремі кореневі layout: `src/app/(site)/layout.tsx` і `src/app/(admin)/layout.tsx`. Стилі сайту в адмінку не підключай; її `<Suspense>` з `await connection()` не прибирай: без них падає збірка.
 
 ## Форма заявки
@@ -130,7 +133,8 @@
 - Ширини сторінки: перевіряємо 375, 768, 1024 і 1440 px. Нижче 1280 (`xl`) — колонка (`HeroStacked`), ширина контенту — `max-w-content`; від 1280 — «стіл». Після першого екрана перед футером — `pb-section`. Опис секцій і поведінки — `docs/homepage.md`; змінив сторінку — онови і його.
 - Розташування вікон на «столі» (від `xl`) — геометрія старого макета (числа в `src/components/Hero/Hero.tsx`), не токени; це місця, з яких вікна починають, поки їх не перетягнули. Зміни першого екрана перевіряй на 375, 768 і 1440 px: мобільна колонка й «стіл» — дві розкладки, правити треба обидві.
 - Курсор сайту — `public/cursor.svg`.
-- Шапка і футер — лише в `src/app/(site)/layout.tsx`, сторінки їх не повторюють. Футер (Taskbar) виводить `SiteFrame` з `src/components/sections/SiteFooter.tsx`; свої пункти «Start», міні-панель і кнопки вікон сторінка передає хуком `usePageTaskbar`, а `<Taskbar>` сама не ставить. Спільної шапки немає: навігація — у вікнах сторінок (див. [docs/layout.md](docs/layout.md)). Посилання на розділи головної з інших сторінок — з `/` (`/#projects`).
+- Шапка і футер — лише в `src/app/(site)/layout.tsx`, сторінки їх не повторюють. Футер (Taskbar) виводить `SiteFrame` з `src/components/sections/SiteFooter.tsx`; свої пункти «Start», міні-панель і кнопки вікон сторінка передає хуком `usePageTaskbar`, а `<Taskbar>` сама не ставить. Спільної шапки немає: навігація — у вікнах сторінок (див. [docs/layout.md](docs/layout.md)). Посилання на розділи головної з інших сторінок — з `/` (`/#about`).
+- Назва, опис і картка посилання сторінки — лише через `pageMetadata` з `src/lib/seo.ts`.
 
 ## Посилання
 
@@ -139,6 +143,7 @@
 - Спільне для всіх сторінок (обгортка, футер, чому немає спільної шапки): [docs/layout.md](docs/layout.md)
 - Опис сторінки «Контакти»: [docs/contact.md](docs/contact.md)
 - Опис сторінки «Про мене»: [docs/about.md](docs/about.md)
+- Опис сторінок проєктів: [docs/work.md](docs/work.md)
 - Компоненти — пропси, стани, поведінка, менеджер вікон: [docs/components.md](docs/components.md)
 - Форма заявки — як надсилається лист: [docs/contact-form.md](docs/contact-form.md)
 - Storybook: локально `npm run storybook` (http://localhost:6006); опублікований — https://portfolio-demo-gilt-three.vercel.app/storybook/

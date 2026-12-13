@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import {
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
   type MouseEvent,
-  type ReactNode,
   type SyntheticEvent,
 } from "react";
 import avatar from "@/assets/about/avatar.svg";
@@ -39,13 +39,11 @@ import {
 import { ChatWindow } from "@/components/ChatWindow/ChatWindow";
 import { DesktopIcon } from "@/components/DesktopIcon/DesktopIcon";
 import { ErrorWindow } from "@/components/ErrorWindow/ErrorWindow";
-import {
-  ProjectWindow,
-  type ProjectKind,
-} from "@/components/ProjectWindow/ProjectWindow";
 import { SpeechBubble } from "@/components/SpeechBubble/SpeechBubble";
+import { CaseWindow } from "@/components/sections/CaseWindow";
 import { siteQuickItems, usePageTaskbar } from "@/components/sections/SiteFooter";
 import { Terminal } from "@/components/Terminal/Terminal";
+import type { CaseCard } from "@/lib/caseCard";
 import { CONTACT_EMAIL } from "@/lib/contact";
 import { FAILED_TEXT, sendRequest } from "@/lib/site";
 import { WatchingBunny } from "@/components/WatchingBunny/WatchingBunny";
@@ -68,7 +66,8 @@ const EMAIL = CONTACT_EMAIL;
 
 const INFO = { left: 28, top: 28, width: 878, screenH: 392 };
 const TERMINAL = { left: 1062, top: 28, width: 350 };
-const PROJECT_W = 350;
+/** Case windows: the cover on the left, the text on the right. */
+const PROJECT_W = 540;
 const ERROR_W = 208;
 /** About me window on the desktop: over info.exe, left of the project cascade. */
 const ABOUT = { left: 380, top: 96, width: 676 };
@@ -114,100 +113,37 @@ const CASCADE_DELAY = 140;
 /** Dragging: a window's titlebar always stays this far above the stage's bottom edge. */
 const TITLE_KEEP = 56;
 
-type ProjectId = "lorry" | "folio" | "vsl";
-
 /** Window ids are also their addresses: `/#project-folio` opens Folio. */
-type WinId = `project-${ProjectId}` | "projects" | "about" | "contact";
+type WinId = `project-${string}` | "projects" | "about" | "contact";
 /** Everything that can be dragged on the desktop: the managed windows and the desktop's own. */
 type DragId = WinId | "info" | "terminal" | `error-${number}`;
-const projectWin = (id: ProjectId): WinId => `project-${id}`;
+const projectWin = (slug: string): WinId => `project-${slug}`;
 
-type Project = {
-  id: ProjectId;
-  title: string;
-  path: string;
-  kind: ProjectKind;
-  /** Where the window lands on the desktop: a cascade under cmd.exe. */
-  left: number;
-  top: number;
-  description: ReactNode;
+/** How many cases the home page shows: three folders fit info.exe; /work has them all. */
+const HOME_CASES = 3;
+/** Folder pictures in info.exe, one per case. */
+const FOLDER_ICONS = [folderAbout, folderProjects, folderContacts];
+/**
+ * Where the case windows land on the desktop: a cascade under cmd.exe. The first case comes last,
+ * so it's at the bottom of the cascade, in front of the others.
+ */
+const casePlace = (i: number, count: number) => {
+  const step = count - 1 - i;
+  return { left: 760 + step * 60, top: 290 + step * 70 };
 };
 
-/** Opening order: VSL opens last so it ends up in front. */
-const PROJECTS: Project[] = [
-  {
-    id: "lorry",
-    title: "LorryDesk.exe",
-    path: "web > logistics platform",
-    kind: "web",
-    left: 880,
-    top: 290,
-    description:
-      "My first big project: a web platform for a logistics business. So many screens. Client project, in progress.",
-  },
-  {
-    id: "folio",
-    title: "Folio.app",
-    path: "mobile > book discussion app",
-    kind: "mobile",
-    left: 940,
-    top: 360,
-    description: (
-      <>
-        A book club app with a careful anti-spoiler system and a guilt-free
-        loyalty program.
-        <br />
-        GoIT course project, done solo — research to final UI.
-      </>
-    ),
-  },
-  {
-    id: "vsl",
-    title: "VSL.app",
-    path: "mobile > audiobook app for a publisher",
-    kind: "mobile",
-    left: 1000,
-    top: 430,
-    description:
-      "Audiobook app for Old Lion Publishing House: five simple steps from “ooh, this one” to listening or reading. Partnership project.",
-  },
-];
-
-const FOLDERS = [
-  { id: "lorry", label: "LorryDesk.exe", icon: folderAbout },
-  { id: "folio", label: "Folio.app", icon: folderProjects },
-  { id: "vsl", label: "VSL.app", icon: folderContacts },
-] as const;
-
-const DESKTOP_WINDOWS: WinId[] = [
-  ...PROJECTS.map((p) => projectWin(p.id)),
-  "about",
-  "contact",
-];
-const STACKED_WINDOWS: WinId[] = [...DESKTOP_WINDOWS, "projects"];
-
-const projectOf = (id: WinId) => PROJECTS.find((p) => projectWin(p.id) === id);
-const titleOf = (id: WinId) =>
+const titleOf = (id: WinId, cases: CaseCard[]) =>
   id === "projects"
     ? "My projects"
     : id === "about"
       ? "Alisa.exe — Properties"
       : id === "contact"
         ? "chat.exe"
-        : (projectOf(id)?.title ?? "");
+        : (cases.find((c) => projectWin(c.slug) === id)?.windowName ?? "");
 
 /** Taskbar button text: the window title, About me shortened to fit. */
-const taskbarTitleOf = (id: WinId) => (id === "about" ? "Alisa.exe" : titleOf(id));
-
-/**
- * Opens a window in whichever layout is on screen, through its address: each layout's window
- * manager listens to `/#<id>`. Clearing the hash first makes a repeat of the same address count.
- */
-const showByAddress = (id: WinId) => {
-  const { pathname, search, hash } = window.location;
-  if (hash === `#${id}`) window.history.replaceState(window.history.state, "", pathname + search);
-  window.location.hash = id;
-};
+const taskbarTitleOf = (id: WinId, cases: CaseCard[]) =>
+  id === "about" ? "Alisa.exe" : titleOf(id, cases);
 
 /* ---------- About me: tools (Alisa’s pixel icons), short facts and the text (the avatar blinks and breathes) ---------- */
 const ABOUT_FACTS = [
@@ -284,18 +220,21 @@ function useStageScale() {
 /**
  * Перший екран: «робочий стіл» ретро-ОС з вікном info.exe (позиціонування, маскот, папки
  * проєктів), терміналом cmd.exe з контактом, стосом вікон Error і великим «Portfolio».
+ * Кейси (`cards`) приходять з адмінки: `getCards()` на сторінці.
  */
-export function Hero() {
+export function Hero({ cards }: { cards: CaseCard[] }) {
   const router = useRouter();
   const { ref, scale } = useStageScale();
   const onDesktop = useIsDesktop();
+  const cases = useMemo(() => cards.slice(0, HOME_CASES), [cards]);
+  const ids = useMemo<WinId[]>(() => [...cases.map((c) => projectWin(c.slug)), "about", "contact"], [cases]);
   const wm = useWindowManager({
-    ids: DESKTOP_WINDOWS,
+    ids,
     scale,
     media: DESKTOP_MEDIA,
   });
   const folderIcons = useRef<
-    Partial<Record<ProjectId, HTMLImageElement | null>>
+    Partial<Record<string, HTMLImageElement | null>>
   >({});
   const aboutRef = useRef<HTMLSpanElement>(null);
   const contactRef = useRef<HTMLSpanElement>(null);
@@ -309,20 +248,20 @@ export function Hero() {
 
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  /** "My projects" on the desktop: all three windows fly out one after another. */
+  /** "My projects" on the desktop: all the windows fly out one after another, the first case in front. */
   const openAllProjects = () => {
     timers.current.forEach(clearTimeout);
-    PROJECTS.forEach((p, i) => {
+    cases.toReversed().forEach(({ slug }, i) => {
       timers.current.push(
         window.setTimeout(
-          () => wm.open(projectWin(p.id), folderIcons.current[p.id]),
+          () => wm.open(projectWin(slug), folderIcons.current[slug]),
           i * CASCADE_DELAY,
         ),
       );
     });
   };
 
-  // Coming from another page with "/#projects" (its Start menu): on the desktop that's "My projects".
+  // The address "/#projects" (an old link): on the desktop that's "My projects".
   useEffect(() => {
     if (window.location.hash !== "#projects" || !window.matchMedia(DESKTOP_MEDIA).matches) return;
     // Clear the address in the same step that opens the windows: a cancelled run leaves it alone.
@@ -357,25 +296,12 @@ export function Hero() {
     laughTimer.current = window.setTimeout(() => setLaughing(false), LAUGH_MS);
   };
 
-  /**
-   * Start menu: on the desktop straight through its window manager, else by address.
-   * «About me» and «Write me» (here and on the quick bar) lead to their pages (/about, /contact).
-   */
-  const isDesktop = () => window.matchMedia(DESKTOP_MEDIA).matches;
+  /** Start menu: every item leads to its page; the cases' windows open from info.exe. */
   const startItems = [
-    {
-      label: "About me",
-      onSelect: () => router.push("/about"),
-    },
-    {
-      label: "My projects",
-      onSelect: () => (isDesktop() ? openAllProjects() : showByAddress("projects")),
-    },
+    { label: "About me", onSelect: () => router.push("/about") },
+    { label: "My projects", onSelect: () => router.push("/work") },
     { label: "Write me", onSelect: () => router.push("/contact") },
   ];
-  /** Page buttons next to Start; «My projects» opens the cases here instead of the link. */
-  const [deskItem, aboutItem, projectsItem, writeItem] = siteQuickItems("home");
-  const quickItems = [deskItem, aboutItem, { ...projectsItem, onSelect: startItems[1].onSelect }, writeItem];
   /** Taskbar button: a minimized window comes back, the front one minimizes, others come up. */
   const onTaskbarWindow = (id: string) => {
     const win = id as WinId;
@@ -386,10 +312,10 @@ export function Hero() {
   // The footer (taskbar) lives in the layout; the home page gives it its menu and windows.
   usePageTaskbar({
     startItems,
-    quickItems,
+    quickItems: siteQuickItems("home"),
     windows: wm.taskOrder.map((id) => ({
       id,
-      title: taskbarTitleOf(id),
+      title: taskbarTitleOf(id, cases),
       minimized: wm.isMinimized(id),
       active: wm.top === id,
     })),
@@ -405,6 +331,7 @@ export function Hero() {
     >
       {/* Below 1280px the desktop is too small to read: windows stack in a column instead. */}
       <HeroStacked
+        cases={cases}
         errorsLeft={errorsLeft}
         laughing={laughing}
         onCloseError={() => closeError()}
@@ -449,18 +376,18 @@ export function Hero() {
                   style={{ left: 44, top: 34 }}
                   aria-label="Projects"
                 >
-                  {FOLDERS.map((f) => (
+                  {cases.map((c, i) => (
                     <DesktopIcon
-                      key={f.id}
-                      label={f.label}
-                      icon={f.icon}
+                      key={c.slug}
+                      label={c.windowName}
+                      icon={FOLDER_ICONS[i]}
                       iconWidth={96}
                       onClick={() =>
-                        wm.open(projectWin(f.id), folderIcons.current[f.id])
+                        wm.open(projectWin(c.slug), folderIcons.current[c.slug])
                       }
-                      expanded={wm.isOpen(projectWin(f.id))}
+                      expanded={wm.isOpen(projectWin(c.slug))}
                       iconRef={(el) => {
-                        folderIcons.current[f.id] = el;
+                        folderIcons.current[c.slug] = el;
                       }}
                     />
                   ))}
@@ -627,7 +554,7 @@ export function Hero() {
           <ManagedWindow
             wm={wm}
             id="about"
-            label={titleOf("about")}
+            label={titleOf("about", cases)}
             className="absolute"
             style={{
               ...drag.place("about", ABOUT),
@@ -657,7 +584,7 @@ export function Hero() {
           <ManagedWindow
             wm={wm}
             id="contact"
-            label={titleOf("contact")}
+            label={titleOf("contact", cases)}
             className="absolute"
             style={{
               ...drag.place("contact", CHAT),
@@ -681,31 +608,29 @@ export function Hero() {
           </ManagedWindow>
 
           {/* ---------- project windows (open from the folders or "My projects") ---------- */}
-          {PROJECTS.map((p) => {
-            const id = projectWin(p.id);
+          {cases.map((c, i) => {
+            const id = projectWin(c.slug);
+            const at = casePlace(i, cases.length);
             return (
               <ManagedWindow
                 key={id}
                 wm={wm}
                 id={id}
-                label={p.title}
+                label={c.windowName}
                 className="absolute"
                 style={{
-                  ...drag.place(id, p),
+                  ...drag.place(id, at),
                   width: PROJECT_W,
                   zIndex: wm.zIndex(id),
                 }}
                 onPointerDown={(e) => {
                   wm.front(id);
-                  drag.onPointerDown(id, p)(e);
+                  drag.onPointerDown(id, at)(e);
                 }}
                 onFocus={() => wm.front(id)}
               >
-                <ProjectWindow
-                  title={p.title}
-                  path={p.path}
-                  kind={p.kind}
-                  description={p.description}
+                <CaseWindow
+                  card={c}
                   onClose={() => wm.close(id)}
                   onMinimize={() => wm.minimize(id)}
                 />
@@ -728,16 +653,22 @@ const STACK_STEP = 12;
  * one cascading over the previous one.
  */
 function HeroStacked({
+  cases,
   errorsLeft,
   laughing,
   onCloseError,
 }: {
+  cases: CaseCard[];
   errorsLeft: number;
   laughing: boolean;
   onCloseError: () => void;
 }) {
+  const ids = useMemo<WinId[]>(
+    () => [...cases.map((c) => projectWin(c.slug)), "about", "contact", "projects"],
+    [cases],
+  );
   const wm = useWindowManager({
-    ids: STACKED_WINDOWS,
+    ids,
     media: STACKED_MEDIA,
     backButton: true,
   });
@@ -746,8 +677,8 @@ function HeroStacked({
   const myProjectsRef = useRef<HTMLSpanElement>(null);
   const aboutRef = useRef<HTMLSpanElement>(null);
   const contactRef = useRef<HTMLSpanElement>(null);
-  const icons = useRef<Partial<Record<ProjectId, HTMLImageElement | null>>>({});
-  const fileIcons = useRef<Partial<Record<ProjectId, HTMLImageElement | null>>>(
+  const icons = useRef<Partial<Record<string, HTMLImageElement | null>>>({});
+  const fileIcons = useRef<Partial<Record<string, HTMLImageElement | null>>>(
     {},
   );
 
@@ -848,15 +779,15 @@ function HeroStacked({
             className="relative grid grid-cols-2 justify-items-center gap-4 sm:flex sm:justify-around"
             aria-label="Projects"
           >
-            {FOLDERS.map((f) => (
+            {cases.map((c, i) => (
               <DesktopIcon
-                key={f.id}
-                label={f.label}
-                icon={f.icon}
-                onClick={() => wm.open(projectWin(f.id), icons.current[f.id])}
-                expanded={wm.isOpen(projectWin(f.id))}
+                key={c.slug}
+                label={c.windowName}
+                icon={FOLDER_ICONS[i]}
+                onClick={() => wm.open(projectWin(c.slug), icons.current[c.slug])}
+                expanded={wm.isOpen(projectWin(c.slug))}
                 iconRef={(el) => {
-                  icons.current[f.id] = el;
+                  icons.current[c.slug] = el;
                 }}
               />
             ))}
@@ -905,24 +836,24 @@ function HeroStacked({
       {/* ---------- windows: a modal over the dimmed screen ---------- */}
       <dialog
         ref={dialogRef}
-        aria-label={wm.top ? titleOf(wm.top) : undefined}
+        aria-label={wm.top ? titleOf(wm.top, cases) : undefined}
         onCancel={onCancel}
         onClick={onDialogClick}
         className="m-auto max-h-none overflow-visible border-0 bg-transparent p-0 backdrop:bg-ink/70"
-        /* About me and the chat are wider than the project windows. */
+        /* Each window keeps its desktop width while the screen has room for it. */
         style={{
           width: `min(${wm.top === "about" ? ABOUT.width : wm.top === "contact" ? CHAT.width : PROJECT_W}px, 100vw - 32px)`,
         }}
       >
         <div className="grid items-start">
           {wm.openIds.map((id, i) => {
-            const project = projectOf(id);
+            const card = cases.find((c) => projectWin(c.slug) === id);
             return (
               <ManagedWindow
                 key={id}
                 wm={wm}
                 id={id}
-                label={titleOf(id)}
+                label={titleOf(id, cases)}
                 inert={id !== wm.top}
                 /* Each newer window cascades down-right over the previous one, Win98 style. */
                 className={`relative col-start-1 row-start-1 ${i > 0 ? "mt-8 ml-3 -mr-3" : ""}`}
@@ -953,15 +884,11 @@ function HeroStacked({
                       closeOnly
                     />
                   </div>
-                ) : project ? (
-                  <ProjectWindow
-                    title={project.title}
-                    path={project.path}
-                    kind={project.kind}
-                    description={project.description}
-                    onClose={() => wm.close(id)}
-                    closeOnly
-                  />
+                ) : card ? (
+                  /* With the cover above the text it's taller than a small phone: scrolls inside. */
+                  <div className="-mx-2 max-h-svh overflow-y-auto p-2 py-4">
+                    <CaseWindow card={card} onClose={() => wm.close(id)} closeOnly />
+                  </div>
                 ) : (
                   /* "My projects" explorer: a Win98 folder window with the three project folders. */
                   <Window
@@ -977,17 +904,17 @@ function HeroStacked({
                       className="mx-3 flex flex-wrap justify-around gap-4 bg-line p-4"
                       aria-label="Project files"
                     >
-                      {FOLDERS.map((f) => (
-                        <li key={f.id}>
+                      {cases.map((c, i) => (
+                        <li key={c.slug}>
                           <DesktopIcon
-                            label={f.label}
-                            icon={f.icon}
+                            label={c.windowName}
+                            icon={FOLDER_ICONS[i]}
                             onClick={() =>
-                              wm.open(projectWin(f.id), fileIcons.current[f.id])
+                              wm.open(projectWin(c.slug), fileIcons.current[c.slug])
                             }
-                            expanded={wm.isOpen(projectWin(f.id))}
+                            expanded={wm.isOpen(projectWin(c.slug))}
                             iconRef={(el) => {
-                              fileIcons.current[f.id] = el;
+                              fileIcons.current[c.slug] = el;
                             }}
                           />
                         </li>

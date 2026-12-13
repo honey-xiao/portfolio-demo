@@ -1,6 +1,6 @@
 # Спільне для всіх сторінок
 
-Те, що є на кожній сторінці сайту (`/`, `/about`, `/contact` і всі наступні), задається один раз у `src/app/(site)/layout.tsx`. Сторінки (`src/app/**/page.tsx`) виводять лише свій `<main>`. Шапку й футер вони не повторюють.
+Те, що є на кожній сторінці сайту (`/`, `/about`, `/work`, `/work/<адреса>`, `/contact` і всі наступні), задається один раз у `src/app/(site)/layout.tsx`. Сторінки (`src/app/**/page.tsx`) виводять лише свій `<main>`. Шапку й футер вони не повторюють.
 
 Ширини, які перевіряємо: **375**, **768**, **1024** і **1440**.
 
@@ -37,22 +37,28 @@
 
 **Що однакове всюди.** Посилання (LinkedIn, Behance, Email) й ім'я в «©» — з `src/lib/site.ts` (`LINKS`, `OWNER`). Поки адреса посилання порожня, посилання не показується.
 
-**Кнопки сторінок (Quick Launch).** Поруч зі «Start», за бороздкою: Desktop (`/`, головна; лише на «столі» — на телефоні п'ять кнопок не влазять у 375 px, там Desktop у меню «Start» внутрішніх сторінок), About me (`/about`), My projects (`/#projects`), Write me (`/contact`, Button `primary` — єдина головна кнопка). Однакові на всіх сторінках (`siteQuickItems` у `SiteFooter.tsx`). Кнопка сторінки, де людина вже є, вдавлена й має `aria-current="page"` (на «столі» ще крапка «•», щоб не плутати з активним вікном). На «столі» — у панелі задач, нижче 1280 — на міні-панелі з короткими підписами (About, Projects). «Start» відрізняється від них піксельною зірочкою, кнопки вікон — значком вікна й текстом ліворуч.
+**Кнопки сторінок (Quick Launch).** Поруч зі «Start», за бороздкою: Desktop (`/`, головна; лише на «столі» — на телефоні п'ять кнопок не влазять у 375 px, там Desktop у меню «Start» внутрішніх сторінок), About me (`/about`), My projects (`/work`), Write me (`/contact`, Button `primary` — єдина головна кнопка). Однакові на всіх сторінках (`siteQuickItems` у `SiteFooter.tsx`). Кнопка сторінки, де людина вже є, вдавлена й має `aria-current="page"` (на «столі» ще крапка «•», щоб не плутати з активним вікном). На «столі» — у панелі задач, нижче 1280 — на міні-панелі з короткими підписами (About, Projects). «Start» відрізняється від них піксельною зірочкою, кнопки вікон — значком вікна й текстом ліворуч.
 
 **Що дає сторінка.** Пункти меню «Start», кнопки сторінок (через `siteQuickItems`: яка поточна і де замість посилання дія) й кнопки своїх вікон. Сторінка передає їх хуком `usePageTaskbar` з `src/components/sections/SiteFooter.tsx`. Сам футер там же: `SiteFrame` виводить сторінку, а під нею Taskbar.
 
 | Сторінка | Меню «Start» | Кнопки сторінок | Кнопки вікон |
 | --- | --- | --- | --- |
-| `/` | About me (`/about`), My projects (на «столі» відкриває всі три кейси, нижче — провідник `/#projects`), Write me (`/contact`) | Desktop — поточна · About me · My projects (на «столі» відкриває кейси) · Write me | About me, кейси, chat.exe |
-| `/about` | Desktop (`/`), My projects (`/#projects`), Write me (`/contact`) | About me — поточна | вікна-файли (my_story.exe…) |
-| `/contact` | Desktop (`/`), About me (`/about`), My projects (`/#projects`), Write me (курсор у поле Name) | Write me — поточна (ставить курсор у поле Name) | — |
+| `/` | About me (`/about`), My projects (`/work`), Write me (`/contact`) | Desktop — поточна | About me, кейси, chat.exe |
+| `/about` | Desktop (`/`), My projects (`/work`), Write me (`/contact`) | About me — поточна | вікна-файли (my_story.exe…) |
+| `/work` | Desktop (`/`), About me (`/about`), Write me (`/contact`) | My projects — поточна | — |
+| `/work/<адреса>` | Desktop, About me, My projects (`/work`), Write me | без поточної | — |
+| `/contact` | Desktop (`/`), About me (`/about`), My projects (`/work`), Write me (курсор у поле Name) | Write me — поточна (ставить курсор у поле Name) | — |
 
-Посилання на розділи головної з інших сторінок пишемо з `/`: `/#projects`, а не `#projects`, щоб вони працювали з будь-якої сторінки.
+Посилання на розділи головної з інших сторінок пишемо з `/`: `/#about`, а не `#about`, щоб вони працювали з будь-якої сторінки.
 
 Поки сторінка ще не передала свої пункти (HTML із сервера, перша мить), футер показує запасні: About me, My projects, Write me, і ті самі кнопки сторінок з поточною, визначеною за адресою. Тому нічого не стрибає. Нова сторінка без `usePageTaskbar` отримує саме ці запасні пункти.
 
+## Назва сторінки і картка посилання
+
+Назву, опис, канонічну адресу й картку для Telegram, Slack і LinkedIn кожна сторінка задає через `pageMetadata` з `src/lib/seo.ts`. Адреса сайту (`SITE_URL`) — там само; вона ж `metadataBase` у layout. Картинка картки є лише в кейсів (поле «Link preview image» в адмінці, 1200×630); спільної картинки для решти сторінок ще немає.
+
 ## Нова сторінка
 
-1. `src/app/<адреса>/page.tsx` виводить `<main>` зі своєю секцією з `src/components/sections/`.
+1. `src/app/(site)/<адреса>/page.tsx` задає `metadata` через `pageMetadata` і виводить `<main>` зі своєю секцією з `src/components/sections/`.
 2. Футер не додаємо: він уже в layout. Потрібні свої пункти «Start» чи вікна — `usePageTaskbar({ startItems, quickItems, windows, onWindowClick, windowRef })` у секції сторінки.
 3. Допиши сторінку в таблицю вище.

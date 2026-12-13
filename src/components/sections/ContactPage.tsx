@@ -96,11 +96,10 @@ function CopyEmail() {
  */
 export function ContactPage() {
   const router = useRouter();
-  const home = (hash: string) => () => router.push(`/#${hash}`);
   const startItems = [
     { label: "Desktop", onSelect: () => router.push("/") },
     { label: "About me", onSelect: () => router.push("/about") },
-    { label: "My projects", onSelect: home("projects") },
+    { label: "My projects", onSelect: () => router.push("/work") },
     { label: "Write me", onSelect: () => document.getElementById("contact-name")?.focus() },
   ];
   // The footer lives in the layout: the page buttons next to Start, «Write me» marked as here
@@ -193,7 +192,7 @@ export function ContactPage() {
             {/* One set by Alisa: monitor, star, bunny — pixel art on one 140×170 frame in ink
                 (the monitor's screen in accent). 56px wide: each art pixel is exactly 4 screen px. */}
             <DesktopIcon label="Desktop" icon={iconDesktop} iconWidth={56} onClick={() => router.push("/")} />
-            <DesktopIcon label="My projects" icon={iconProjects} iconWidth={56} onClick={home("projects")} />
+            <DesktopIcon label="My projects" icon={iconProjects} iconWidth={56} onClick={() => router.push("/work")} />
             <DesktopIcon label="About me" icon={iconAbout} iconWidth={56} onClick={() => router.push("/about")} />
           </nav>
         </section>

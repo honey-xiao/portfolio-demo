@@ -1,11 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { SiteFrame } from "@/components/sections/SiteFooter";
+import { COMING_SOON } from "@/lib/caseCard";
+// Imported, not by address: Storybook serves no public folder (see .storybook/main.ts).
+import folioCover from "../../../public/images/work/folio/cover.jpg";
 import { Hero } from "./Hero";
 
 const description = `
 **Що це.** Перший екран сайту: «робочий стіл» ретро-ОС. Вікно info.exe з позиціонуванням у хмаринці, зайцем і папками трьох проєктів; термінал cmd.exe з контактом; стос вікон Error; велике «Portfolio» з підписом.
 
-**Параметри.** Немає: тексти й посилання задані всередині компонента (\`PROJECTS\`, \`EMAIL\` у \`Hero.tsx\`).
+**Параметри.** \`cards\` — картки кейсів (\`CaseCard[]\`, на сайті — \`getCards()\` з адмінки Keystatic); показуються перші три. Решта текстів і посилань задані всередині компонента.
 
 **Як влаштований.** Дві розкладки з тих самих компонентів.
 - Широкий екран (від брейкпоінта \`xl\`): фіксований «стіл» розміром як старий макет Figma, який масштабується під ширину вікна браузера. Розташування вікон на столі — геометрія макета (числа в \`Hero.tsx\`).
@@ -19,7 +22,7 @@ const description = `
 - Вікна Error закриваються по одному; останнє не закривається — заєць виглядає з-за нього й сміється (\`animate-laugh-peek\`, \`animate-laugh-bounce\`).
 - Заєць стежить за курсором, кліпає, засинає й лякається (див. WatchingBunny).
 - При «зменшеному русі» вікна відкриваються без анімації.
-- У кожного вікна своя адреса: \`/#project-lorry\`, \`/#project-folio\`, \`/#project-vsl\`, на телефоні ще \`/#projects\` (провідник). За таким посиланням сайт відкривається одразу з потрібним вікном; відкрите вікно записує свою адресу, закрите — прибирає.
+- У кожного вікна своя адреса: \`/#project-<адреса кейса>\` (\`/#project-folio\`), на телефоні ще \`/#projects\` (провідник). За таким посиланням сайт відкривається одразу з потрібним вікном; відкрите вікно записує свою адресу, закрите — прибирає.
 
 **Менеджер вікон.** Усі вікна живуть за одними правилами з \`src/components/Hero/windowManager.tsx\`: відкрити (рамка вилітає з того, на що натиснули), закрити, підняти нагору, повернути фокус, адреса. Кожна розкладка лише вирішує, де вікно стоїть. Нове вікно (About me, чат) — це новий id у списку вікон розкладки і його вміст у \`ManagedWindow\`.
 
@@ -34,10 +37,11 @@ const description = `
 **Як брати в код.**
 \`\`\`tsx
 import { Hero } from "@/components/Hero/Hero";
+import { getCards } from "@/lib/cases";
 
 // src/app/(site)/page.tsx — футер додає layout
 <main>
-  <Hero />
+  <Hero cards={await getCards()} />
 </main>
 \`\`\`
 `;
@@ -61,6 +65,22 @@ const meta = {
     nextjs: { appDirectory: true },
     layout: "fullscreen",
     docs: { description: { component: description } },
+  },
+  args: {
+    cards: [
+      {
+        slug: "folio",
+        windowName: "Folio.app",
+        heading: "A book club app that keeps up with every reader",
+        meta: "UI/UX Designer · 2026",
+        tags: ["Mobile", "UX Research", "Design System"],
+        description: "A shared reading app for book clubs that don't fall apart when life gets busy.",
+        cover: { src: folioCover.src, alt: "Folio app on a phone next to four book covers" },
+        kind: "mobile",
+        href: "/work/folio",
+      },
+      ...COMING_SOON,
+    ],
   },
 } satisfies Meta<typeof Hero>;
 
