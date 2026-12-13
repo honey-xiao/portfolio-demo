@@ -4,8 +4,16 @@ import { collection, config, fields } from "@keystatic/core";
  * Keystatic — the admin at /keystatic. Each case study is one entry of the «Work» collection:
  *   text and fields → src/content/work/<slug>/index.mdoc
  *   pictures        → public/images/work/<slug>/ (Keystatic adds the <slug> folder by itself)
- * Local mode for now: the admin writes files only on the computer that runs `npm run dev`.
+ *
+ * Where the admin saves:
+ *   the live site   → GitHub: a commit straight to main, then Vercel publishes the site
+ *   `npm run dev`   → the files on this computer, no sign-in
+ *   `npm run dev` with NEXT_PUBLIC_KEYSTATIC_GITHUB=1 → GitHub too (needed once, to create the
+ *                     GitHub App from the admin's setup screen)
  */
+
+const useGitHub =
+  process.env.NODE_ENV === "production" || process.env.NEXT_PUBLIC_KEYSTATIC_GITHUB === "1";
 
 const IMAGES = {
   directory: "public/images/work",
@@ -16,7 +24,9 @@ const IMAGES = {
 const cleanFilename = (name: string) => name.trim().toLowerCase().replace(/[\s_]+/g, "-");
 
 export default config({
-  storage: { kind: "local" },
+  storage: useGitHub
+    ? { kind: "github", repo: "honey-xiao/portfolio-demo" }
+    : { kind: "local" },
   locale: "en-US",
   ui: {
     brand: { name: "Alisa's portfolio" },
@@ -67,11 +77,6 @@ export default config({
           description: "When it was made. The field shows 2,026 with a comma, but saves 2026.",
           validation: { isRequired: true, min: 2000, max: 2100 },
         }),
-        order: fields.integer({
-          label: "Order on the site",
-          description: "1 is first, 2 is second. Don't give two cases the same number.",
-          validation: { isRequired: true, min: 1 },
-        }),
         tags: fields.array(fields.text({ label: "Tag", validation: { isRequired: true } }), {
           label: "Tags",
           description: "1–3 short labels, one per row: Mobile, UX Research.",
@@ -84,17 +89,23 @@ export default config({
         }),
         cover: fields.image({
           label: "Cover image",
-          description: "The picture on the card: WebP, 1600×1200 (4:3).",
+          description: "The picture on the card: WebP, 1600×1200 (4:3). Without it the card shows a pixel icon.",
           ...IMAGES,
         }),
         coverAlt: fields.text({
           label: "Cover description (alt text)",
-          description: "What is in the picture, in one sentence. Screen readers read it out loud.",
+          description:
+            "What is in the picture, in one sentence: «Folio app on a phone next to four book covers». Screen readers read it out loud.",
         }),
         ogImage: fields.image({
           label: "Link preview image (OG)",
           description: "Shown in Telegram, Slack and LinkedIn: JPG or PNG, 1200×630.",
           ...IMAGES,
+        }),
+        order: fields.integer({
+          label: "Order on the site",
+          description: "1 is first, 2 is second. Don't give two cases the same number.",
+          validation: { isRequired: true, min: 1 },
         }),
         draft: fields.checkbox({
           label: "Draft (hide from the site)",
