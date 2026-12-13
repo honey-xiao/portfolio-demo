@@ -34,10 +34,11 @@ export type WindowProps = {
   maximizeLabel?: string;
   /**
    * Лише хрестик, без «_» і «□» — діалогове вікно, як повідомлення про помилку в Windows 98
-   * (так зроблено ErrorWindow).
+   * (так зроблено ErrorWindow). `"phone"` — так лише на телефоні (вужче 768px), де довгій назві
+   * потрібне місце; ширше «_» і «□» є.
    * @default false
    */
-  closeOnly?: boolean;
+  closeOnly?: boolean | "phone";
   /** Рівень заголовка: `h2` для вікон-карток, `p` для декоративних. @default "p" */
   titleAs?: "h2" | "p";
 };
@@ -49,7 +50,8 @@ const frame: Record<WindowSize, string> = {
 const titlebar: Record<WindowSize, string> = {
   // Below xl the controls are big (size-8): the bar gets air above and below them, like lg.
   md: "px-3 max-xl:py-2",
-  lg: "px-4 py-2",
+  // On a phone a long name (LorryDesk.exe) needs the room: narrower sides.
+  lg: "px-3 py-2 md:px-4",
 };
 /** Below xl (phones, tablets) every window gets the big controls: easier to hit with a finger. */
 const controlSize: Record<WindowSize, string> = {
@@ -115,27 +117,30 @@ function WindowControls({
   minimizeLabel: string;
   maximizeHref?: string;
   maximizeLabel: string;
-  closeOnly: boolean;
+  closeOnly: boolean | "phone";
   size: WindowSize;
 }) {
   const box = `${face} ${controlSize[size]}`;
+  /** «_» and «□»: gone on a phone when asked. */
+  const extra = closeOnly === "phone" ? `${box} max-md:hidden` : box;
+  const onlyClose = closeOnly === true;
   return (
     <div className="flex shrink-0 items-center gap-2">
-      {closeOnly ? null : onMinimize ? (
-        <button type="button" onClick={onMinimize} aria-label={minimizeLabel} className={`${box} ${pressable}`}>
+      {onlyClose ? null : onMinimize ? (
+        <button type="button" onClick={onMinimize} aria-label={minimizeLabel} className={`${extra} ${pressable}`}>
           <Glyph kind="min" pressable />
         </button>
       ) : (
-        <span aria-hidden="true" className={box}>
+        <span aria-hidden="true" className={extra}>
           <Glyph kind="min" />
         </span>
       )}
-      {closeOnly ? null : maximizeHref ? (
-        <Link href={maximizeHref} aria-label={maximizeLabel} className={`${box} ${pressable}`}>
+      {onlyClose ? null : maximizeHref ? (
+        <Link href={maximizeHref} aria-label={maximizeLabel} className={`${extra} ${pressable}`}>
           <Glyph kind="max" pressable />
         </Link>
       ) : (
-        <span aria-hidden="true" className={box}>
+        <span aria-hidden="true" className={extra}>
           <Glyph kind="max" />
         </span>
       )}
@@ -183,9 +188,9 @@ export function Window({
       >
         <div
           data-window-titlebar=""
-          className={`flex items-center justify-between gap-3 bg-accent text-on-accent ${titlebar[size]}`}
+          className={`flex items-center justify-between gap-2 bg-accent md:gap-3 text-on-accent ${titlebar[size]}`}
         >
-          <Title className="font-pixel text-heading whitespace-nowrap">{title}</Title>
+          <Title className="min-w-0 truncate font-pixel text-heading">{title}</Title>
           <WindowControls
             onClose={onClose}
             closeLabel={closeLabel ?? `Close ${title}`}

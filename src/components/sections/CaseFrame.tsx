@@ -24,6 +24,7 @@ export function CaseFrame({ title, children }: { title: string; children: ReactN
     <Window
       title={title}
       size="lg"
+      closeOnly="phone"
       onClose={() => router.push("/work")}
       closeLabel={`Close ${title} and go to all projects`}
     >

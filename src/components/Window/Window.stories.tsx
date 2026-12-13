@@ -15,7 +15,7 @@ const description = `
 - \`maximizeHref\` — адреса повної сторінки вікна (напр. \`/contact\`): «□» стає посиланням «Розгорнути», яке відкриває вікно на всю сторінку. Без неї «□» декоративна.
 - \`maximizeLabel\` — підпис «□» для екранних читачів, за замовчуванням \`Open {title} as a full page\`.
 - \`minimizeLabel\` — підпис «_» для екранних читачів, за замовчуванням \`Minimize {title}\`.
-- \`closeOnly\` — лише хрестик, без «_» і «□» (\`false\` за замовчуванням): діалогове вікно, як помилка в Windows 98. Так зроблено ErrorWindow.
+- \`closeOnly\` — лише хрестик, без «_» і «□» (\`false\` за замовчуванням): діалогове вікно, як помилка в Windows 98. Так зроблено ErrorWindow. \`"phone"\` — лише хрестик вужче 768px (сторінка кейса). Задовга назва обрізається трьома крапками.
 - \`titleAs\` — \`"p"\` (за замовчуванням) або \`"h2"\`, коли назва вікна — заголовок картки.
 
 **Варіанти і стани.**
@@ -57,7 +57,7 @@ const meta = {
     closeLabel: { control: "text" },
     onMinimize: { control: false },
     minimizeLabel: { control: "text" },
-    closeOnly: { control: "boolean" },
+    closeOnly: { control: "select", options: [false, true, "phone"] },
     maximizeHref: { control: "text" },
     maximizeLabel: { control: "text" },
   },
