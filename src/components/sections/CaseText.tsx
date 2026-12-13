@@ -1,7 +1,7 @@
 import Markdoc, { Tag, type Config, type Node, type RenderableTreeNode } from "@markdoc/markdoc";
 import Image from "next/image";
 import React, { type ReactNode } from "react";
-import { pictureSize } from "@/lib/cases";
+import type { FindPicture } from "@/lib/cases";
 
 /*
  * The case text from the admin (Markdoc) in the site's styles. Text keeps a comfortable line
@@ -34,7 +34,7 @@ const config: Config = {
   },
 };
 
-const components = {
+const components = (findPicture: FindPicture) => ({
   Paragraph: ({ children }: { children: ReactNode }) => <p className={column}>{children}</p>,
   Heading: ({ level, children }: { level: number; children: ReactNode }) =>
     level <= 2 ? (
@@ -52,11 +52,10 @@ const components = {
   Quote: ({ children }: { children: ReactNode }) => (
     <blockquote className={`${column} bg-ink p-4 text-line shadow-bevel-pressed`}>{children}</blockquote>
   ),
-  Picture: ({ src, alt = "" }: { src: string; alt?: string }) => (
+  Picture: async ({ src, alt = "" }: { src: string; alt?: string }) => (
     <Image
-      src={src}
+      {...await findPicture(src)}
       alt={alt}
-      {...pictureSize(src)}
       sizes="(min-width: 1440px) 1290px, 100vw"
       className="h-auto w-full"
     />
@@ -70,15 +69,17 @@ const components = {
     </a>
   ),
   Divider: () => <hr className={`${column} border-ink-muted`} />,
-};
+});
 
-export function CaseText({ node }: { node: Node }) {
+export function CaseText({ node, findPicture }: { node: Node; findPicture: FindPicture }) {
   const tree = Markdoc.transform(node, config);
   // The tree's root is an <article>; its children go straight into the sheet.
   const children = Tag.isTag(tree) ? tree.children : tree;
   return (
     <div className="flex flex-col gap-4 font-sans text-body text-ink">
-      {Markdoc.renderers.react(children as RenderableTreeNode, React, { components })}
+      {Markdoc.renderers.react(children as RenderableTreeNode, React, {
+        components: components(findPicture),
+      })}
     </div>
   );
 }

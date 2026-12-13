@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PreviewBar } from "@/components/sections/PreviewBar";
 import { SiteFrame } from "@/components/sections/SiteFooter";
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL } from "@/lib/seo";
 import { fontVariables } from "../fonts";
@@ -14,6 +15,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${fontVariables} h-full antialiased`}>
       <body className="min-h-full bg-canvas font-sans text-body text-ink">
+        <PreviewBar />
         {/* Every page: its own <main>, then the shared footer (the taskbar). */}
         <SiteFrame>{children}</SiteFrame>
       </body>

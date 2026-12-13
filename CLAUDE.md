@@ -86,6 +86,7 @@
 - Режим адмінки — `storage` у `keystatic.config.ts`: на живому сайті `github` (репозиторій `honey-xiao/portfolio-demo`), локально `local`; `NEXT_PUBLIC_KEYSTATIC_GITHUB=1` вмикає GitHub-режим і локально. Адмінку в продакшені не вимикай.
 - Кейс, збережений на живому сайті, є лише на GitHub: перед роботою з кейсами спершу `git pull`.
 - `src/app/api/keystatic`: перевірку `isOpen` не прибирай (у локальному режимі входу немає, адреса була б відкрита всім); без змінних GitHub App збірка проходить, а вхід відповідає 503.
+- Превʼю чернеток (`src/lib/preview.ts`, `src/app/api/preview/`) — лише для того, хто увійшов в адмінку з правом запису; поза превʼю чернеток ніде не видно. Опис — [docs/work.md](docs/work.md).
 - Сайт і адмінка мають окремі кореневі layout: `src/app/(site)/layout.tsx` і `src/app/(admin)/layout.tsx`. Стилі сайту в адмінку не підключай; її `<Suspense>` з `await connection()` не прибирай: без них падає збірка.
 
 ## Форма заявки

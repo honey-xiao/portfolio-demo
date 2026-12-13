@@ -1,21 +1,69 @@
 /*
  * Case studies from the admin (Keystatic, src/content/work). Server only: it reads files.
- * Drafts never leave this file, so they can't show up in a list, an address or a link.
+ * Visitors get published cases only: drafts are dropped here, so they can't show up in a list,
+ * an address or a link. With the preview on (src/lib/preview.ts) drafts come through as well.
  */
 
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { createReader } from "@keystatic/core/reader";
+import { createGitHubReader } from "@keystatic/core/reader/github";
 import imageSize from "image-size";
 import { cacheLife } from "next/cache";
+import { cache } from "react";
 import config from "../../keystatic.config";
 import { COMING_SOON, type CaseCard } from "./caseCard";
+import { getPreview, type Preview } from "./preview";
 
-const reader = createReader(process.cwd(), config);
+const fileReader = createReader(process.cwd(), config);
 const CONTENT = path.join(process.cwd(), "src/content/work");
 const PUBLIC_IMAGES = path.join(process.cwd(), "public/images/work");
 
 export type Case = CaseCard & { heading: string; href: string; ogImage?: string };
+export type Picture = { src: string; width: number; height: number };
+export type FindPicture = (src: string) => Promise<Picture>;
+
+type GitHubPreview = Extract<Preview, { state: "github" }>;
+
+/** One reader per version, so a page asks GitHub for the list of files only once. */
+const githubReader = cache((repo: GitHubPreview["repo"], ref: string, token: string) =>
+  createGitHubReader(config, { repo, ref, token }),
+);
+
+const readerFor = (preview: Preview) =>
+  preview.state === "github"
+    ? githubReader(preview.repo, preview.commit, preview.token)
+    : fileReader;
+
+/** In the preview a picture saved a minute ago isn't on the site yet: take it from GitHub. */
+const pictureAddress = (src: string, preview: Preview) =>
+  preview.state === "github"
+    ? `https://raw.githubusercontent.com/${preview.repo}/${preview.commit}/public${src}`
+    : src;
+
+const isOn = (preview: Preview) => preview.state === "github" || preview.state === "local";
+
+async function readCases(preview: Preview): Promise<Case[]> {
+  const entries = await readerFor(preview).collections.work.all();
+  return entries
+    .filter(({ entry }) => !entry.draft || isOn(preview))
+    .sort((a, b) => a.entry.order - b.entry.order || a.slug.localeCompare(b.slug))
+    .map(({ slug, entry }) => ({
+      slug,
+      windowName: entry.windowName,
+      heading: entry.title,
+      meta: `${entry.role} · ${entry.year}`,
+      tags: [...entry.tags],
+      description: entry.summary,
+      cover: entry.cover
+        ? { src: pictureAddress(entry.cover, preview), alt: entry.coverAlt }
+        : undefined,
+      kind: entry.tags.some((tag) => tag.toLowerCase() === "mobile") ? "mobile" : "web",
+      href: `/work/${slug}`,
+      ogImage: entry.ogImage ?? undefined,
+    }));
+}
 
 /**
  * A key for the cache. Under `npm run dev` it changes with every save, so the page shows what was
@@ -28,50 +76,47 @@ export function contentVersion() {
     .join("|");
 }
 
-async function readCases(version: string): Promise<Case[]> {
+async function readPublished(version: string) {
   "use cache";
   cacheLife("max");
   void version; // only a part of the cache key
-  const entries = await reader.collections.work.all();
-  return entries
-    .filter(({ entry }) => !entry.draft)
-    .sort((a, b) => a.entry.order - b.entry.order || a.slug.localeCompare(b.slug))
-    .map(({ slug, entry }) => ({
-      slug,
-      windowName: entry.windowName,
-      heading: entry.title,
-      meta: `${entry.role} · ${entry.year}`,
-      tags: [...entry.tags],
-      description: entry.summary,
-      cover: entry.cover ? { src: entry.cover, alt: entry.coverAlt } : undefined,
-      kind: entry.tags.some((tag) => tag.toLowerCase() === "mobile") ? "mobile" : "web",
-      href: `/work/${slug}`,
-      ogImage: entry.ogImage ?? undefined,
-    }));
+  return readCases({ state: "off" });
 }
 
-/** Published cases, in the order set in the admin. */
-export const getCases = () => readCases(contentVersion());
+/** What every visitor sees, whoever asks: for building the pages in advance. */
+export const getPublishedCases = () => readPublished(contentVersion());
 
-/** One published case; a draft or an unknown address gives undefined. */
+/** Cases for this request, in the order set in the admin: published ones; drafts too in the preview. */
+export async function getCases() {
+  const preview = await getPreview();
+  return isOn(preview) ? readCases(preview) : getPublishedCases();
+}
+
+/** One case; an unknown address (and a draft without the preview) gives undefined. */
 export const getCase = async (slug: string) => (await getCases()).find((c) => c.slug === slug);
 
-/** Cards for the home page and /work: published cases, then the projects still without a page. */
+/** Cards for the home page and /work: the cases, then the projects still without a page. */
 export async function getCards(): Promise<CaseCard[]> {
   const cases = await getCases();
-  const published = new Set(cases.map((c) => c.slug));
-  return [...cases, ...COMING_SOON.filter((c) => !published.has(c.slug))];
+  const ready = new Set(cases.map((c) => c.slug));
+  return [...cases, ...COMING_SOON.filter((c) => !ready.has(c.slug))];
 }
 
 /** The case text as Markdoc's tree. Call it only for a case getCase() has found. */
-export async function getCaseText(slug: string) {
-  const entry = await reader.collections.work.read(slug);
+export async function getCaseText(slug: string, preview: Preview) {
+  const entry = await readerFor(preview).collections.work.read(slug);
   return entry ? (await entry.content()).node : null;
 }
 
-/** Real size of a picture from public/images/work, so the page keeps its place while it loads. */
-export function pictureSize(src: string) {
-  const file = path.join(PUBLIC_IMAGES, path.posix.relative("/images/work", src));
-  const { width, height } = imageSize(readFileSync(file));
-  return { width, height };
-}
+/** A picture from the text with its real size, so the page keeps its place while it loads. */
+export const findPicture =
+  (preview: Preview): FindPicture =>
+  async (src) => {
+    const address = pictureAddress(src, preview);
+    const file =
+      address === src
+        ? await readFile(path.join(PUBLIC_IMAGES, path.posix.relative("/images/work", src)))
+        : new Uint8Array(await (await fetch(address)).arrayBuffer());
+    const { width, height } = imageSize(file);
+    return { src: address, width, height };
+  };

@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
     "/work": ["./src/content/work/**/*"],
     "/work/*": ["./src/content/work/**/*", "./public/images/work/**/*"],
   },
+  // The preview of drafts takes pictures straight from the repository (src/lib/preview.ts).
+  images: {
+    remotePatterns: [new URL("https://raw.githubusercontent.com/honey-xiao/portfolio-demo/**")],
+  },
   // Storybook is built into public/storybook; Next.js doesn't serve a folder's
   // index.html by itself, so /storybook opens the built Storybook page.
   async redirects() {

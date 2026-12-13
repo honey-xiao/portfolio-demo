@@ -7,7 +7,15 @@ import { ProjectTags } from "@/components/ProjectWindow/ProjectWindow";
 import { CaseWindow } from "@/components/sections/CaseWindow";
 import { CaseFrame } from "@/components/sections/CaseFrame";
 import { CaseText } from "@/components/sections/CaseText";
-import { contentVersion, getCase, getCases, getCaseText } from "@/lib/cases";
+import {
+  contentVersion,
+  findPicture,
+  getCase,
+  getCases,
+  getCaseText,
+  getPublishedCases,
+} from "@/lib/cases";
+import { getPreview, type Preview } from "@/lib/preview";
 import { pageMetadata } from "@/lib/seo";
 
 /** An address without a case has to wait for the answer "not found": nothing to show instantly. */
@@ -15,7 +23,7 @@ export const instant = false;
 
 /** Every published case is built in advance. Next.js needs at least one address here. */
 export async function generateStaticParams() {
-  const cases = await getCases();
+  const cases = await getPublishedCases();
   return cases.length > 0 ? cases.map(({ slug }) => ({ slug })) : [{ slug: "none-yet" }];
 }
 
@@ -31,13 +39,17 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   });
 }
 
-/** The text is read from its file once per version (see contentVersion). */
-async function Body({ slug, version }: { slug: string; version: string }) {
+async function Text({ slug, preview }: { slug: string; preview: Preview }) {
+  const node = await getCaseText(slug, preview);
+  return node && <CaseText node={node} findPicture={findPicture(preview)} />;
+}
+
+/** For visitors the text is read from its file once per version (see contentVersion). */
+async function PublishedText({ slug, version }: { slug: string; version: string }) {
   "use cache";
   cacheLife("max");
   void version;
-  const node = await getCaseText(slug);
-  return node && <CaseText node={node} />;
+  return <Text slug={slug} preview={{ state: "off" }} />;
 }
 
 /**
@@ -48,6 +60,7 @@ export default async function CasePage({ params }: PageProps<"/work/[slug]">) {
   const { slug } = await params;
   const item = await getCase(slug);
   if (!item) notFound();
+  const preview = await getPreview();
   const others = (await getCases()).filter((c) => c.slug !== slug);
 
   return (
@@ -76,7 +89,11 @@ export default async function CasePage({ params }: PageProps<"/work/[slug]">) {
           </header>
           {/* The file itself: a sunken light sheet, like in the windows of About me. */}
           <div className="bg-line p-4 shadow-bevel-pressed md:p-8">
-            <Body slug={slug} version={contentVersion()} />
+            {preview.state === "github" || preview.state === "local" ? (
+              <Text slug={slug} preview={preview} />
+            ) : (
+              <PublishedText slug={slug} version={contentVersion()} />
+            )}
           </div>
         </CaseFrame>
       </article>
