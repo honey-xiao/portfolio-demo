@@ -85,7 +85,7 @@ import { Meta, ColorPalette, ColorItem, Typeset } from "@storybook/addon-docs/bl
 
 ## Шкала тексту
 
-Кожен розмір уже містить свою висоту рядка, трекінг і жирність. `text-display` гнучкий: на телефоні менший, щоб «Portfolio» вміщалося в один рядок, а на «столі» першого екрана — повного розміру. `text-title` — заголовок внутрішньої сторінки («Контакти», «Про мене»): теж гнучкий, 40px на телефоні і 56px на ширших екранах, щоб рядок-термінал «C:\Alisa> write_me_» стояв в один рядок.
+Кожен розмір уже містить свою висоту рядка, трекінг і жирність. `text-display` гнучкий: на телефоні менший, щоб «Portfolio» вміщалося в один рядок, а на «столі» першого екрана — 160 px, щоб «Portfolio» вміщалося в перший екран під info.exe. `text-title` — заголовок внутрішньої сторінки («Контакти», «Про мене»): теж гнучкий, 40px на телефоні і 56px на ширших екранах, щоб рядок-термінал «C:\Alisa> write_me_» стояв в один рядок.
 
 <div className="sb-unstyled flex flex-col gap-4 overflow-x-auto bg-canvas p-6 text-ink">
   <p className="font-sans text-caption">text-caption — Client project, in progress.</p>
@@ -167,11 +167,12 @@ import { Meta, ColorPalette, ColorItem, Typeset } from "@storybook/addon-docs/bl
 Різкі піксельні кроки, без плавності. При «зменшеному русі» в системі вимикаються (`motion-reduce:animate-none`).
 
 <div className="sb-unstyled flex flex-wrap items-end gap-8 bg-canvas p-6 text-ink">
-  <div className="flex flex-col gap-2"><p className="font-mono text-lead"><span className="animate-caret">_</span></p><p className="font-mono text-caption">animate-caret — курсор терміналу</p></div>
+  <div className="flex flex-col gap-2"><p className="font-mono text-lead"><span className="animate-caret">_</span></p><p className="font-mono text-caption">animate-caret — курсор терміналу (блимає 5 разів і лишається)</p></div>
   <div className="flex flex-col gap-2"><div className="size-8 animate-bob bg-accent" /><p className="font-mono text-caption">animate-bob — заєць не спить</p></div>
   <div className="flex flex-col gap-2"><div className="size-8 animate-breathe bg-accent" /><p className="font-mono text-caption">animate-breathe — заєць спить</p></div>
   <div className="flex flex-col gap-2"><div className="size-8 animate-z-float bg-accent" /><p className="font-mono text-caption">animate-z-float — «Z» над сплячим зайцем</p></div>
   <div className="flex flex-col gap-2"><div className="size-8 animate-z-doze bg-accent" /><p className="font-mono text-caption">animate-z-doze — повільні «Z» над сплячою зверушкою чату (не відволікає від форми)</p></div>
+  <div className="flex flex-col gap-2"><div className="size-8 animate-twinkle bg-accent" /><p className="font-mono text-caption">animate-twinkle — зірочки біля «Portfolio» мерехтять тричі й завмирають</p></div>
   <div className="flex flex-col gap-2"><div className="size-8 animate-blink bg-accent" /><p className="font-mono text-caption">animate-blink — чибик в About me кліпає (кадр «очі закриті» зʼявляється на мить, двічі)</p></div>
   <div className="flex flex-col gap-2"><div className="size-8 animate-laugh-bounce bg-accent" /><p className="font-mono text-caption">animate-laugh-bounce — заєць сміється</p></div>
 </div>

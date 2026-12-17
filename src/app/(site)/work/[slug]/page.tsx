@@ -7,6 +7,8 @@ import { ProjectTags } from "@/components/ProjectWindow/ProjectWindow";
 import { CaseWindow } from "@/components/sections/CaseWindow";
 import { CaseFrame } from "@/components/sections/CaseFrame";
 import { CaseText } from "@/components/sections/CaseText";
+import { PageMotion } from "@/components/motion/PageMotion";
+import { TypedText } from "@/components/motion/TypedText";
 import {
   contentVersion,
   findPicture,
@@ -65,17 +67,26 @@ export default async function CasePage({ params }: PageProps<"/work/[slug]">) {
 
   return (
     <main className="mx-auto flex w-full max-w-content flex-col gap-8 px-4 pt-4 pb-section md:px-8 md:pt-8">
+      <PageMotion>
       <article>
         <CaseFrame title={item.windowName}>
           <header className="grid items-center gap-6 md:grid-cols-2 md:gap-8 md:p-4">
             <div className="flex min-w-0 flex-col gap-4">
-              <h1 className="font-pixel text-title text-ink">{item.heading}</h1>
-              <p className="font-mono text-body text-ink">{item.meta}</p>
+              <h1 className="font-pixel text-title text-ink" data-motion="type" data-wrap="" data-order="0">
+                <TypedText text={item.heading} />
+              </h1>
+              <p className="font-mono text-body text-ink">
+                {item.meta}
+              </p>
               <ProjectTags tags={item.tags} />
-              <p className="font-sans text-lead text-ink">{item.description}</p>
+              <p className="font-sans text-lead text-ink">
+                {item.description}
+              </p>
             </div>
             {item.cover && (
-              <div className="relative aspect-cover overflow-hidden border border-ink">
+              <div
+                className="relative aspect-cover overflow-hidden border border-ink"
+              >
                 <Image
                   src={item.cover.src}
                   alt={item.cover.alt}
@@ -100,8 +111,8 @@ export default async function CasePage({ params }: PageProps<"/work/[slug]">) {
 
       {others.length > 0 && (
         <section aria-labelledby="other-projects" className="flex flex-col gap-6">
-          <h2 id="other-projects" className="font-pixel text-heading text-ink">
-            Other projects
+          <h2 id="other-projects" className="font-pixel text-heading text-ink" data-motion="type" data-wrap="">
+            <TypedText text="Other projects" />
           </h2>
           <ul className="grid gap-8 xl:grid-cols-2">
             {others.map((card) => (
@@ -117,6 +128,7 @@ export default async function CasePage({ params }: PageProps<"/work/[slug]">) {
         <Button href="/work">All projects</Button>
         <Button href="/contact">Write me</Button>
       </nav>
+      </PageMotion>
     </main>
   );
 }

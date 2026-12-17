@@ -8,6 +8,7 @@ import iconProjects from "@/assets/contact/icon-projects.svg";
 import { Button } from "@/components/Button/Button";
 import { ChatWindow } from "@/components/ChatWindow/ChatWindow";
 import { DesktopIcon } from "@/components/DesktopIcon/DesktopIcon";
+import { TypedText } from "@/components/motion/TypedText";
 import { Window } from "@/components/Window/Window";
 import { siteQuickItems, usePageTaskbar } from "@/components/sections/SiteFooter";
 import { CONTACT_EMAIL } from "@/lib/contact";
@@ -114,13 +115,10 @@ export function ContactPage() {
       <div className="mx-auto grid w-full max-w-content items-start gap-8 px-4 pt-4 pb-section md:grid-cols-2 md:px-8 md:pt-8 xl:grid-cols-3">
         {/* ---------- heading: a cmd.exe prompt ---------- */}
         <header className="flex flex-col gap-2 md:col-span-2 xl:col-span-3">
-          <h1 className="font-terminal text-title text-ink">
+          <h1 className="font-terminal text-title text-ink" data-motion="type" data-order="0">
             {/* Screen readers and search get plain words; the prompt is the picture of them. */}
-            <span className="sr-only">Write me — {OWNER}, UI/UX designer</span>
-            <span aria-hidden="true">
-              C:\Alisa&gt; write_me
-              <span className="animate-caret motion-reduce:animate-none">_</span>
-            </span>
+            <span className="sr-only">Write me — {OWNER}, UI/UX designer. </span>
+            <TypedText text="C:\Alisa> write_me" caret="blink" />
           </h1>
           <p className="font-sans text-body text-ink">
             Tell me about the role — I reply within 1 working day.

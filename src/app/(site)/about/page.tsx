@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageMotion } from "@/components/motion/PageMotion";
 import { AboutPage } from "@/components/sections/AboutPage";
 import { pageMetadata } from "@/lib/seo";
 
@@ -12,7 +13,9 @@ export const metadata: Metadata = pageMetadata({
 export default function About() {
   return (
     <main>
-      <AboutPage />
+      <PageMotion>
+        <AboutPage />
+      </PageMotion>
     </main>
   );
 }

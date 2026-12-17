@@ -39,6 +39,7 @@ import {
 import { ChatWindow } from "@/components/ChatWindow/ChatWindow";
 import { DesktopIcon } from "@/components/DesktopIcon/DesktopIcon";
 import { ErrorWindow } from "@/components/ErrorWindow/ErrorWindow";
+import { TypedText } from "@/components/motion/TypedText";
 import { SpeechBubble } from "@/components/SpeechBubble/SpeechBubble";
 import { CaseWindow } from "@/components/sections/CaseWindow";
 import { siteQuickItems, usePageTaskbar } from "@/components/sections/SiteFooter";
@@ -69,6 +70,19 @@ const TERMINAL = { left: 1062, top: 28, width: 350 };
 /** Case windows: the cover on the left, the text on the right. */
 const PROJECT_W = 540;
 const ERROR_W = 208;
+/**
+ * «Portfolio» on the desktop: under info.exe, right of the Error stack, so it is on the first
+ * screen. The sparkles sit left of it (natural sizes × 0.8), the two captions under it.
+ */
+const TITLE = { left: 600, top: 596 };
+const STARS = {
+  top: { left: 430, top: 596, width: 64 },
+  big: { left: 504, top: 616, width: 112 },
+  bottom: { left: 442, top: 722, width: 96 },
+};
+const CAPTIONS = { by: { left: 609, top: 766 }, role: { left: 1173, top: 761 } };
+/** The sparkles twinkle one after another, not all at once. */
+const TWINKLE_DELAY = ["0s", "0.5s", "1s"];
 /** About me window on the desktop: over info.exe, left of the project cascade. */
 const ABOUT = { left: 380, top: 96, width: 676 };
 /** Stacked layout: widest the bunny’s speech bubble gets, px. */
@@ -84,7 +98,7 @@ const ERROR_STACK = Array.from({ length: 6 }, (_, i) => ({
 }));
 /**
  * Sparkles left of "Portfolio" on phones and tablets: the desktop's cluster, in em of the title
- * size (the desktop title is 200px), so the same picture shrinks with the title.
+ * size, so the same picture shrinks with the title (the desktop stage has its own numbers: STARS).
  * box — the cluster's size; overlap — how far the title starts inside it; drop — the title's top
  * below the cluster's top.
  * scale: the cluster is 0.6 of its desktop size next to the title — at full size the cluster and
@@ -459,38 +473,40 @@ export function Hero({ cards }: { cards: CaseCard[] }) {
             src={sparkleBig}
             alt=""
             unoptimized
-            className="absolute"
-            style={{ left: 418, top: 654 }}
+            className="absolute h-auto animate-twinkle motion-reduce:animate-none"
+            style={{ ...STARS.big, animationDelay: TWINKLE_DELAY[0] }}
           />
           <Image
             src={sparkleTop}
             alt=""
             unoptimized
-            className="absolute"
-            style={{ left: 325, top: 629 }}
+            className="absolute h-auto animate-twinkle motion-reduce:animate-none"
+            style={{ ...STARS.top, animationDelay: TWINKLE_DELAY[1] }}
           />
           <Image
             src={sparkleBottom}
             alt=""
             unoptimized
-            className="absolute"
-            style={{ left: 340, top: 787 }}
+            className="absolute h-auto animate-twinkle motion-reduce:animate-none"
+            style={{ ...STARS.bottom, animationDelay: TWINKLE_DELAY[2] }}
           />
           <h1
             className="absolute font-pixel text-display whitespace-nowrap text-ink"
-            style={{ left: 529, top: 751 }}
+            data-motion="type"
+            data-order="0"
+            style={TITLE}
           >
-            Portfolio
+            <TypedText text="Portfolio" caret="temporary" />
           </h1>
           <p
             className="absolute font-mono text-lead whitespace-nowrap text-ink"
-            style={{ left: 540, top: 958 }}
+            style={CAPTIONS.by}
           >
             by Alisa Hordon (Xiao)
           </p>
           <p
             className="absolute font-mono text-lead whitespace-nowrap text-ink"
-            style={{ left: 1245, top: 953 }}
+            style={CAPTIONS.role}
           >
             UI/UX Designer
           </p>
@@ -732,23 +748,26 @@ function HeroStacked({
               [sparkleBig, SPARKLES.big],
               [sparkleBottom, SPARKLES.bottom],
             ] as const
-          ).map(([src, at]) => (
+          ).map(([src, at], i) => (
             <Image
               key={src.src}
               src={src}
               alt=""
               unoptimized
-              className="absolute h-auto"
-              style={{ left: em(at.left), top: em(at.top), width: em(at.w) }}
+              className="absolute h-auto animate-twinkle motion-reduce:animate-none"
+              style={{ left: em(at.left), top: em(at.top), width: em(at.w), animationDelay: TWINKLE_DELAY[i] }}
             />
           ))}
         </span>
         <div className="flex min-w-0 flex-col gap-2">
           <h1
             className="font-pixel text-display text-ink"
+            data-motion="type"
+            data-order="0"
             style={{ marginTop: em(SPARKLES.drop) }}
           >
-            Portfolio
+            {/* No cursor here: «Portfolio» fills the phone's width, a «_» would push it off the screen. */}
+            <TypedText text="Portfolio" />
           </h1>
           <p className="font-mono text-lead text-ink">by Alisa Hordon (Xiao)</p>
           <p className="font-mono text-lead text-ink">UI/UX Designer</p>

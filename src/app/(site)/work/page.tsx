@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageMotion } from "@/components/motion/PageMotion";
 import { WorkPage } from "@/components/sections/WorkPage";
 import { getCases } from "@/lib/cases";
 import { pageMetadata } from "@/lib/seo";
@@ -13,7 +14,9 @@ export const metadata: Metadata = pageMetadata({
 export default async function Work() {
   return (
     <main>
-      <WorkPage cards={await getCases()} />
+      <PageMotion>
+        <WorkPage cards={await getCases()} />
+      </PageMotion>
     </main>
   );
 }

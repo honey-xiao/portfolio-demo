@@ -55,8 +55,9 @@
   --text-title--letter-spacing: 0;
   --text-title--font-weight: 400;
 
-  /* fluid: full 200px on the desktop stage (from ~1110px wide), fits one line on a phone */
-  --text-display: clamp(64px, 18vw, 200px);
+  /* fluid: full 160px on the desktop stage (from ~890px wide), fits one line on a phone;
+     160, not 200: on the desktop «Portfolio» fits the first screen under info.exe */
+  --text-display: clamp(64px, 18vw, 160px);
   --text-display--line-height: normal;
   --text-display--letter-spacing: 0;
   --text-display--font-weight: 400;
@@ -103,13 +104,16 @@
    * Bunny moves are in % of its own size, so they work at any scale
    * (half an art pixel ≈ 1.29% of the bunny height). */
   --animate-*: initial;
-  --animate-caret: caret 1s steps(1) infinite;
+  /* blinks five times and stays: moving for more than 5 s needs a way to stop it (WCAG 2.2.2) */
+  --animate-caret: caret 1s steps(1) 5;
   --animate-bob: bob 0.9s step-end infinite;
   --animate-breathe: breathe 2.4s step-end infinite;
   --animate-z-float: z-float 2.4s step-end infinite;
   /* The same Z, drifting slowly: the chat critter dozes off beside the form, so it must not pull the eye. */
   --animate-z-doze: z-float 6s step-end infinite;
   --animate-blink: blink 4.8s step-end infinite;
+  /* the sparkles by «Portfolio» twinkle three times and rest (under 5 s, WCAG 2.2.2) */
+  --animate-twinkle: twinkle 1.6s steps(4) 3;
   --animate-laugh-peek: laugh-peek 2.2s step-end both;
   --animate-laugh-bounce: laugh-bounce 0.24s step-end infinite;
   --animate-window-open: window-zoom 320ms steps(6, jump-none) forwards;
@@ -126,6 +130,10 @@
     0%, 100% { transform: translateY(0); }
     10% { transform: translateY(1.29%); }
     60% { transform: translateY(0); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
   }
   /* Closed-eyes frame: shown for a moment, twice in a row now and then (a double blink). */
   @keyframes blink {
@@ -175,6 +183,28 @@
   ::before,
   ::after {
     cursor: inherit;
+  }
+}
+
+/*
+ * Page motion (src/components/motion/PageMotion.tsx): what waits for its turn is hidden from the
+ * first paint, so it doesn't flash before appearing. Only when motion is allowed and JavaScript
+ * runs: otherwise everything is simply there.
+ */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  [data-motion-scope] [data-motion]:not([data-motion="words"], [data-motion="list"], [data-motion="type"]),
+  [data-motion-scope] [data-motion="words"] [data-word],
+  [data-motion-scope] [data-motion="list"] > *,
+  [data-motion-scope] [data-motion="type"] [data-caret] {
+    visibility: hidden;
+  }
+  [data-motion-scope] [data-motion="type"] [data-char] {
+    display: none;
+  }
+  /* a heading on several lines keeps its place while typing: nothing below it moves */
+  [data-motion-scope] [data-motion="type"][data-wrap] [data-char] {
+    display: inline;
+    visibility: hidden;
   }
 }
 

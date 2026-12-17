@@ -1,6 +1,7 @@
 import Markdoc, { Tag, type Config, type Node, type RenderableTreeNode } from "@markdoc/markdoc";
 import Image from "next/image";
 import React, { type ReactNode } from "react";
+import { TypedChildren } from "@/components/motion/TypedText";
 import type { FindPicture } from "@/lib/cases";
 
 /*
@@ -35,22 +36,36 @@ const config: Config = {
 };
 
 const components = (findPicture: FindPicture) => ({
-  Paragraph: ({ children }: { children: ReactNode }) => <p className={column}>{children}</p>,
+  Paragraph: ({ children }: { children: ReactNode }) => (
+    <p className={column}>
+      {children}
+    </p>
+  ),
   Heading: ({ level, children }: { level: number; children: ReactNode }) =>
     level <= 2 ? (
-      <h2 className={`${column} pt-8 font-pixel text-heading first:pt-0`}>{children}</h2>
+      <h2 className={`${column} pt-8 font-pixel text-heading first:pt-0`} data-motion="type" data-wrap="">
+        <TypedChildren>{children}</TypedChildren>
+      </h2>
     ) : (
-      <h3 className={`${column} pt-2 font-pixel text-lead`}>{children}</h3>
+      <h3 className={`${column} pt-2 font-pixel text-lead`} data-motion="type" data-wrap="">
+        <TypedChildren>{children}</TypedChildren>
+      </h3>
     ),
   List: ({ ordered, children }: { ordered?: boolean; children: ReactNode }) =>
     ordered ? (
-      <ol className={`${column} flex list-decimal flex-col gap-2 pl-6`}>{children}</ol>
+      <ol className={`${column} flex list-decimal flex-col gap-2 pl-6`}>
+        {children}
+      </ol>
     ) : (
-      <ul className={`${column} flex list-disc flex-col gap-2 pl-6`}>{children}</ul>
+      <ul className={`${column} flex list-disc flex-col gap-2 pl-6`}>
+        {children}
+      </ul>
     ),
   /** A person's words: a dark cmd.exe block. */
   Quote: ({ children }: { children: ReactNode }) => (
-    <blockquote className={`${column} bg-ink p-4 text-line shadow-bevel-pressed`}>{children}</blockquote>
+    <blockquote className={`${column} bg-ink p-4 text-line shadow-bevel-pressed`}>
+      {children}
+    </blockquote>
   ),
   Picture: async ({ src, alt = "" }: { src: string; alt?: string }) => (
     <Image

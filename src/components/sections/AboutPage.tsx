@@ -29,6 +29,7 @@ import { SpeechBubble } from "@/components/SpeechBubble/SpeechBubble";
 import { Terminal } from "@/components/Terminal/Terminal";
 import { WatchingBunny } from "@/components/WatchingBunny/WatchingBunny";
 import { Window } from "@/components/Window/Window";
+import { TypedText } from "@/components/motion/TypedText";
 import { Backdrop } from "@/components/sections/Backdrop";
 import { siteQuickItems, usePageTaskbar } from "@/components/sections/SiteFooter";
 import { OWNER } from "@/lib/site";
@@ -329,12 +330,9 @@ function useStageScale() {
  */
 function Prompt() {
   return (
-    <h1 className="font-terminal text-title whitespace-nowrap text-ink">
-      <span className="sr-only">About me — {OWNER}, UI/UX designer</span>
-      <span aria-hidden="true">
-        C:\Alisa&gt; about_me
-        <span className="animate-caret motion-reduce:animate-none">_</span>
-      </span>
+    <h1 className="font-terminal text-title whitespace-nowrap text-ink" data-motion="type" data-order="0">
+      <span className="sr-only">About me — {OWNER}, UI/UX designer. </span>
+      <TypedText text="C:\Alisa> about_me" caret="blink" />
     </h1>
   );
 }
@@ -450,7 +448,9 @@ export function AboutPage() {
         {/* Heading: top left over the content column, like on Contacts (both layouts). */}
         <header className="relative mx-auto flex w-full max-w-content flex-col gap-2 px-4 pt-4 md:px-8 md:pt-8">
           <Prompt />
-          <p className="font-sans text-body text-ink">{SUBTITLE}</p>
+          <p className="font-sans text-body text-ink">
+            {SUBTITLE}
+          </p>
         </header>
 
         {/* Below 1280px the desktop is too small to read: the same pieces stack in a column. */}
@@ -463,7 +463,10 @@ export function AboutPage() {
             style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})` }}
           >
             {/* ---------- hello.exe: the base of the desktop, doesn't drag ---------- */}
-            <div className="absolute" style={{ left: INFO.left, top: INFO.top, width: INFO.width, zIndex: 1 }}>
+            <div
+              className="absolute"
+              style={{ left: INFO.left, top: INFO.top, width: INFO.width, zIndex: 1 }}
+            >
               <Window title="hello.exe" size="lg">
                 <div className="relative bg-linear-to-b from-line to-canvas" style={{ height: INFO.screenH }}>
                   <Image src={infoDecor} alt="" unoptimized className="absolute" style={DECOR} />

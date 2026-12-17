@@ -8,6 +8,7 @@ import { CaseWindow } from "@/components/sections/CaseWindow";
 import { siteQuickItems, usePageTaskbar } from "@/components/sections/SiteFooter";
 import { SpeechBubble } from "@/components/SpeechBubble/SpeechBubble";
 import { WatchingBunny } from "@/components/WatchingBunny/WatchingBunny";
+import { TypedText } from "@/components/motion/TypedText";
 import { Window } from "@/components/Window/Window";
 import type { CaseCard } from "@/lib/caseCard";
 import { OWNER } from "@/lib/site";
@@ -43,12 +44,9 @@ export function WorkPage({ cards }: { cards: CaseCard[] }) {
       <div className="relative mx-auto grid w-full max-w-content items-start gap-8 px-4 pt-4 md:px-8 md:pt-8 xl:grid-cols-5">
         {/* ---------- heading: a cmd.exe prompt, like on About me and Contacts ---------- */}
         <header className="flex flex-col gap-2 xl:col-span-5">
-          <h1 className="font-terminal text-title text-ink">
-            <span className="sr-only">My projects — {OWNER}, UI/UX designer</span>
-            <span aria-hidden="true">
-              C:\Alisa&gt; projects
-              <span className="animate-caret motion-reduce:animate-none">_</span>
-            </span>
+          <h1 className="font-terminal text-title text-ink" data-motion="type" data-order="0">
+            <span className="sr-only">My projects — {OWNER}, UI/UX designer. </span>
+            <TypedText text="C:\Alisa> projects" caret="blink" />
           </h1>
           <p className="font-sans text-body text-ink">{OWNER} · UI/UX designer from Bratislava</p>
         </header>
