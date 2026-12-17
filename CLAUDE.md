@@ -9,6 +9,7 @@
 - Tailwind CSS (v4, токени в блоці `@theme` у `src/app/globals.css`)
 - Storybook 10 (`@storybook/nextjs-vite`, аддони docs і a11y); збирається разом із сайтом у `public/storybook`
 - Keystatic — адмінка кейсів на `/keystatic`: на живому сайті — GitHub-режим (вхід через GitHub, Save = коміт у `main`), з `npm run dev` — локальний
+- GSAP (`gsap` + `@gsap/react`, плагін ScrollTrigger) — анімації руху: поява блоків при скролі, послідовна поява карток; налаштування — `src/lib/gsap.ts`
 
 ## Робота з Git
 
@@ -125,7 +126,9 @@
 - JSDoc над компонентом і кожним пропсом; одна історія Playground з Controls для всіх варіантів і станів (`disabled` — перемикачем); Docs за структурою: опис, параметри, варіанти й стани, токени, коли використовувати, як брати в код.
 - `title` історії — латиницею (`Components/Назва`, секції — `Sections/Назва`).
 - Картинки — у `src/assets/`, імпортуються в код (виняток — картинки кейсів з Keystatic: вони в `public/images/work/`); розмір — токенами пропорцій або пропсом компонента, не висотою в дужках.
-- Анімації — тільки токени `animate-*` у парі з `motion-reduce:animate-none`.
+- Анімації — дві частини, кожна для свого:
+  - **CSS-токени `animate-*`** — постійні піксельні рухи всередині компонентів (каретка, заєць, Моті, відкриття вікна); завжди в парі з `motion-reduce:animate-none`.
+  - **GSAP** — рух на рівні сторінки: поява блоків при скролі, послідовна поява карток кейсів, ланцюжки рухів. Правила — розділ «Анімації GSAP» нижче.
 - Додав компонент — допиши його одним рядком у розділ «Компоненти» цього файлу, а повний опис — у [docs/components.md](docs/components.md).
 
 ### Підтримка єдиної системи
@@ -140,6 +143,16 @@
 - Шапка і футер — лише в `src/app/(site)/layout.tsx`, сторінки їх не повторюють. Футер (Taskbar) виводить `SiteFrame` з `src/components/sections/SiteFooter.tsx`; свої пункти «Start», міні-панель і кнопки вікон сторінка передає хуком `usePageTaskbar`, а `<Taskbar>` сама не ставить. Спільної шапки немає: навігація — у вікнах сторінок (див. [docs/layout.md](docs/layout.md)). Посилання на розділи головної з інших сторінок — з `/` (`/#about`).
 - Назва, опис і картка посилання сторінки — лише через `pageMetadata` з `src/lib/seo.ts`.
 
+## Анімації GSAP
+
+- GSAP беремо лише з `src/lib/gsap.ts`: `import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap"`. Напряму з `gsap` чи `@gsap/react` не імпортуємо: у `src/lib/gsap.ts` плагіни зареєстровані один раз.
+- Код анімації живе поруч із тим, що рухається: у клієнтському (`"use client"`) компоненті чи секції, всередині `useGSAP(() => …, { scope: ref })`. `useEffect` для GSAP не пишемо: `useGSAP` сам прибирає анімації, коли сторінку закривають.
+- Селектори — лише в межах `scope` (ref контейнера), щоб анімація не зачепила чужі блоки.
+- Зменшений рух: анімацію запускаємо через `gsap.matchMedia()` з умовою `MOTION_OK` із `src/lib/gsap.ts`. Без руху блоки видно одразу; вміст ніколи не ховаємо так, що без анімації його не побачити.
+- Рухаємо лише `opacity` і `transform` (`x`, `y`, `scale`), а не ширину, висоту чи відступи.
+- Тривалості, затримки й плавність (`ease`) — спільні значення в `src/lib/gsap.ts`. Їх ще не задано: перед першою анімацією запитай мене, які взяти; у компоненті їх не вигадуй.
+- Вікна «столу» відкриваються, закриваються й тягнуться через менеджер вікон (`windowManager.tsx`), не через GSAP.
+
 ## Посилання
 
 - План сайту: [PLAN.md](PLAN.md)
@@ -152,4 +165,4 @@
 - Форма заявки — як надсилається лист: [docs/contact-form.md](docs/contact-form.md)
 - Storybook: локально `npm run storybook` (http://localhost:6006); опублікований — https://portfolio-demo-gilt-three.vercel.app/storybook/
 - Сторінка токенів у Storybook: `Foundations/Tokens` (файл `src/Tokens.mdx`)
-- Скіли проєкту: `.claude/skills/storybook`, `.claude/skills/vercel`
+- Скіли проєкту: `.claude/skills/storybook`, `.claude/skills/vercel`, офіційні скіли GSAP `.claude/skills/gsap-*` (файли — у `.agents/skills/`)
