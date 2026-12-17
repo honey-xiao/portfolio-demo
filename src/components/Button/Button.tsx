@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useId, type ReactNode } from "react";
 
 export type ButtonSize = "sm" | "md" | "lg";
@@ -15,7 +16,10 @@ export type ButtonProps = {
    * @default "md"
    */
   size?: ButtonSize;
-  /** Якщо задано, кнопка стає посиланням `<a>` (перехід на секцію, mailto:). */
+  /**
+   * Якщо задано, кнопка стає посиланням `<a>`. Сторінку сайту (`/about`) відкриває без перезавантаження
+   * (Link з Next.js), тож сторінки змінюються crossfade; `#секція`, `mailto:` і інші сайти — звичайне посилання.
+   */
   href?: string;
   /** Дія по кліку для кнопки без `href`. */
   onClick?: () => void;
@@ -199,10 +203,14 @@ export function Button({
   }
 
   if (href) {
+    // A page of the site («/about»): opened without reloading, so the pages crossfade into each other.
+    // Anything else (#section, mailto:, another site) stays a plain link.
+    const page = href.startsWith("/") && !href.startsWith("//");
+    const Anchor = page ? Link : "a";
     return (
-      <a className={className} href={href} aria-current={ariaCurrent}>
+      <Anchor className={className} href={href} aria-current={ariaCurrent}>
         {content}
-      </a>
+      </Anchor>
     );
   }
 

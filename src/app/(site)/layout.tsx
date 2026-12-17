@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ViewTransition } from "react";
 import { PreviewBar } from "@/components/sections/PreviewBar";
 import { SiteFrame } from "@/components/sections/SiteFooter";
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_URL } from "@/lib/seo";
@@ -17,7 +18,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full bg-canvas font-sans text-body text-ink">
         <PreviewBar />
         {/* Every page: its own <main>, then the shared footer (the taskbar). */}
-        <SiteFrame>{children}</SiteFrame>
+        {/* The page crossfades into the next one (globals.css); the taskbar stays put. */}
+        <SiteFrame>
+          <ViewTransition>{children}</ViewTransition>
+        </SiteFrame>
       </body>
     </html>
   );
