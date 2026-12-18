@@ -198,12 +198,8 @@
   [data-motion-scope] [data-motion="type"] [data-caret] {
     visibility: hidden;
   }
+  /* a typing heading keeps its whole place from the first paint: nothing on the page moves */
   [data-motion-scope] [data-motion="type"] [data-char] {
-    display: none;
-  }
-  /* a heading on several lines keeps its place while typing: nothing below it moves */
-  [data-motion-scope] [data-motion="type"][data-wrap] [data-char] {
-    display: inline;
     visibility: hidden;
   }
 }

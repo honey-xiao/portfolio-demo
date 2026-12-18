@@ -16,8 +16,13 @@ export function TypedText({ text, caret }: { text: string; caret?: "blink" | "te
             {char}
           </span>
         ))}
-        {caret === "blink" && <span className="animate-caret motion-reduce:animate-none">_</span>}
-        {caret === "temporary" && <span data-caret="">_</span>}
+        {/* inline-block: the cursor follows the letters by a transform, and an inline span ignores it */}
+        {caret === "blink" && <span className="inline-block animate-caret motion-reduce:animate-none">_</span>}
+        {caret === "temporary" && (
+          <span data-caret="" className="inline-block">
+            _
+          </span>
+        )}
       </span>
     </>
   );

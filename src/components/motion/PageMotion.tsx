@@ -12,17 +12,26 @@ function appear(el: HTMLElement) {
   const tl = gsap.timeline();
   switch (el.dataset.motion) {
     case "type": {
-      // Letters come one by one; the cursor runs ahead of them.
-      const chars = el.querySelectorAll("[data-char]");
-      const step = Math.min(MOTION.letter, MOTION.typeMax / Math.max(chars.length, 1));
-      const caret = el.querySelector("[data-caret]");
-      if (caret) tl.set(caret, { autoAlpha: 1 });
-      // One line: the letters take their place as they come, the cursor runs ahead.
-      // Several lines (`data-wrap`): the place is kept from the start, the letters show up on it.
-      if (el.hasAttribute("data-wrap")) tl.to(chars, { autoAlpha: 1, duration: 0, stagger: step });
-      else tl.to(chars, { display: "inline", duration: 0, stagger: step });
-      // The temporary cursor blinks five times and goes away.
-      if (caret) tl.to(caret, { autoAlpha: 0, duration: 0.5, ease: "steps(1)", repeat: 9, yoyo: true }).set(caret, { autoAlpha: 0 });
+      // The whole heading keeps its place from the first paint: the letters only show up on it, so
+      // nothing on the page moves (layout shift, CLS). The cursor sits after the last letter and is
+      // pulled back to the one being typed by a transform, which doesn't move the page either.
+      const chars = Array.from(el.querySelectorAll<HTMLElement>("[data-char]"));
+      if (!chars.length) break;
+      const step = Math.min(MOTION.letter, MOTION.typeMax / chars.length);
+      const caret = el.querySelector<HTMLElement>("[data-caret], .animate-caret");
+      const home = caret?.offsetLeft ?? 0;
+      const after = (i: number) => (i < 0 ? chars[0].offsetLeft : chars[i].offsetLeft + chars[i].offsetWidth) - home;
+      if (caret) tl.set(caret, { x: after(-1), autoAlpha: 1 });
+      chars.forEach((char, i) => {
+        tl.set(char, { autoAlpha: 1 }, i * step);
+        if (caret) tl.set(caret, { x: after(i) }, i * step);
+      });
+      if (caret) {
+        tl.set(caret, { clearProps: "transform" });
+        // The temporary cursor blinks five times and goes away.
+        if (caret.hasAttribute("data-caret"))
+          tl.to(caret, { autoAlpha: 0, duration: 0.5, ease: "steps(1)", repeat: 9, yoyo: true }).set(caret, { autoAlpha: 0 });
+      }
       break;
     }
     case "words":
@@ -50,7 +59,7 @@ function showNow(el: HTMLElement) {
   gsap.set(el, { autoAlpha: 1 });
   // only what is there: GSAP warns about an empty list
   const chars = el.querySelectorAll("[data-char]");
-  if (chars.length) gsap.set(chars, { display: "inline", autoAlpha: 1 });
+  if (chars.length) gsap.set(chars, { autoAlpha: 1 });
   const words = el.querySelectorAll("[data-word]");
   if (words.length) gsap.set(words, { autoAlpha: 1 });
   if (el.dataset.motion === "list" && el.children.length) gsap.set(el.children, { autoAlpha: 1 });
@@ -62,8 +71,9 @@ function showNow(el: HTMLElement) {
  * - що видно одразу — перший екран: по черзі, у порядку `data-order` (секунди від початку),
  *   увесь вихід до 1,5 с;
  * - що нижче — коли заходить в екран, один раз.
- * Види (`data-motion`): `rise` (підʼїжджає знизу), `type` (друкується по літерах, TypedText;
- *   заголовок у кілька рядків — з `data-wrap`, щоб текст під ним не зсувався),
+ * Види (`data-motion`): `rise` (підʼїжджає знизу), `type` (друкується по літерах, TypedText: місце
+ *   під заголовок зайняте з першого кадру, курсор їде за літерами через transform — сторінка не
+ *   зсувається, CLS 0),
  * `words` (по словах, Words), `list` (дочірні елементи по черзі), `picture` (розкривається згори вниз).
  * Без руху (системне «зменшити рух») нічого не ховається: CSS ховає елементи лише тоді, коли рух
  * дозволено і працює JavaScript (`globals.css`).
