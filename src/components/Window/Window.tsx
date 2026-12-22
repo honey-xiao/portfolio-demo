@@ -71,8 +71,11 @@ const glyphs = {
  * hover — solid `accent` frame, focus inside (Tab to a button or field) — dashed `accent` frame.
  */
 export const windowStates =
-  "rounded-card hover:outline-2 hover:outline-offset-2 hover:outline-solid hover:outline-accent " +
-  "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-dashed focus-within:outline-accent";
+  // The outline is always there, transparent: on hover its colour comes in smoothly (200 ms);
+  // with focus inside it is dashed and there at once.
+  "rounded-card outline-2 outline-offset-2 outline-solid outline-transparent transition-colors duration-200 " +
+  "hover:outline-accent " +
+  "focus-within:outline-dashed focus-within:outline-accent focus-within:transition-none";
 
 /** Win98 control face: the same bevel as Button, drawn with tokens. */
 const face = "flex rounded-control bg-canvas shadow-bevel";

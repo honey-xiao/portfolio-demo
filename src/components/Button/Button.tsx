@@ -85,8 +85,14 @@ export type ButtonProps = {
   fullWidth?: boolean;
 };
 
+/**
+ * Hover and press change colour smoothly (200 ms); the keyboard focus outline is there at once
+ * (no transition while focused), so it is never late.
+ */
+const smooth = "transition-colors duration-200 focus-visible:transition-none ";
 const focus =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-accent ";
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-accent " +
+  smooth;
 const disabledLook =
   "aria-disabled:cursor-not-allowed aria-disabled:bg-line aria-disabled:text-ink-muted aria-disabled:shadow-none";
 

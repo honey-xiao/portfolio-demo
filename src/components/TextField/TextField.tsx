@@ -49,7 +49,9 @@ export type TextFieldProps = {
 };
 
 const field =
+  // the border darkens smoothly on hover (200 ms); the focus outline is there at once
   "w-full rounded-control border-2 bg-line px-3 py-2 font-sans text-body text-ink shadow-bevel-pressed " +
+  "transition-colors duration-200 focus-visible:transition-none " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashed focus-visible:outline-accent " +
   "disabled:cursor-not-allowed disabled:bg-canvas disabled:text-ink-muted disabled:shadow-none";
 
