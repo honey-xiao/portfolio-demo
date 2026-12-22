@@ -17,6 +17,9 @@ import { OWNER } from "@/lib/site";
 const GREETING =
   "Here are my projects. Open one to see whose problem it was, how I dug into it and what came out in the end.";
 
+/** The note under the cases, in more_soon.txt. */
+const MORE_SOON = "More case studies are on their way.";
+
 /* Layout geometry (not design tokens), px. */
 const BUNNY_W = 230;
 /** Widest the speech bubble gets, so it stays a bubble and not a banner. */
@@ -24,7 +27,8 @@ const BUBBLE_MAX_W = 400;
 
 /**
  * Сторінка «Мої проєкти» (`/work`), рідна «Про мене»: рядок cmd угорі, велике вікно projects.exe
- * з живим зайцем, який у хмаринці пояснює, що тут, і вікна-картки кейсів. Від `xl` вікно із
+ * з живим зайцем, який у хмаринці пояснює, що тут, і вікна-картки кейсів, під ними — вікно
+ * more_soon.txt («скоро буде більше»). Від `xl` вікно із
  * зайцем ліворуч і лишається на екрані, поки картки праворуч гортаються; нижче — одна колонка.
  */
 export function WorkPage({ cards }: { cards: CaseCard[] }) {
@@ -83,14 +87,24 @@ export function WorkPage({ cards }: { cards: CaseCard[] }) {
         </div>
 
         {/* ---------- the cases ---------- */}
-        <ul aria-label="Projects" className="flex min-w-0 flex-col gap-8 xl:col-span-3">
-          {cards.map((card) => (
-            // the case windows open one after another
-            <li key={card.slug} data-motion="window">
-              <CaseWindow card={card} />
-            </li>
-          ))}
-        </ul>
+        <div className="flex min-w-0 flex-col gap-8 xl:col-span-3">
+          <ul aria-label="Projects" className="flex flex-col gap-8">
+            {cards.map((card) => (
+              // the case windows open one after another
+              <li key={card.slug} data-motion="window">
+                <CaseWindow card={card} />
+              </li>
+            ))}
+          </ul>
+
+          {/* ---------- a note under the cards: more is coming; opens when scrolled to ---------- */}
+          <div data-motion="window">
+            {/* only the cross on a phone, so the whole title fits */}
+            <Window title="more_soon.txt" titleAs="h2" closeOnly="phone">
+              <p className="px-3 font-sans text-body text-ink">{MORE_SOON}</p>
+            </Window>
+          </div>
+        </div>
       </div>
     </div>
   );
