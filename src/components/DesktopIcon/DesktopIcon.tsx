@@ -47,7 +47,7 @@ export function DesktopIcon({
         // The picture is only a shape (mask); the colour is the ink token.
         <span
           aria-hidden="true"
-          className="block bg-ink group-hover:-translate-y-2"
+          className="block bg-ink motion-safe:group-hover:-translate-y-2"
           style={{
             width: iconWidth,
             height: (iconWidth * icon.height) / icon.width,
@@ -65,7 +65,8 @@ export function DesktopIcon({
           unoptimized
           width={iconWidth}
           height={(iconWidth * icon.height) / icon.width}
-          className="group-hover:-translate-y-2"
+          // hops up on hover, unless the visitor asked for less motion
+          className="motion-safe:group-hover:-translate-y-2"
         />
       )}
       <span>{label}</span>
