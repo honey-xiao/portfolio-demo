@@ -52,7 +52,7 @@ export function WorkPage({ cards }: { cards: CaseCard[] }) {
         </header>
 
         {/* ---------- the bunny explains ---------- */}
-        <div className="xl:sticky xl:top-8 xl:col-span-2">
+        <div className="xl:sticky xl:top-8 xl:col-span-2" data-motion="window" data-order="0.2">
           <Window title="projects.exe" size="lg" onClose={() => router.push("/")}>
             <div className="relative flex flex-col items-center gap-4 overflow-hidden bg-linear-to-b from-line to-canvas p-4 md:flex-row md:justify-center md:gap-8 xl:flex-col xl:gap-4 xl:py-8">
               <Image
@@ -85,7 +85,8 @@ export function WorkPage({ cards }: { cards: CaseCard[] }) {
         {/* ---------- the cases ---------- */}
         <ul aria-label="Projects" className="flex min-w-0 flex-col gap-8 xl:col-span-3">
           {cards.map((card) => (
-            <li key={card.slug}>
+            // the case windows open one after another
+            <li key={card.slug} data-motion="window">
               <CaseWindow card={card} />
             </li>
           ))}

@@ -126,7 +126,7 @@ export function ContactPage() {
         </header>
 
         {/* ---------- the form ---------- */}
-        <section id="contact" aria-label="Contact form" className="min-w-0">
+        <section id="contact" aria-label="Contact form" className="min-w-0" data-motion="window" data-order="0.2">
           <ChatWindow
             onSend={sendRequest}
             failedText={FAILED_TEXT}
@@ -137,6 +137,7 @@ export function ContactPage() {
         {/* ---------- what to know before writing ---------- */}
         <section id="before-you-write" aria-label="Before you write" className="flex min-w-0 flex-col gap-8 xl:col-span-2">
           {/* A short title: window titles never wrap, and a long one with its buttons is wider than a phone. */}
+          <div data-motion="window" data-order="0.35">
           <Window title="read_me.txt" titleAs="h2">
             <p className="px-3 font-sans text-body text-ink">
               Hi! A few things that help before you write:
@@ -184,6 +185,7 @@ export function ContactPage() {
             </div>
             </div>
           </Window>
+          </div>
 
           {/* ---------- desktop icons: back to the home desktop and its windows ---------- */}
           <nav aria-label="Desktop" className="flex flex-wrap items-end gap-8">

@@ -465,6 +465,8 @@ export function AboutPage() {
             {/* ---------- hello.exe: the base of the desktop, doesn't drag ---------- */}
             <div
               className="absolute"
+              data-motion="window"
+              data-order="0.2"
               style={{ left: INFO.left, top: INFO.top, width: INFO.width, zIndex: 1 }}
             >
               <Window title="hello.exe" size="lg">
@@ -501,6 +503,8 @@ export function AboutPage() {
                   <div
                     key={fact}
                     className="absolute"
+                    data-motion="window"
+                    data-order={0.4 + i * 0.1}
                     style={{ ...drag.place(id, FACT_SPOTS[i]), width: FACT_W, zIndex: drag.layer(id) + 1 }}
                     onPointerDown={(e) => {
                       drag.bringForward(id);
@@ -516,6 +520,8 @@ export function AboutPage() {
             {/* ---------- music player ---------- */}
             <div
               className="absolute"
+              data-motion="window"
+              data-order="0.7"
               style={{ ...drag.place("player", PLAYER), width: PLAYER.width, zIndex: drag.layer("player") }}
               onPointerDown={(e) => {
                 drag.bringForward("player");
@@ -526,7 +532,7 @@ export function AboutPage() {
             </div>
 
             {/* ---------- the call at the end: a window under the notes, on to Contacts ---------- */}
-            <div className="absolute" style={{ ...CTA, zIndex: 1 }}>
+            <div className="absolute" data-motion="window" data-order="0.8" style={{ ...CTA, zIndex: 1 }}>
               <CallToAction />
             </div>
 
@@ -617,6 +623,7 @@ function AboutStacked() {
   return (
     <div className="relative mx-auto flex w-full max-w-content flex-col gap-8 px-4 pt-8 md:px-8 xl:hidden">
       {/* ---------- hello.exe ---------- */}
+      <div data-motion="window" data-order="0.2">
       <Window title="hello.exe" size="lg">
         <div className="relative flex flex-col gap-6 overflow-hidden bg-linear-to-b from-line to-canvas p-4">
           <Image
@@ -642,19 +649,22 @@ function AboutStacked() {
           <div className="relative self-end">{icon(BIN)}</div>
         </div>
       </Window>
+      </div>
 
       {/* ---------- fun facts and the player ---------- */}
       <section aria-label="Fun facts" className="flex flex-wrap gap-6">
         {FACTS.map((fact, i) => (
-          <div key={fact} className="w-full" style={{ maxWidth: NOTE_MAX_W }}>
+          <div key={fact} className="w-full" data-motion="window" style={{ maxWidth: NOTE_MAX_W }}>
             <Fact n={i + 1} text={fact} />
           </div>
         ))}
       </section>
-      <div className="w-full" style={{ maxWidth: NOTE_MAX_W }}>
+      <div className="w-full" data-motion="window" style={{ maxWidth: NOTE_MAX_W }}>
         <Player />
       </div>
-      <CallToAction />
+      <div data-motion="window">
+        <CallToAction />
+      </div>
 
       {/* ---------- windows: a modal over the dimmed screen ---------- */}
       <dialog

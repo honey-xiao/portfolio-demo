@@ -68,11 +68,11 @@ export default async function CasePage({ params }: PageProps<"/work/[slug]">) {
   return (
     <main className="mx-auto flex w-full max-w-content flex-col gap-8 px-4 pt-4 pb-section md:px-8 md:pt-8">
       <PageMotion>
-      <article>
+      <article data-motion="window" data-order="0">
         <CaseFrame title={item.windowName}>
           <header className="grid items-center gap-6 md:grid-cols-2 md:gap-8 md:p-4">
             <div className="flex min-w-0 flex-col gap-4">
-              <h1 className="font-pixel text-title text-ink" data-motion="type" data-wrap="" data-order="0">
+              <h1 className="font-pixel text-title text-ink" data-motion="type" data-wrap="" data-order="0.35">
                 <TypedText text={item.heading} />
               </h1>
               <p className="font-mono text-body text-ink">
@@ -116,7 +116,7 @@ export default async function CasePage({ params }: PageProps<"/work/[slug]">) {
           </h2>
           <ul className="grid gap-8 xl:grid-cols-2">
             {others.map((card) => (
-              <li key={card.slug}>
+              <li key={card.slug} data-motion="window">
                 <CaseWindow card={card} />
               </li>
             ))}

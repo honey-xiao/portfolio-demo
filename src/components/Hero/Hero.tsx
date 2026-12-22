@@ -371,6 +371,8 @@ export function Hero({ cards }: { cards: CaseCard[] }) {
               last comes in front of all the others. */}
           <div
             className="absolute"
+            data-motion="window"
+            data-order="0"
             style={{ left: INFO.left, top: INFO.top, width: INFO.width, zIndex: drag.layer("info") }}
           >
             <Window title="info.exe" size="lg">
@@ -455,6 +457,8 @@ export function Hero({ cards }: { cards: CaseCard[] }) {
           {/* ---------- cmd.exe ---------- */}
           <div
             className="absolute"
+            data-motion="window"
+            data-order="0.15"
             style={{
               ...drag.place("terminal", TERMINAL),
               width: TERMINAL.width,
@@ -552,6 +556,9 @@ export function Hero({ cards }: { cards: CaseCard[] }) {
             <div
               key={i}
               className="absolute"
+              data-motion="window"
+              // the stack pops up one window after another
+              data-order={0.3 + i * 0.06}
               style={{
                 ...drag.place(`error-${i}`, ERROR_STACK[i]),
                 width: ERROR_W,
@@ -775,6 +782,7 @@ function HeroStacked({
       </header>
 
       {/* ---------- info.exe ---------- */}
+      <div data-motion="window" data-order="0.3">
       <Window title="info.exe" size="lg">
         <div className="relative flex flex-col gap-4 overflow-hidden bg-linear-to-b from-line to-canvas p-4">
           <Image
@@ -851,6 +859,7 @@ function HeroStacked({
           </span>
         </div>
       </Window>
+      </div>
 
       {/* ---------- windows: a modal over the dimmed screen ---------- */}
       <dialog
@@ -948,13 +957,14 @@ function HeroStacked({
       </dialog>
 
       {/* ---------- contact: cmd.exe keeps its desktop width, never stretched ---------- */}
-      <div className="w-full self-start" style={{ maxWidth: TERMINAL.width }}>
+      <div className="w-full self-start" data-motion="window" style={{ maxWidth: TERMINAL.width }}>
         <Terminal email={EMAIL} messageHref="#contact" />
       </div>
 
       {/* ---------- Error windows: the same stack of six ---------- */}
       <div
         className="relative self-start"
+        data-motion="window"
         style={{
           paddingLeft: (shown - 1) * STACK_STEP,
           paddingTop: (shown - 1) * STACK_STEP,

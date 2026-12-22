@@ -69,6 +69,7 @@ const components = (findPicture: FindPicture) => ({
   ),
   Picture: async ({ src, alt = "" }: { src: string; alt?: string }) => (
     <Image
+      data-motion="window"
       {...await findPicture(src)}
       alt={alt}
       sizes="(min-width: 1440px) 1290px, 100vw"

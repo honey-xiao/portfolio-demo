@@ -7,10 +7,44 @@ import { gsap, MOTION, MOTION_OK, useGSAP } from "@/lib/gsap";
 const from = { autoAlpha: 0, y: MOTION.rise };
 const to = { autoAlpha: 1, y: 0, duration: MOTION.duration, ease: MOTION.ease, clearProps: "transform" };
 
+/**
+ * The Win98 «exploding rectangle» for one window: an accent outline the size of the window, laid
+ * over it (fixed, so it never moves the page), grows from the window's middle, then the window
+ * shows and the outline goes. Only transform and opacity move.
+ */
+function frameFor(el: HTMLElement, frames: HTMLElement[]) {
+  const frame = document.createElement("div");
+  frame.setAttribute("aria-hidden", "true");
+  // the same outline as the windows' own opening (ZoomRect in windowManager.tsx)
+  frame.className = "pointer-events-none invisible fixed border-3 border-t-12 border-accent";
+  frame.style.zIndex = "10000";
+  document.body.append(frame);
+  frames.push(frame);
+  // Measured on every step, not once: in the first moment the desktop may still be scaling to the
+  // screen's width, and a size taken then would be bigger than the window.
+  const fit = () => {
+    const r = el.getBoundingClientRect();
+    Object.assign(frame.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+  };
+  return gsap
+    .timeline()
+    .call(fit)
+    .fromTo(
+      frame,
+      { autoAlpha: 1, scale: 0.1 },
+      { scale: 1, duration: MOTION.window, ease: MOTION.windowEase, onUpdate: fit },
+    )
+    .set(el, { autoAlpha: 1 })
+    .set(frame, { autoAlpha: 0 });
+}
+
 /** How an element with `data-motion` appears. */
-function appear(el: HTMLElement) {
+function appear(el: HTMLElement, frames: HTMLElement[]) {
   const tl = gsap.timeline();
   switch (el.dataset.motion) {
+    case "window":
+      tl.add(frameFor(el, frames));
+      break;
     case "type": {
       // The whole heading keeps its place from the first paint: the letters only show up on it, so
       // nothing on the page moves (layout shift, CLS). The cursor sits after the last letter and is
@@ -71,7 +105,7 @@ function showNow(el: HTMLElement) {
  * - що видно одразу — перший екран: по черзі, у порядку `data-order` (секунди від початку),
  *   увесь вихід до 1,5 с;
  * - що нижче — коли заходить в екран, один раз.
- * Види (`data-motion`): `rise` (підʼїжджає знизу), `type` (друкується по літерах, TypedText: місце
+ * Види (`data-motion`): `window` (відкривається рамкою Win98 — так зʼявляються вікна), `rise` (підʼїжджає знизу), `type` (друкується по літерах, TypedText: місце
  *   під заголовок зайняте з першого кадру, курсор їде за літерами через transform — сторінка не
  *   зсувається, CLS 0),
  * `words` (по словах, Words), `list` (дочірні елементи по черзі), `picture` (розкривається згори вниз).
@@ -86,6 +120,8 @@ export function PageMotion({ children }: { children: ReactNode }) {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         const root = scope.current!;
+        /** The outlines live on <body>: taken away when the page goes. */
+        const frames: HTMLElement[] = [];
         const intro = gsap.timeline();
         let last = -MOTION.stagger;
         for (const el of gsap.utils.toArray<HTMLElement>("[data-motion]", root)) {
@@ -97,11 +133,12 @@ export function PageMotion({ children }: { children: ReactNode }) {
           if (el.getBoundingClientRect().top < window.innerHeight) {
             const at = el.dataset.order ? Number(el.dataset.order) : Math.min(last + MOTION.stagger, MOTION.introLast);
             last = Math.max(last, at);
-            intro.add(appear(el), at);
+            intro.add(appear(el, frames), at);
           } else {
-            gsap.timeline({ scrollTrigger: { trigger: el, start: "top 90%", once: true } }).add(appear(el));
+            gsap.timeline({ scrollTrigger: { trigger: el, start: "top 90%", once: true } }).add(appear(el, frames));
           }
         }
+        return () => frames.forEach((frame) => frame.remove());
       });
     },
     { scope },
