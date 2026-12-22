@@ -145,6 +145,9 @@
 
 ## Анімації GSAP
 
+Усі рішення про рух на цьому сайті зібрані в скілі `.claude/skills/motion` — читай його перед будь-якою зміною анімації, появи, переходу чи стану наведення (разом зі скілами `gsap-*`).
+
+
 - GSAP беремо лише з `src/lib/gsap.ts`: `import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap"`. Напряму з `gsap` чи `@gsap/react` не імпортуємо: у `src/lib/gsap.ts` плагіни зареєстровані один раз.
 - Код анімації живе поруч із тим, що рухається: у клієнтському (`"use client"`) компоненті чи секції, всередині `useGSAP(() => …, { scope: ref })`. `useEffect` для GSAP не пишемо: `useGSAP` сам прибирає анімації, коли сторінку закривають.
 - Селектори — лише в межах `scope` (ref контейнера), щоб анімація не зачепила чужі блоки.
@@ -173,4 +176,4 @@
 - Форма заявки — як надсилається лист: [docs/contact-form.md](docs/contact-form.md)
 - Storybook: локально `npm run storybook` (http://localhost:6006); опублікований — https://portfolio-demo-gilt-three.vercel.app/storybook/
 - Сторінка токенів у Storybook: `Foundations/Tokens` (файл `src/Tokens.mdx`)
-- Скіли проєкту: `.claude/skills/storybook`, `.claude/skills/vercel`, офіційні скіли GSAP `.claude/skills/gsap-*` (файли — у `.agents/skills/`)
+- Скіли проєкту: `.claude/skills/storybook`, `.claude/skills/vercel`, `.claude/skills/motion` (рух на сайті), офіційні скіли GSAP `.claude/skills/gsap-*` (файли — у `.agents/skills/`)
